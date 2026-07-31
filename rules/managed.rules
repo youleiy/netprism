@@ -14,21 +14,21 @@ DOMAIN-SUFFIX,perplexity.ai,AI-STABLE
 
 # Account-related services: stable United States fallback.
 # Keep authenticated Facebook/Meta, X and Microsoft traffic in one region.
-DOMAIN-SUFFIX,facebook.com,ACCOUNT-US
-DOMAIN-SUFFIX,facebook.net,ACCOUNT-US
-DOMAIN-SUFFIX,fbcdn.net,ACCOUNT-US
-DOMAIN-SUFFIX,instagram.com,ACCOUNT-US
-DOMAIN-SUFFIX,meta.com,ACCOUNT-US
-DOMAIN-SUFFIX,twitter.com,ACCOUNT-US
-DOMAIN-SUFFIX,x.com,ACCOUNT-US
-DOMAIN-SUFFIX,twimg.com,ACCOUNT-US
-DOMAIN-SUFFIX,account.microsoft.com,ACCOUNT-US
-DOMAIN-SUFFIX,login.microsoftonline.com,ACCOUNT-US
-DOMAIN-SUFFIX,microsoftonline.com,ACCOUNT-US
-DOMAIN-SUFFIX,live.com,ACCOUNT-US
-DOMAIN-SUFFIX,outlook.com,ACCOUNT-US
-DOMAIN-SUFFIX,office.com,ACCOUNT-US
-DOMAIN-SUFFIX,office365.com,ACCOUNT-US
+DOMAIN-SUFFIX,facebook.com,US-STABLE
+DOMAIN-SUFFIX,facebook.net,US-STABLE
+DOMAIN-SUFFIX,fbcdn.net,US-STABLE
+DOMAIN-SUFFIX,instagram.com,US-STABLE
+DOMAIN-SUFFIX,meta.com,US-STABLE
+DOMAIN-SUFFIX,twitter.com,US-STABLE
+DOMAIN-SUFFIX,x.com,US-STABLE
+DOMAIN-SUFFIX,twimg.com,US-STABLE
+DOMAIN-SUFFIX,account.microsoft.com,US-STABLE
+DOMAIN-SUFFIX,login.microsoftonline.com,US-STABLE
+DOMAIN-SUFFIX,microsoftonline.com,US-STABLE
+DOMAIN-SUFFIX,live.com,US-STABLE
+DOMAIN-SUFFIX,outlook.com,US-STABLE
+DOMAIN-SUFFIX,office.com,US-STABLE
+DOMAIN-SUFFIX,office365.com,US-STABLE
 
 # Google family (mirrors the bundled Google section, but uses US).
 DOMAIN-KEYWORD,blogspot,US
