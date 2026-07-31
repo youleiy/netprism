@@ -2,7 +2,7 @@
 
 ## 5.0.0
 
-- Renamed the repository package to `TaurusX-Clash-Pack-v5`.
+- Renamed the repository package to `taurusx-clash-pack`.
 - Added `config/dns_config.yaml` as the managed Clash Verge Rev DNS/Fake-IP
   configuration source.
 - Kept DNS out of `mac/merge.yaml` because Clash Verge loads it separately.

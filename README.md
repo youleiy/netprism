@@ -1,4 +1,4 @@
-# TaurusX-Clash-Pack-v5 — Cross-platform rules
+# taurusx-clash-pack — Cross-platform rules
 
 This repository uses a hybrid rule architecture. Precise, user-owned routing
 decisions stay in the Mac script; broad, frequently changing domain/IP data
