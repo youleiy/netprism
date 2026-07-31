@@ -1,0 +1,80 @@
+# ============================================================
+# Clash Verge Rev — DNS 配置（Fake-IP，精简 nameserver-policy）
+# 适配：Clash Verge Rev 2.5.1 + Mihomo 1.19.25
+# 使用位置：设置 → DNS 设置 → 自定义 DNS
+# ============================================================
+
+dns:
+  enable: true
+  listen: :53
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter-mode: blacklist
+  cache-algorithm: arc
+  prefer-h3: false
+
+  # DNS 不反向依赖代理规则，避免启动阶段循环解析
+  respect-rules: false
+  use-hosts: true
+  use-system-hosts: true
+
+  fake-ip-filter:
+    - '*.lan'
+    - '*.local'
+    - '*.arpa'
+    - '*.internal'
+    - '*.localdomain'
+    - '*.home.arpa'
+    - localhost
+    - '+.localhost'
+    - 'time.*.com'
+    - 'ntp.*.com'
+    - '+.pool.ntp.org'
+    - '*.msftncsi.com'
+    - 'www.msftconnecttest.com'
+    - 'dns.msftncsi.com'
+    - 'captive.apple.com'
+    - '+.push.apple.com'
+    - '+.apple-dns.net'
+    - '*.icloud.com'
+    - '*.srv.nintendo.net'
+    - '*.stun.*'
+    - 'stun.*'
+    - '+.market.xiaomi.com'
+    - 'localhost.ptlogin2.qq.com'
+
+  # Bootstrap：纯 IP，解析 DoH/DoT 服务器域名
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+
+  # 默认解析器：国内加密 DNS
+  nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+
+  # 直连流量解析器：国内加密 DNS
+  direct-nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  direct-nameserver-follow-policy: false
+
+  # 节点服务器自身域名解析
+  proxy-server-nameserver:
+    - https://dns.alidns.com/dns-query
+    - tls://223.5.5.5
+
+  # 只保留国内与 private 策略。
+  # 海外域名走代理时是 fake-ip、真实解析在节点出口完成，无需本地境外 DoH，
+  # 因此不再为海外域名指定 dns.google / cloudflare（避免直连境外 DoH 失败）。
+  nameserver-policy:
+    'geosite:cn':
+      - https://dns.alidns.com/dns-query
+      - https://doh.pub/dns-query
+    'geosite:private':
+      - system
+
+  # 不启用 fallback（fake-ip 下无必要，且会与 GeoIP 判定互扰）
+  fallback: []
+  hosts: {}
