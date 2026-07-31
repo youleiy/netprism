@@ -1,5 +1,22 @@
 # Changelog
 
+## 6.0.0
+
+- Added the `ACCOUNT-US` fallback group for authenticated Facebook/Meta, X and
+  Microsoft traffic.
+- Kept account-related traffic within United States nodes and avoided
+  latency-driven switching during active sessions.
+- Added matching Mac Mihomo GeoSite rules and iPhone Shadowrocket domain rules.
+- Updated generated group documentation and setup checks.
+
+## Unreleased
+
+- Replaced the Mac OpenAI and Anthropic base-domain lists with the
+  `GEOSITE,openai` and `GEOSITE,anthropic` categories.
+- Removed Mac companion-domain entries already covered by the OpenAI GeoSite
+  category while retaining uncovered authentication, Arkose, and telemetry
+  endpoints.
+
 ## 5.0.0
 
 - Renamed the repository package to `thunder-clash-pack`.

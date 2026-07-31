@@ -21,6 +21,7 @@ The explicit regional groups remain available:
 - `SG`: Singapore URL-test group
 - `Tokyo`: Japan/Tokyo URL-test group
 - `US`: United States URL-test group
+- `ACCOUNT-US`: United States-only fallback for Facebook/Meta, X and Microsoft account traffic
 - `GLOBAL-AUTO`: all-node URL-test group
 - Mac maps legacy `PROXY` rule targets directly to `GLOBAL-AUTO`; no extra
   compatibility group is created.
@@ -44,6 +45,13 @@ The generated files are:
   use as the rule/group layer with the SSRDOG node subscription
 
 The Mac build embeds only precise rules from `rules/mac-custom.rules`.
+OpenAI and Anthropic are matched through the `GEOSITE,openai` and
+`GEOSITE,anthropic` categories loaded from `geosite.dat`; only companion
+endpoints not covered by those categories remain as explicit rules.
+Account-related Facebook/Meta, X and Microsoft traffic uses the separate
+`ACCOUNT-US` fallback group so authenticated sessions do not move between
+regions merely because another node has lower latency. The group only filters
+United States nodes and changes nodes after repeated health-check failures.
 `mac/merge.yaml` owns the Rule Provider definitions and their stable
 `prepend-rules` references. The global script validates the providers, creates
 the dynamic groups, preserves compatible rules already present in the merged
@@ -62,8 +70,8 @@ profile, removes references to discarded provider groups, and puts the final
 4. Paste `mac/auto-proxy-v3.js` into the global script and activate the
    profile.
 5. In the final configuration, confirm that `AI-STABLE` points to Singapore,
-   `US` is used for `GEOSITE,google`, and the `RULE-SET` entries from
-   `prepend-rules` are loaded.
+   `US` is used for `GEOSITE,google`, `ACCOUNT-US` contains only US nodes, and
+   the `RULE-SET` entries from `prepend-rules` are loaded.
 
 If the script reports a missing provider, the Merge overlay was not applied
 to the active profile. Apply it first, then reactivate the profile.

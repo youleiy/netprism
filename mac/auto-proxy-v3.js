@@ -11,6 +11,7 @@
  *   SG         Singapore URL-test group
  *   Tokyo      Japan/Tokyo URL-test group
  *   US         United States URL-test group
+ *   ACCOUNT-US United States-only fallback for account-related services
  *   GLOBAL-AUTO all real nodes URL-test group
  *
  * Stable RULE-SET references are supplied by mac/merge.yaml. This script
@@ -23,6 +24,7 @@ function main(config, profileName) {
   var SG_GROUP = "SG";
   var TOKYO_GROUP = "Tokyo";
   var US_GROUP = "US";
+  var ACCOUNT_GROUP = "ACCOUNT-US";
   var GLOBAL_GROUP = "GLOBAL-AUTO";
   var TEST_URL = "https://www.gstatic.com/generate_204";
 
@@ -40,13 +42,11 @@ function main(config, profileName) {
 
   // ============================================================
   // AI services: Singapore-only fallback
+  // OpenAI and Anthropic are maintained by the current MetaCubeX GeoSite data.
+  // Keeping these as categories gives broader coverage than a short hand list.
   // ============================================================
-  "DOMAIN-SUFFIX,chatgpt.com,AI-STABLE",
-  "DOMAIN-SUFFIX,openai.com,AI-STABLE",
-  "DOMAIN-SUFFIX,oaistatic.com,AI-STABLE",
-  "DOMAIN-SUFFIX,oaiusercontent.com,AI-STABLE",
-  "DOMAIN-SUFFIX,claude.ai,AI-STABLE",
-  "DOMAIN-SUFFIX,anthropic.com,AI-STABLE",
+  "GEOSITE,openai,AI-STABLE",
+  "GEOSITE,anthropic,AI-STABLE",
   "DOMAIN-SUFFIX,gemini.google.com,AI-STABLE",
   "DOMAIN-SUFFIX,aistudio.google.com,AI-STABLE",
   "DOMAIN-SUFFIX,ai.google.dev,AI-STABLE",
@@ -63,34 +63,23 @@ function main(config, profileName) {
 
   // ChatGPT/OpenAI companion endpoints.
   "DOMAIN,api.statsig.com,AI-STABLE",
-  "DOMAIN,browser-intake-datadoghq.com,AI-STABLE",
-  "DOMAIN,chat.openai.com.cdn.cloudflare.net,AI-STABLE",
-  "DOMAIN,o33249.ingest.sentry.io,AI-STABLE",
   "DOMAIN,openai-api.arkoselabs.com,AI-STABLE",
-  "DOMAIN,openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net,AI-STABLE",
-  "DOMAIN,openaicomproductionae4b.blob.core.windows.net,AI-STABLE",
-  "DOMAIN,production-openaicom-storage.azureedge.net,AI-STABLE",
   "DOMAIN,static.cloudflareinsights.com,AI-STABLE",
   "DOMAIN-KEYWORD,openaicom-api,AI-STABLE",
   "DOMAIN-SUFFIX,algolia.net,AI-STABLE",
   "DOMAIN-SUFFIX,auth0.com,AI-STABLE",
   "DOMAIN-SUFFIX,cdn.cloudflare.net,AI-STABLE",
   "DOMAIN-SUFFIX,challenges.cloudflare.com,AI-STABLE",
-  "DOMAIN-SUFFIX,chatgpt.livekit.cloud,AI-STABLE",
   "DOMAIN-SUFFIX,client-api.arkoselabs.com,AI-STABLE",
   "DOMAIN-SUFFIX,events.statsigapi.net,AI-STABLE",
   "DOMAIN-SUFFIX,featuregates.org,AI-STABLE",
-  "DOMAIN-SUFFIX,host.livekit.cloud,AI-STABLE",
   "DOMAIN-SUFFIX,identrust.com,AI-STABLE",
   "DOMAIN-SUFFIX,intercom.io,AI-STABLE",
   "DOMAIN-SUFFIX,intercomcdn.com,AI-STABLE",
   "DOMAIN-SUFFIX,launchdarkly.com,AI-STABLE",
-  "DOMAIN-SUFFIX,openaiapi-site.azureedge.net,AI-STABLE",
-  "DOMAIN-SUFFIX,openaicom.imgix.net,AI-STABLE",
   "DOMAIN-SUFFIX,segment.io,AI-STABLE",
   "DOMAIN-SUFFIX,sentry.io,AI-STABLE",
   "DOMAIN-SUFFIX,stripe.com,AI-STABLE",
-  "DOMAIN-SUFFIX,turn.livekit.cloud,AI-STABLE",
   "IP-CIDR,24.199.123.28/32,AI-STABLE,no-resolve",
   "IP-CIDR,45.76.214.191/32,AI-STABLE,no-resolve",
   "IP-CIDR,64.23.132.171/32,AI-STABLE,no-resolve",
@@ -118,6 +107,20 @@ function main(config, profileName) {
   "DOMAIN-SUFFIX,apple-relay.mask.apple-dns.net,GLOBAL-AUTO",
   "DOMAIN,copilot.microsoft.com,GLOBAL-AUTO",
   "DOMAIN,copilot.bing.com,GLOBAL-AUTO",
+
+  // ============================================================
+  // Account-related services: stable United States fallback
+  // Keep Facebook/Meta, X and Microsoft account traffic in one region.
+  // This is a fallback group, not a latency-based URL-test group, to reduce
+  // unnecessary public-IP changes during an authenticated session.
+  // ============================================================
+  "GEOSITE,facebook,ACCOUNT-US",
+  "GEOSITE,instagram,ACCOUNT-US",
+  "GEOSITE,x,ACCOUNT-US",
+  "GEOSITE,microsoft,ACCOUNT-US",
+  "DOMAIN-SUFFIX,meta.com,ACCOUNT-US",
+  "DOMAIN-SUFFIX,twitter.com,ACCOUNT-US",
+  "DOMAIN-SUFFIX,twimg.com,ACCOUNT-US",
 
   // Provider definitions and their stable RULE-SET routing are maintained in
   // mac/merge.yaml. Keeping them in the Merge overlay avoids embedding these
@@ -185,6 +188,20 @@ function main(config, profileName) {
   groups.push(regionalGroup(TOKYO_GROUP, TOKYO_FILTER, "url-test"));
   groups.push(regionalGroup(US_GROUP, US_FILTER, "url-test"));
   groups.push({
+    name: ACCOUNT_GROUP,
+    type: "fallback",
+    "include-all": true,
+    filter: US_FILTER,
+    "exclude-type": "Direct|Reject|Compatible",
+    "exclude-filter": "(?i)(下载|链式|中转|送中|备用|流量|剩余|到期|Expire|GB)",
+    "empty-fallback": "REJECT",
+    url: TEST_URL,
+    interval: 900,
+    lazy: true,
+    timeout: 5000,
+    "max-failed-times": 3
+  });
+  groups.push({
     name: GLOBAL_GROUP,
     type: "url-test",
     "include-all": true,
@@ -213,6 +230,7 @@ function main(config, profileName) {
     "SG": true,
     "Tokyo": true,
     "US": true,
+    "ACCOUNT-US": true,
     "GLOBAL-AUTO": true
   };
 

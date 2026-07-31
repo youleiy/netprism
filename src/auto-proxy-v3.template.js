@@ -11,6 +11,7 @@
  *   SG         Singapore URL-test group
  *   Tokyo      Japan/Tokyo URL-test group
  *   US         United States URL-test group
+ *   ACCOUNT-US United States-only fallback for account-related services
  *   GLOBAL-AUTO all real nodes URL-test group
  *
  * Stable RULE-SET references are supplied by mac/merge.yaml. This script
@@ -23,6 +24,7 @@ function main(config, profileName) {
   var SG_GROUP = "SG";
   var TOKYO_GROUP = "Tokyo";
   var US_GROUP = "US";
+  var ACCOUNT_GROUP = "ACCOUNT-US";
   var GLOBAL_GROUP = "GLOBAL-AUTO";
   var TEST_URL = "https://www.gstatic.com/generate_204";
 
@@ -89,6 +91,20 @@ function main(config, profileName) {
   groups.push(regionalGroup(TOKYO_GROUP, TOKYO_FILTER, "url-test"));
   groups.push(regionalGroup(US_GROUP, US_FILTER, "url-test"));
   groups.push({
+    name: ACCOUNT_GROUP,
+    type: "fallback",
+    "include-all": true,
+    filter: US_FILTER,
+    "exclude-type": "Direct|Reject|Compatible",
+    "exclude-filter": "(?i)(下载|链式|中转|送中|备用|流量|剩余|到期|Expire|GB)",
+    "empty-fallback": "REJECT",
+    url: TEST_URL,
+    interval: 900,
+    lazy: true,
+    timeout: 5000,
+    "max-failed-times": 3
+  });
+  groups.push({
     name: GLOBAL_GROUP,
     type: "url-test",
     "include-all": true,
@@ -117,6 +133,7 @@ function main(config, profileName) {
     "SG": true,
     "Tokyo": true,
     "US": true,
+    "ACCOUNT-US": true,
     "GLOBAL-AUTO": true
   };
 
