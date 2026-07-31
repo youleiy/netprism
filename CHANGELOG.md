@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.1.0
+
+- Routed WhatsApp, Instagram and Telegram domains and Telegram IP ranges to
+  the Singapore selector for Singapore-based accounts.
+- Kept Facebook, X and Microsoft account traffic on US-STABLE.
+
 ## 7.0.1
 
 - Removed stale subscription rules that reference deleted groups such as

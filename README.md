@@ -44,6 +44,7 @@ Static rules live in mac/merge.yaml under prepend-rules:
 
 - OpenAI, Anthropic and AI categories go to AI-STABLE.
 - Google GeoSite traffic goes to US.
+- WhatsApp, Instagram and Telegram domains/IP ranges go to SG.
 - Facebook, Instagram, X and Microsoft account traffic goes to US-STABLE.
 - China GeoSite and China IP traffic go DIRECT.
 - Apple, iCloud, private, LAN and application providers keep their dedicated

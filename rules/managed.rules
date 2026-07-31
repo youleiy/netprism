@@ -12,12 +12,28 @@ DOMAIN-SUFFIX,gemini.google.com,AI-STABLE
 DOMAIN-SUFFIX,aistudio.google.com,AI-STABLE
 DOMAIN-SUFFIX,perplexity.ai,AI-STABLE
 
+# Messaging and social apps: keep the Singapore account region.
+DOMAIN-SUFFIX,instagram.com,SG
+DOMAIN-SUFFIX,instagram.net,SG
+DOMAIN-SUFFIX,cdninstagram.com,SG
+DOMAIN-SUFFIX,instagr.am,SG
+DOMAIN-SUFFIX,ig.me,SG
+DOMAIN-SUFFIX,whatsapp.com,SG
+DOMAIN-SUFFIX,whatsapp.net,SG
+DOMAIN-SUFFIX,whatsapp-cdn.net,SG
+DOMAIN-SUFFIX,wa.me,SG
+DOMAIN-SUFFIX,t.me,SG
+DOMAIN-SUFFIX,tdesktop.com,SG
+DOMAIN-SUFFIX,telegra.ph,SG
+DOMAIN-SUFFIX,telegram.me,SG
+DOMAIN-SUFFIX,telegram.org,SG
+DOMAIN-SUFFIX,telesco.pe,SG
+
 # Account-related services: stable United States fallback.
 # Keep authenticated Facebook/Meta, X and Microsoft traffic in one region.
 DOMAIN-SUFFIX,facebook.com,US-STABLE
 DOMAIN-SUFFIX,facebook.net,US-STABLE
 DOMAIN-SUFFIX,fbcdn.net,US-STABLE
-DOMAIN-SUFFIX,instagram.com,US-STABLE
 DOMAIN-SUFFIX,meta.com,US-STABLE
 DOMAIN-SUFFIX,twitter.com,US-STABLE
 DOMAIN-SUFFIX,x.com,US-STABLE
@@ -623,7 +639,7 @@ DOMAIN-KEYWORD,youtube,PROXY
 DOMAIN-KEYWORD,twitter,PROXY
 DOMAIN-SUFFIX,instagram.com,PROXY
 DOMAIN-SUFFIX,cdninstagram.com,PROXY
-DOMAIN-KEYWORD,instagram,PROXY
+DOMAIN-KEYWORD,instagram,SG
 DOMAIN-SUFFIX,instagr.am,PROXY
 DOMAIN-KEYWORD,gmail,PROXY
 DOMAIN-KEYWORD,pixiv,PROXY
@@ -770,22 +786,16 @@ IP-CIDR,143.198.200.27/32,AI-STABLE,no-resolve
 IP-CIDR,159.89.204.203/32,AI-STABLE,no-resolve
 
 # Telegram
-DOMAIN-SUFFIX,t.me,PROXY
-DOMAIN-SUFFIX,tdesktop.com,PROXY
-DOMAIN-SUFFIX,telegra.ph,PROXY
-DOMAIN-SUFFIX,telegram.me,PROXY
-DOMAIN-SUFFIX,telegram.org,PROXY
-DOMAIN-SUFFIX,telesco.pe,PROXY
-IP-CIDR,91.108.4.0/22,PROXY,no-resolve
-IP-CIDR,91.108.8.0/22,PROXY,no-resolve
-IP-CIDR,91.108.12.0/22,PROXY,no-resolve
-IP-CIDR,91.108.16.0/22,PROXY,no-resolve
-IP-CIDR,91.108.56.0/22,PROXY,no-resolve
-IP-CIDR,109.239.140.0/24,PROXY,no-resolve
-IP-CIDR,149.154.160.0/20,PROXY,no-resolve
-IP-CIDR,2001:B28:F23D::/48,PROXY,no-resolve
-IP-CIDR,2001:B28:F23F::/48,PROXY,no-resolve
-IP-CIDR,2001:67C:4E8::/48,PROXY,no-resolve
+IP-CIDR,91.108.4.0/22,SG,no-resolve
+IP-CIDR,91.108.8.0/22,SG,no-resolve
+IP-CIDR,91.108.12.0/22,SG,no-resolve
+IP-CIDR,91.108.16.0/22,SG,no-resolve
+IP-CIDR,91.108.56.0/22,SG,no-resolve
+IP-CIDR,109.239.140.0/24,SG,no-resolve
+IP-CIDR,149.154.160.0/20,SG,no-resolve
+IP-CIDR,2001:B28:F23D::/48,SG,no-resolve
+IP-CIDR,2001:B28:F23F::/48,SG,no-resolve
+IP-CIDR,2001:67C:4E8::/48,SG,no-resolve
 
 # DNS Leak
 DOMAIN-SUFFIX,dnsleaktest.com,PROXY

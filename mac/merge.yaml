@@ -188,6 +188,26 @@ prepend-rules:
   # Google services — United States
   - GEOSITE,google,US
 
+  # Messaging and social apps — Singapore account region
+  - GEOSITE,instagram,SG
+  - GEOSITE,whatsapp,SG
+  - GEOSITE,telegram,SG
+  - DOMAIN-SUFFIX,instagram.com,SG
+  - DOMAIN-SUFFIX,instagram.net,SG
+  - DOMAIN-SUFFIX,cdninstagram.com,SG
+  - DOMAIN-SUFFIX,instagr.am,SG
+  - DOMAIN-SUFFIX,ig.me,SG
+  - DOMAIN-SUFFIX,whatsapp.com,SG
+  - DOMAIN-SUFFIX,whatsapp.net,SG
+  - DOMAIN-SUFFIX,whatsapp-cdn.net,SG
+  - DOMAIN-SUFFIX,wa.me,SG
+  - DOMAIN-SUFFIX,t.me,SG
+  - DOMAIN-SUFFIX,tdesktop.com,SG
+  - DOMAIN-SUFFIX,telegra.ph,SG
+  - DOMAIN-SUFFIX,telegram.me,SG
+  - DOMAIN-SUFFIX,telegram.org,SG
+  - DOMAIN-SUFFIX,telesco.pe,SG
+
   # Local and special overseas overrides
   - DOMAIN-SUFFIX,infinitynewtab.com,DIRECT
   - DOMAIN-SUFFIX,zhizhenzhihe.com,DIRECT
@@ -202,7 +222,6 @@ prepend-rules:
 
   # Account-related services — stable United States fallback
   - GEOSITE,facebook,US-STABLE
-  - GEOSITE,instagram,US-STABLE
   - GEOSITE,x,US-STABLE
   - GEOSITE,microsoft,US-STABLE
   - DOMAIN-SUFFIX,meta.com,US-STABLE
@@ -216,7 +235,7 @@ prepend-rules:
   - RULE-SET,apple,DIRECT
   - RULE-SET,icloud,DIRECT
   - RULE-SET,direct,DIRECT
-  - RULE-SET,telegramcidr,GLOBAL-AUTO
+  - RULE-SET,telegramcidr,SG
   - RULE-SET,cncidr,DIRECT
   - RULE-SET,lancidr,DIRECT
   - RULE-SET,proxy,GLOBAL-AUTO
