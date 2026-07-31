@@ -1,5 +1,5 @@
 /*
- * taurusx-clash-pack - generated Mac script.
+ * thunder-clash-pack - generated Mac script.
  *
  * Do not edit mac/auto-proxy-v3.js directly. Edit rules/mac-custom.rules and
  * run build.py. Broad domain/IP lists are loaded from mac/merge.yaml through
@@ -12,6 +12,10 @@
  *   Tokyo      Japan/Tokyo URL-test group
  *   US         United States URL-test group
  *   GLOBAL-AUTO all real nodes URL-test group
+ *
+ * Stable RULE-SET references are supplied by mac/merge.yaml. This script
+ * keeps the precise user-owned rules first, preserves compatible rules that
+ * already came from the Merge overlay, and places MATCH last.
  */
 
 function main(config, profileName) {
@@ -115,19 +119,9 @@ function main(config, profileName) {
   "DOMAIN,copilot.microsoft.com,GLOBAL-AUTO",
   "DOMAIN,copilot.bing.com,GLOBAL-AUTO",
 
-  // ============================================================
-  // Broad, auto-updated Rule Providers from mac/merge.yaml
-  // ============================================================
-  "RULE-SET,applications,DIRECT",
-  "RULE-SET,private,DIRECT",
-  "RULE-SET,reject,REJECT",
-  "RULE-SET,apple,DIRECT",
-  "RULE-SET,icloud,DIRECT",
-  "RULE-SET,direct,DIRECT",
-  "RULE-SET,telegramcidr,GLOBAL-AUTO",
-  "RULE-SET,proxy,GLOBAL-AUTO",
-  "RULE-SET,cncidr,DIRECT",
-  "RULE-SET,lancidr,DIRECT",
+  // Provider definitions and their stable RULE-SET routing are maintained in
+  // mac/merge.yaml. Keeping them in the Merge overlay avoids embedding these
+  // references in the generated global script.
 
   // Mainland China IP fallback. Explicit AI/Google/overseas overrides above
   // take precedence before this geographic fallback is evaluated.
@@ -142,18 +136,23 @@ function main(config, profileName) {
   }
 
   // Fail early with a useful message when the merge overlay was not applied.
-  // The generated rules intentionally reference the providers declared in
+  // The generated rules intentionally reference providers declared in
   // mac/merge.yaml instead of embedding their thousands of domains here.
   var configuredProviders = config["rule-providers"] || {};
-  var requiredProviders = {};
-  for (var p = 0; p < managedRules.length; p++) {
-    if (typeof managedRules[p] !== "string" ||
-        managedRules[p].indexOf("RULE-SET,") !== 0) {
-      continue;
-    }
-    var providerName = managedRules[p].split(",")[1];
-    requiredProviders[providerName] = true;
-  }
+  var requiredProviders = {
+    // These providers are intentionally defined and referenced by
+    // mac/merge.yaml, rather than embedded in the generated script.
+    applications: true,
+    private: true,
+    reject: true,
+    apple: true,
+    icloud: true,
+    direct: true,
+    telegramcidr: true,
+    proxy: true,
+    cncidr: true,
+    lancidr: true
+  };
   for (var providerName in requiredProviders) {
     if (!Object.prototype.hasOwnProperty.call(configuredProviders, providerName)) {
       throw new Error(
@@ -200,16 +199,84 @@ function main(config, profileName) {
   });
 
   config["proxy-groups"] = groups;
-  config.rules = managedRules.slice(0);
 
-  // Mihomo uses MATCH as the catch-all rule name. This is also a safety net
-  // if a manually edited source list contains FINAL.
-  for (var i = 0; i < config.rules.length; i++) {
-    if (typeof config.rules[i] === "string" &&
-        config.rules[i].indexOf("FINAL,") === 0) {
-      config.rules[i] = "MATCH," + config.rules[i].substring(6);
+  // Merge overlays can provide stable RULE-SET entries through
+  // `prepend-rules`. Keep those entries instead of replacing the complete
+  // rule list. The subscription may also contain provider-created rules that
+  // point to groups this script removes, so only preserve rules whose target
+  // is a built-in action or one of our generated groups.
+  var allowedTargets = {
+    "DIRECT": true,
+    "REJECT": true,
+    "REJECT-DROP": true,
+    "AI-STABLE": true,
+    "SG": true,
+    "Tokyo": true,
+    "US": true,
+    "GLOBAL-AUTO": true
+  };
+
+  function normalizeRule(rule) {
+    if (typeof rule !== "string") {
+      return null;
     }
+    var normalized = rule.trim();
+    if (!normalized) {
+      return null;
+    }
+    if (normalized.indexOf("FINAL,") === 0) {
+      normalized = "MATCH," + normalized.substring(6);
+    }
+    return normalized;
   }
+
+  function isCatchAll(rule) {
+    return rule.indexOf("MATCH,") === 0 || rule.indexOf("FINAL,") === 0;
+  }
+
+  function hasAllowedTarget(rule) {
+    var parts = rule.split(",");
+    if (parts.length < 3) {
+      return false;
+    }
+    return Object.prototype.hasOwnProperty.call(allowedTargets, parts[2]);
+  }
+
+  var combinedRules = [];
+  var seenRules = {};
+
+  function addRule(rule, preserveExisting) {
+    var normalized = normalizeRule(rule);
+    if (!normalized || isCatchAll(normalized)) {
+      return;
+    }
+    if (preserveExisting && !hasAllowedTarget(normalized)) {
+      return;
+    }
+    if (seenRules[normalized]) {
+      return;
+    }
+    seenRules[normalized] = true;
+    combinedRules.push(normalized);
+  }
+
+  // Precise Thunder rules always win over broad provider rules.
+  for (var i = 0; i < managedRules.length; i++) {
+    addRule(managedRules[i], false);
+  }
+
+  // Preserve `prepend-rules` from the merged profile, plus compatible rules
+  // from the subscription. Invalid references to removed provider groups
+  // such as PROXY or SSRDOG are intentionally discarded.
+  var existingRules = Array.isArray(config.rules) ? config.rules : [];
+  for (var j = 0; j < existingRules.length; j++) {
+    addRule(existingRules[j], true);
+  }
+
+  // Mihomo uses MATCH as the catch-all rule name. Keep it last so that the
+  // rules preserved from merge.yaml remain reachable.
+  combinedRules.push("MATCH," + GLOBAL_GROUP);
+  config.rules = combinedRules;
 
   return config;
 }
