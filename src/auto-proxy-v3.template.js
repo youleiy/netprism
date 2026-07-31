@@ -1,5 +1,5 @@
 /*
- * TaurusX-Clash-Pack-v5 - generated Mac script.
+ * taurusx-clash-pack - generated Mac script.
  *
  * Do not edit mac/auto-proxy-v3.js directly. Edit rules/mac-custom.rules and
  * run build.py. Broad domain/IP lists are loaded from mac/merge.yaml through
