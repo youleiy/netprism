@@ -1,4 +1,4 @@
-# taurusx-clash-pack — Cross-platform rules
+# thunder-clash-pack — Cross-platform rules
 
 This repository uses a hybrid rule architecture. Precise, user-owned routing
 decisions stay in the Mac script; broad, frequently changing domain/IP data
@@ -43,10 +43,12 @@ The generated files are:
 - `iphone/shadowrocket.conf` — import into Shadowrocket as a local profile or
   use as the rule/group layer with the SSRDOG node subscription
 
-The Mac build embeds only `rules/mac-custom.rules`, validates that the
-providers declared by `mac/merge.yaml` are present, converts Shadowrocket-only
-rules out of the Mac output, and rewrites legacy `PROXY` targets to the real
-`GLOBAL-AUTO` URL-test group. The iPhone output preserves the full rich list.
+The Mac build embeds only precise rules from `rules/mac-custom.rules`.
+`mac/merge.yaml` owns the Rule Provider definitions and their stable
+`prepend-rules` references. The global script validates the providers, creates
+the dynamic groups, preserves compatible rules already present in the merged
+profile, removes references to discarded provider groups, and puts the final
+`MATCH,GLOBAL-AUTO` rule last. The iPhone output preserves the full rich list.
 
 ## Mac setup order
 
@@ -60,17 +62,19 @@ rules out of the Mac output, and rewrites legacy `PROXY` targets to the real
 4. Paste `mac/auto-proxy-v3.js` into the global script and activate the
    profile.
 5. In the final configuration, confirm that `AI-STABLE` points to Singapore,
-   `US` is used for `GEOSITE,google`, and the `RULE-SET` entries are loaded.
+   `US` is used for `GEOSITE,google`, and the `RULE-SET` entries from
+   `prepend-rules` are loaded.
 
 If the script reports a missing provider, the Merge overlay was not applied
 to the active profile. Apply it first, then reactivate the profile.
 
 ## Editing rules
 
-For Mac, edit `rules/mac-custom.rules`. Rules are evaluated from top to
-bottom. Keep AI, Google, and special-domain overrides above the broad
-`RULE-SET,proxy,GLOBAL-AUTO` entry. The final rule is `MATCH,GLOBAL-AUTO`, so
-an unmatched domain keeps the project's current global URL-test behavior.
+For Mac, edit `rules/mac-custom.rules` for precise, user-owned overrides.
+Stable provider references belong in `mac/merge.yaml` under `prepend-rules`.
+The script places precise rules before those broad provider rules and always
+keeps `MATCH,GLOBAL-AUTO` last, so an unmatched domain keeps the project's
+current global URL-test behavior.
 
 For iPhone, edit `rules/managed.rules`; it remains self-contained and is
 rendered into Shadowrocket syntax by `build.py`.
