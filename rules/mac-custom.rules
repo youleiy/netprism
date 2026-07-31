@@ -83,19 +83,9 @@ DOMAIN-SUFFIX,apple-relay.mask.apple-dns.net,GLOBAL-AUTO
 DOMAIN,copilot.microsoft.com,GLOBAL-AUTO
 DOMAIN,copilot.bing.com,GLOBAL-AUTO
 
-# ============================================================
-# Broad, auto-updated Rule Providers from mac/merge.yaml
-# ============================================================
-RULE-SET,applications,DIRECT
-RULE-SET,private,DIRECT
-RULE-SET,reject,REJECT
-RULE-SET,apple,DIRECT
-RULE-SET,icloud,DIRECT
-RULE-SET,direct,DIRECT
-RULE-SET,telegramcidr,GLOBAL-AUTO
-RULE-SET,proxy,GLOBAL-AUTO
-RULE-SET,cncidr,DIRECT
-RULE-SET,lancidr,DIRECT
+# Provider definitions and their stable RULE-SET routing are maintained in
+# mac/merge.yaml. Keeping them in the Merge overlay avoids embedding these
+# references in the generated global script.
 
 # Mainland China IP fallback. Explicit AI/Google/overseas overrides above
 # take precedence before this geographic fallback is evaluated.
