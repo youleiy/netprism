@@ -1,5 +1,12 @@
 # Changelog
 
+## 7.0.1
+
+- Removed stale subscription rules that reference deleted groups such as
+  SSRDoG, preventing profile validation failures after group cleanup.
+- Preserved valid Merge rules and normalized the final catch-all to
+  MATCH,GLOBAL-AUTO.
+
 ## 7.0.0
 
 - Moved all static Mac routing policy into mac/merge.yaml.

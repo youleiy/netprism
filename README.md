@@ -52,7 +52,9 @@ Static rules live in mac/merge.yaml under prepend-rules:
 
 Loyalsoldier Rule Providers are declared in mac/merge.yaml and downloaded by
 Mihomo into its local ruleset directory. The global script validates that the
-required providers are present, but it does not embed or rewrite their rules.
+required providers are present, and removes stale subscription rules that
+refer to discarded provider groups such as SSRDoG. It does not embed domain or
+IP data.
 
 DNS is deliberately absent from mac/merge.yaml. Apply config/dns_config.yaml
 through Clash Verge Rev's DNS configuration UI.
