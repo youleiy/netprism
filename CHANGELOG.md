@@ -2,11 +2,16 @@
 
 ## 5.0.0
 
-- Renamed the repository package to `TaurusX-Clash-Pack-v5`.
+- Renamed the repository package to `thunder-clash-pack`.
 - Added `config/dns_config.yaml` as the managed Clash Verge Rev DNS/Fake-IP
   configuration source.
 - Kept DNS out of `mac/merge.yaml` because Clash Verge loads it separately.
 - Preserved the Mac Rule Provider and global-script architecture.
+- Moved stable Mac `RULE-SET` routing references into `mac/merge.yaml` under
+  `prepend-rules`.
+- Updated the global script to preserve compatible Merge rules, remove stale
+  references to discarded provider groups, de-duplicate rules, and keep the
+  final MATCH rule last.
 
 ## 3.1.0
 
