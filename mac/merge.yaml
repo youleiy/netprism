@@ -221,8 +221,8 @@ prepend-rules:
   - DOMAIN-SUFFIX,telesco.pe,SG
 
   # Local and special overseas overrides
-  - DOMAIN-SUFFIX,infinitynewtab.com,DIRECT
   - DOMAIN-SUFFIX,zhizhenzhihe.com,DIRECT
+  - DOMAIN-SUFFIX,infinitynewtab.com,GLOBAL-AUTO
   - DOMAIN-SUFFIX,america.api.translate.zvo.cn,GLOBAL-AUTO
   - DOMAIN-SUFFIX,apple-relay.akamaized.net,GLOBAL-AUTO
   - DOMAIN-SUFFIX,apple-relay.apple.com,GLOBAL-AUTO
