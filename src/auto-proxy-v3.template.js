@@ -1,186 +1,120 @@
 /*
- * thunder-clash-pack - generated Mac global script.
- *
- * Static routing rules are owned by mac/merge.yaml. This script deliberately
- * does not embed domains or IP ranges. It removes subscription-provided proxy
- * groups, drops stale rules that target those removed groups, and creates the
- * small set of dynamic groups used by the Merge rules.
- *
- * Groups:
- *   AI-STABLE  Singapore-only fallback for AI services
- *   SG         Singapore manual selection
- *   Tokyo      Japan/Tokyo manual selection
- *   US         United States manual selection
- *   US-STABLE  United States-only fallback for account services
- *   GLOBAL-AUTO all eligible nodes URL-test group
+ * thunder-clash-pack - Mac global script.
+ * Merge.yaml owns domains and Rule Providers; this script owns dynamic groups
+ * and normalizes the final rule order.
  */
 
-function main(config, profileName) {
-  var AI_GROUP = "AI-STABLE";
-  var SG_GROUP = "SG";
-  var TOKYO_GROUP = "Tokyo";
-  var US_GROUP = "US";
-  var US_STABLE_GROUP = "US-STABLE";
-  var GLOBAL_GROUP = "GLOBAL-AUTO";
+function main(config) {
+  var GROUP = {
+    AI: "AI-STABLE",
+    SG: "SG",
+    TOKYO: "Tokyo",
+    US: "US",
+    US_STABLE: "US-STABLE",
+    GLOBAL: "GLOBAL-AUTO"
+  };
   var TEST_URL = "https://www.gstatic.com/generate_204";
-
-  var SG_FILTER = "(?i)(Singapore|新加坡|狮城|\\bSG\\b|🇸🇬)";
-  var TOKYO_FILTER = "(?i)(Tokyo|Japan|日本|东京|東京|\\bJP\\b|🇯🇵)";
-  var US_FILTER =
-    "(?i)(United States|USA|美国|San Francisco|旧金山|San Jose|圣何塞|" +
-    "Los Angeles|洛杉矶|Seattle|西雅图|New York|纽约|Chicago|芝加哥|" +
-    "Dallas|达拉斯|Washington|华盛顿|\\bUS\\b|🇺🇸)";
-
-  // Exclude subscription metadata and relay/download nodes from every group.
-  // Keep this shared so new regional groups cannot accidentally omit it.
-  var EXCLUDE_FILTER =
-    "(?i)(下载|链式|中转|备用|流量|剩余|到期|Expire|GB|送中)";
+  var FILTER = {
+    SG: "(?i)(Singapore|新加坡|狮城|\\bSG\\b|🇸🇬)",
+    TOKYO: "(?i)(Tokyo|Japan|日本|东京|東京|\\bJP\\b|🇯🇵)",
+    US: "(?i)(United States|USA|美国|San Francisco|旧金山|San Jose|圣何塞|" +
+      "Los Angeles|洛杉矶|Seattle|西雅图|New York|纽约|Chicago|芝加哥|" +
+      "Dallas|达拉斯|Washington|华盛顿|\\bUS\\b|🇺🇸)"
+  };
+  var EXCLUDE = "(?i)(下载|链式|中转|备用|流量|剩余|到期|Expire|GB|送中)";
 
   if (!config || typeof config !== "object") {
     throw new Error("Thunder: invalid configuration object");
   }
 
-  // Fail early when the Merge overlay was not applied. Static rules and
-  // provider definitions are intentionally kept in mac/merge.yaml.
-  var configuredProviders = config["rule-providers"] || {};
-  var requiredProviders = {
-    applications: true,
-    private: true,
-    reject: true,
-    apple: true,
-    icloud: true,
-    direct: true,
-    telegramcidr: true,
-    proxy: true,
-    cncidr: true,
-    lancidr: true
-  };
-  for (var providerName in requiredProviders) {
-    if (!Object.prototype.hasOwnProperty.call(configuredProviders, providerName)) {
-      throw new Error(
-        "Thunder: missing Rule Provider '" + providerName +
-        "'. Apply mac/merge.yaml before running the global script."
-      );
-    }
-  }
-
-  function dynamicGroup(name, filter, type) {
+  function makeGroup(name, type, filter) {
     var group = {
       name: name,
       type: type,
       "include-all": true,
-      filter: filter,
       "exclude-type": "Direct|Reject|Compatible",
-      "exclude-filter": EXCLUDE_FILTER,
+      "exclude-filter": EXCLUDE,
       "empty-fallback": "REJECT"
     };
-
+    if (filter) group.filter = filter;
     if (type === "fallback") {
       group.url = TEST_URL;
       group.interval = 900;
       group.lazy = true;
       group.timeout = 5000;
       group["max-failed-times"] = 3;
+    } else if (type === "url-test") {
+      group.url = TEST_URL;
+      group.interval = 600;
+      group.tolerance = 100;
+      group.lazy = true;
+      group.timeout = 5000;
+      group["max-failed-times"] = 2;
     }
-
     return group;
   }
 
-  function globalAutoGroup() {
-    return {
-      name: GLOBAL_GROUP,
-      type: "url-test",
-      "include-all": true,
-      "exclude-type": "Direct|Reject|Compatible",
-      "exclude-filter": EXCLUDE_FILTER,
-      "empty-fallback": "REJECT",
-      url: TEST_URL,
-      interval: 600,
-      tolerance: 100,
-      lazy: true,
-      timeout: 5000,
-      "max-failed-times": 2
-    };
-  }
-
-  // Regional groups are manual selectors to avoid unnecessary node churn.
-  // AI-STABLE and US-STABLE remain fallbacks for region-sensitive sessions;
-  // GLOBAL-AUTO remains the only broad latency-based group.
   config["proxy-groups"] = [
-    dynamicGroup(AI_GROUP, SG_FILTER, "fallback"),
-    dynamicGroup(SG_GROUP, SG_FILTER, "select"),
-    dynamicGroup(TOKYO_GROUP, TOKYO_FILTER, "select"),
-    dynamicGroup(US_GROUP, US_FILTER, "select"),
-    dynamicGroup(US_STABLE_GROUP, US_FILTER, "fallback"),
-    globalAutoGroup()
+    makeGroup(GROUP.AI, "fallback", FILTER.SG),
+    makeGroup(GROUP.SG, "select", FILTER.SG),
+    makeGroup(GROUP.TOKYO, "select", FILTER.TOKYO),
+    makeGroup(GROUP.US, "select", FILTER.US),
+    makeGroup(GROUP.US_STABLE, "fallback", FILTER.US),
+    makeGroup(GROUP.GLOBAL, "url-test")
   ];
 
-  // Keep only rules whose targets are built-in actions or groups generated by
-  // this script. Subscription profiles often contain rules such as
-  // DOMAIN,dog.ssrdog.com,SSRDoG; once the subscription groups are removed,
-  // those stale references make Mihomo reject the entire profile.
-  var allowedTargets = {
-    "DIRECT": true,
-    "REJECT": true,
+  var allowed = {
+    DIRECT: true,
+    REJECT: true,
     "REJECT-DROP": true,
-    "PASS": true,
-    "AI-STABLE": true,
-    "SG": true,
-    "Tokyo": true,
-    "US": true,
-    "US-STABLE": true,
-    "GLOBAL-AUTO": true
+    PASS: true
   };
+  for (var groupKey in GROUP) {
+    if (Object.prototype.hasOwnProperty.call(GROUP, groupKey)) {
+      allowed[GROUP[groupKey]] = true;
+    }
+  }
+  var providers = config["rule-providers"] || {};
 
-  function sanitizeRules() {
-    if (!Array.isArray(config.rules)) {
-      config.rules = ["MATCH," + GLOBAL_GROUP];
-      return;
+  // Merge's prepend-rules is an overlay helper. Mihomo evaluates only rules,
+  // so flatten it before filtering. This keeps custom rules ahead of broad
+  // providers such as proxy and ChinaMax.
+  var prepend = Array.isArray(config["prepend-rules"])
+    ? config["prepend-rules"]
+    : [];
+  var base = Array.isArray(config.rules) ? config.rules : [];
+  var source = prepend.concat(base);
+  var cleaned = [];
+  var seen = {};
+
+  for (var i = 0; i < source.length; i++) {
+    if (typeof source[i] !== "string") continue;
+    var rule = source[i].trim();
+    if (!rule) continue;
+
+    var parts = rule.split(",");
+    var kind = String(parts[0]).toUpperCase();
+    if (kind === "MATCH" || kind === "FINAL") continue;
+    if (parts.length < 3) continue;
+    if (kind === "RULE-SET") {
+      // Keep a subscription Rule Provider only when both the provider and
+      // its target group exist in our normalized configuration. This drops
+      // provider rules inherited from an airport profile (for example
+      // RULE-SET,Bahamut,🇨🇳 Taiwan) whose original group is not defined here.
+      if (!Object.prototype.hasOwnProperty.call(providers, parts[1])) continue;
+      if (!allowed[parts[2]]) continue;
+    } else if (!allowed[parts[2]]) {
+      continue;
     }
 
-    var cleaned = [];
-    var seen = {};
-    var hasCatchAll = false;
-    for (var i = 0; i < config.rules.length; i++) {
-      var rawRule = config.rules[i];
-      if (typeof rawRule !== "string") {
-        continue;
-      }
-      var rule = rawRule.trim();
-      if (!rule) {
-        continue;
-      }
-
-      var ruleParts = rule.split(",");
-      var ruleType = String(ruleParts[0]).toUpperCase();
-      if (ruleType === "MATCH" || ruleType === "FINAL") {
-        if (!hasCatchAll) {
-          cleaned.push("MATCH," + GLOBAL_GROUP);
-          seen["MATCH," + GLOBAL_GROUP] = true;
-          hasCatchAll = true;
-        }
-        continue;
-      }
-
-      if (ruleParts.length < 3) {
-        continue;
-      }
-      var target = ruleParts[2];
-      if (!Object.prototype.hasOwnProperty.call(allowedTargets, target)) {
-        continue;
-      }
-      if (!seen[rule]) {
-        cleaned.push(rule);
-        seen[rule] = true;
-      }
+    if (!seen[rule]) {
+      cleaned.push(rule);
+      seen[rule] = true;
     }
-
-    if (!hasCatchAll) {
-      cleaned.push("MATCH," + GLOBAL_GROUP);
-    }
-    config.rules = cleaned;
   }
 
-  sanitizeRules();
+  cleaned.push("MATCH," + GROUP.GLOBAL);
+  config.rules = cleaned;
+  delete config["prepend-rules"];
   return config;
 }

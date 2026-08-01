@@ -155,11 +155,14 @@ IP-CIDR,64.23.132.171/32,AI-STABLE,no-resolve
 IP-CIDR,143.198.200.27/32,AI-STABLE,no-resolve
 IP-CIDR,159.89.204.203/32,AI-STABLE,no-resolve
 
+# LinkedIn account/session traffic: keep the Singapore region consistent.
+DOMAIN-SUFFIX,linkedin.com,SG
+DOMAIN-SUFFIX,licdn.com,SG
+DOMAIN-SUFFIX,linkedin.cn,SG
+
 # Explicit overseas services use the fuzzy all-node group.
 DOMAIN-SUFFIX,github.com,GLOBAL-AUTO
 DOMAIN-SUFFIX,githubusercontent.com,GLOBAL-AUTO
-DOMAIN-SUFFIX,linkedin.com,GLOBAL-AUTO
-DOMAIN-SUFFIX,licdn.com,GLOBAL-AUTO
 DOMAIN-SUFFIX,slack.com,GLOBAL-AUTO
 DOMAIN-SUFFIX,notion.so,GLOBAL-AUTO
 DOMAIN-SUFFIX,appsflyer.com,GLOBAL-AUTO

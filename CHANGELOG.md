@@ -1,10 +1,38 @@
 # Changelog
 
+## 7.3.0
+
+- Added `iphone/shadowrocket-ruleset.conf`, a compact Shadowrocket profile
+  backed by release Rule-Sets from `blackmatrix7/ios_rule_script`.
+- Kept `iphone/shadowrocket.conf` as the self-contained offline fallback.
+- Preserved the existing policy mapping: AI to Singapore, Google to the US,
+  Instagram/WhatsApp/Telegram to Singapore, account traffic to US-STABLE,
+  Apple/China/private traffic direct, and unmatched traffic to GLOBAL-AUTO.
+- Added `GEOSITE,linkedin,SG` before China fallback providers so LinkedIn is not
+  misclassified as direct when a CDN address resolves to a China IP.
+- Synchronized both iPhone profiles with explicit LinkedIn domain rules to
+  `SG` because Shadowrocket does not support Mihomo `GEOSITE` matching.
+- Added build-time validation for remote Rule-Set URLs, policy targets and
+  duplicate matchers.
+
 ## 7.1.0
 
 - Routed WhatsApp, Instagram and Telegram domains and Telegram IP ranges to
   the Singapore selector for Singapore-based accounts.
 - Kept Facebook, X and Microsoft account traffic on US-STABLE.
+
+## 7.2.0
+
+- Moved static Mac Merge validation into build.py: referenced Rule Providers,
+  policy targets, duplicate matchers and MATCH placement are checked before
+  generation.
+- Removed the runtime required-provider loop from the Mac global script.
+- Kept only dynamic Rule-SET existence cleanup and prepend-rules flattening at
+  runtime, because subscription rules are unavailable during the build.
+- Derived allowed dynamic group names from the GROUP definition to avoid
+  duplicated policy-name lists.
+- Replaced generated outputs atomically so Clash Verge cannot validate a
+  temporarily truncated or zero-byte script during a build.
 
 ## 7.0.1
 

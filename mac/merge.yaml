@@ -188,10 +188,22 @@ prepend-rules:
   # Google services — United States
   - GEOSITE,google,US
 
+  # Google Ads and companion endpoints — explicitly United States.
+  # These domains are not guaranteed to be covered by GEOSITE,google and
+  # must stay before broad China rule providers such as ChinaMax.
+  - DOMAIN-SUFFIX,googleadservices.com,US
+  - DOMAIN-SUFFIX,googlesyndication.com,US
+  - DOMAIN-SUFFIX,doubleclick.net,US
+  - DOMAIN-SUFFIX,google-analytics.com,US
+  - DOMAIN-SUFFIX,googletagmanager.com,US
+  - DOMAIN-SUFFIX,ads.google.com,US
+  - DOMAIN-SUFFIX,admob.google.com,US
+
   # Messaging and social apps — Singapore account region
   - GEOSITE,instagram,SG
   - GEOSITE,whatsapp,SG
   - GEOSITE,telegram,SG
+  - GEOSITE,linkedin,SG
   - DOMAIN-SUFFIX,instagram.com,SG
   - DOMAIN-SUFFIX,instagram.net,SG
   - DOMAIN-SUFFIX,cdninstagram.com,SG
