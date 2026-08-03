@@ -103,6 +103,7 @@ proxy-groups:
     type: fallback
     proxies:
       - US
+      - SG
     url: https://www.gstatic.com/generate_204
     interval: 600
     lazy: true
@@ -184,16 +185,18 @@ rules:
   - GEOIP,CN,DIRECT,no-resolve
 
   # Explicit local exceptions ------------------------------------------------
-  - DOMAIN-SUFFIX,infinitynewtab.com,DIRECT
   - DOMAIN-SUFFIX,zhizhenzhihe.com,DIRECT
-  - DOMAIN-SUFFIX,america.api.translate.zvo.cn,GLOBAL-AUTO
+
+  # Ad/tracking rejection ------------------------------------------------------
+  - RULE-SET,reject,REJECT
 
   # Account-related services: stable United States exit ---------------------
   - GEOSITE,facebook,🧩 PLATFORM
   - GEOSITE,microsoft,🧩 PLATFORM
   - GEOSITE,twitter,🧩 PLATFORM
 
-  # AI services: stable Singapore exit ---------------------------------------
+  # AI services: stable Singapore-only exit. GPT/Claude sessions must not
+  # hop between countries, so no fallback region is configured here --------
   - GEOSITE,openai,🤖 AI
   - GEOSITE,anthropic,🤖 AI
   - GEOSITE,category-ai-!cn,🤖 AI
@@ -218,8 +221,7 @@ rules:
   - GEOSITE,spotify,🎬 MEDIA
   - GEOSITE,category-entertainment,🎬 MEDIA
 
-  # Apple and rejected domains -----------------------------------------------
-  - RULE-SET,reject,REJECT
+  # Apple and remaining direct domains ----------------------------------------
   - RULE-SET,direct,DIRECT
 
   # Remaining overseas traffic -----------------------------------------------
