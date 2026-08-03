@@ -1,0 +1,226 @@
+# Thunder Clash Pack - Mac policy source
+#
+# build.py combines this policy layer with config/runtime_config.yaml to
+# generate mac/merge.yaml. This file contains:
+#   1. proxy groups
+#   2. rule providers
+#   3. routing rules
+#
+# Proxy nodes are supplied by the active Clash subscriptions (12VPX, SSRDOG,
+# or another provider). We intentionally do not duplicate a proxy-providers
+# URL here: the profile already owns the subscription credentials. DNS and
+# Fake-IP remain in config/dns_config.yaml.
+
+# =============================================================================
+# Proxy source
+# =============================================================================
+# The active subscription profiles provide the concrete proxy nodes. The
+# groups below discover those nodes with include-all and fuzzy filters.
+
+# =============================================================================
+# Proxy groups
+# =============================================================================
+
+proxy-groups:
+  # Region groups: discover matching nodes from all active subscriptions.
+  - name: SG
+    type: url-test
+    include-all: true
+    filter: '(?i)(Singapore|新加坡|狮城|\bSG\b|🇸🇬)'
+    exclude-type: 'Direct|Reject|Compatible'
+    empty-fallback: REJECT
+    url: https://www.gstatic.com/generate_204
+    interval: 600
+    tolerance: 100
+    lazy: true
+    timeout: 5000
+    max-failed-times: 2
+
+  - name: Tokyo
+    type: url-test
+    include-all: true
+    filter: '(?i)(Tokyo|Japan|日本|东京|東京|\bJP\b|🇯🇵)'
+    exclude-type: 'Direct|Reject|Compatible'
+    empty-fallback: REJECT
+    url: https://www.gstatic.com/generate_204
+    interval: 600
+    tolerance: 100
+    lazy: true
+    timeout: 5000
+    max-failed-times: 2
+
+  - name: US
+    type: url-test
+    include-all: true
+    filter: '(?i)(United States|USA|美国|San Francisco|旧金山|San Jose|圣何塞|Los Angeles|洛杉矶|Seattle|西雅图|New York|纽约|Chicago|芝加哥|Dallas|达拉斯|Washington|华盛顿|\bUS\b|🇺🇸)'
+    exclude-type: 'Direct|Reject|Compatible'
+    empty-fallback: REJECT
+    url: https://www.gstatic.com/generate_204
+    interval: 600
+    tolerance: 100
+    lazy: true
+    timeout: 5000
+    max-failed-times: 2
+
+  - name: HK
+    type: url-test
+    include-all: true
+    filter: '(?i)(Hong Kong|香港|\bHK\b|🇭🇰)'
+    exclude-type: 'Direct|Reject|Compatible'
+    empty-fallback: REJECT
+    url: https://www.gstatic.com/generate_204
+    interval: 600
+    tolerance: 100
+    lazy: true
+    timeout: 5000
+    max-failed-times: 2
+
+  - name: GLOBAL-AUTO
+    type: url-test
+    include-all: true
+    exclude-type: 'Direct|Reject|Compatible'
+    empty-fallback: REJECT
+    url: https://www.gstatic.com/generate_204
+    interval: 600
+    tolerance: 100
+    lazy: true
+    timeout: 5000
+    max-failed-times: 2
+
+  # Business groups: names describe the function, not the default region.
+  # The first item is the default; users can switch regions in Clash Verge.
+  - name: '🤖 AI'
+    type: fallback
+    proxies:
+      - SG
+    url: https://www.gstatic.com/generate_204
+    interval: 600
+    lazy: true
+    timeout: 5000
+    max-failed-times: 3
+
+  - name: '🧩 PLATFORM'
+    type: fallback
+    proxies:
+      - US
+    url: https://www.gstatic.com/generate_204
+    interval: 600
+    lazy: true
+    timeout: 5000
+    max-failed-times: 3
+
+  - name: '💬 IM'
+    type: select
+    proxies:
+      - SG
+      - US
+      - Tokyo
+      - HK
+      - GLOBAL-AUTO
+      - DIRECT
+
+  - name: '🌐 SOCIAL'
+    type: select
+    proxies:
+      - SG
+      - US
+      - Tokyo
+      - HK
+      - GLOBAL-AUTO
+      - DIRECT
+
+  - name: '🎬 MEDIA'
+    type: select
+    proxies:
+      - US
+      - SG
+      - HK
+      - Tokyo
+      - GLOBAL-AUTO
+      - DIRECT
+
+# =============================================================================
+# Rule Providers
+# =============================================================================
+# Most maintained categories are matched with GEOSITE below. These three
+# providers remain only for lists that do not have an equivalent GEOSITE
+# category or that contain curated application/direct exceptions.
+
+rule-providers:
+  reject:
+    type: http
+    behavior: domain
+    url: 'https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/reject.txt'
+    path: ./ruleset/reject.yaml
+    interval: 86400
+
+  applications:
+    type: http
+    behavior: classical
+    url: 'https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/applications.txt'
+    path: ./ruleset/applications.yaml
+    interval: 86400
+
+  direct:
+    type: http
+    behavior: domain
+    url: 'https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/direct.txt'
+    path: ./ruleset/direct.yaml
+    interval: 86400
+
+# =============================================================================
+# Routing rules
+# =============================================================================
+# Rules are evaluated top-to-bottom. Specific GEOSITE policies come before the
+# final catch-all so OpenAI, Google, social and media traffic keep their
+# intended business group.
+
+rules:
+  # Local/private/China -------------------------------------------------------
+  - RULE-SET,applications,DIRECT
+  - GEOSITE,private,DIRECT
+  - GEOIP,LAN,DIRECT,no-resolve
+  - GEOSITE,cn,DIRECT
+  - GEOIP,CN,DIRECT,no-resolve
+
+  # Explicit local exceptions ------------------------------------------------
+  - DOMAIN-SUFFIX,infinitynewtab.com,DIRECT
+  - DOMAIN-SUFFIX,zhizhenzhihe.com,DIRECT
+  - DOMAIN-SUFFIX,america.api.translate.zvo.cn,GLOBAL-AUTO
+
+  # Account-related services: stable United States exit ---------------------
+  - GEOSITE,facebook,🧩 PLATFORM
+  - GEOSITE,microsoft,🧩 PLATFORM
+  - GEOSITE,twitter,🧩 PLATFORM
+
+  # AI services: stable Singapore exit ---------------------------------------
+  - GEOSITE,openai,🤖 AI
+  - GEOSITE,anthropic,🤖 AI
+  - GEOSITE,category-ai-!cn,🤖 AI
+
+  # Google services: United States exit --------------------------------------
+  - GEOSITE,google,🧩 PLATFORM
+
+  # Instant messaging: Singapore by default ----------------------------------
+  - GEOSITE,category-communication,💬 IM
+  - GEOIP,telegram,💬 IM,no-resolve
+
+  # Social media: Singapore by default ---------------------------------------
+  - GEOSITE,category-social-media-!cn,🌐 SOCIAL
+  - GEOSITE,linkedin,🌐 SOCIAL
+
+  # Video/music media: user-selectable, United States by default -------------
+  - GEOSITE,youtube,🎬 MEDIA
+  - GEOSITE,netflix,🎬 MEDIA
+  - GEOSITE,disney,🎬 MEDIA
+  - GEOSITE,hbo,🎬 MEDIA
+  - GEOSITE,primevideo,🎬 MEDIA
+  - GEOSITE,spotify,🎬 MEDIA
+  - GEOSITE,category-entertainment,🎬 MEDIA
+
+  # Apple and rejected domains -----------------------------------------------
+  - RULE-SET,reject,REJECT
+  - RULE-SET,direct,DIRECT
+
+  # Remaining overseas traffic -----------------------------------------------
+  - MATCH,GLOBAL-AUTO

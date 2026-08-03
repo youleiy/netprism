@@ -20,6 +20,8 @@ dns:
   use-system-hosts: true
 
   fake-ip-filter:
+    - geosite:cn          # ← 关键:国内域名不走 fake-ip,直接解析真实 IP
+    - geosite:private
     - '*.lan'
     - '*.local'
     - '*.arpa'

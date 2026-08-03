@@ -1,140 +1,113 @@
-# thunder-clash-pack
+# Thunder Clash Pack v3 — Cross-platform rules
 
-Cross-platform Clash Verge Rev and Shadowrocket configuration for Thunder.
-Version 7 moves the Mac routing policy into the Merge overlay so the global
-JavaScript stays small and only manages dynamic proxy groups.
+This repository uses a hybrid rule architecture. Mac runtime settings and
+routing policy are kept in separate source files and combined by `build.py`;
+the global JavaScript is only a small cleanup pass for subscription-generated
+groups. iPhone keeps a self-contained Shadowrocket profile because its rule
+syntax is different from Mihomo's YAML providers.
 
-## Architecture
+The Mac policy source follows a simple Mihomo layout: proxy source note,
+`proxy-groups`, `rule-providers`, then `rules`. Runtime parameters are kept in
+`config/runtime_config.yaml`; DNS/Fake-IP remains in
+`config/dns_config.yaml`. Concrete proxy nodes and subscription credentials
+stay in the active Clash profiles rather than being duplicated in the overlay.
 
-The repository has one source of truth for each client:
+The outputs are:
 
-- Mac static routing policy: mac/merge.yaml
-- Mac DNS and Fake-IP settings: config/dns_config.yaml
-- Mac dynamic groups: src/auto-proxy-v3.template.js, rendered to
-  mac/auto-proxy-v3.js
-- iPhone offline rules: rules/managed.rules, rendered to
-  iphone/shadowrocket.conf
-- iPhone compact Rule-Set profile: src/shadowrocket-ruleset.template.conf,
-  rendered to iphone/shadowrocket-ruleset.conf
-- iPhone offline profile template: src/shadowrocket.template.conf
-- Build entry point: build.py
+```text
+config/runtime_config.yaml ─┐
+src/merge-policy.yaml      ─┴─> build.py ──> mac/merge.yaml
+mac/auto-proxy-v3.js    ──> cleanup subscription-generated groups
 
-rules/mac-custom.rules is retained as a legacy reference only. It is not read
-by build.py and should not be used as a second Mac rule source.
+rules/managed.rules     ──> build.py ──> iphone/shadowrocket.conf
+src/shadowrocket-ruleset.template.conf ──> build.py
+                                      └─> iphone/shadowrocket-ruleset.conf
+```
 
-## Mac routing groups
+The explicit Mac groups remain available:
 
-The global script removes subscription-created groups and creates only these:
-
-- AI-STABLE: Singapore-only fallback for ChatGPT, Claude and other AI traffic
-- SG: Singapore manual selector
-- Tokyo: Japan/Tokyo manual selector
-- US: United States manual selector
-- US-STABLE: United States-only fallback for account-related traffic
-- GLOBAL-AUTO: all eligible nodes with URL testing
-
-Regional SG, Tokyo and US groups are intentionally manual selectors. This
-avoids needless IP changes. Only AI-STABLE, US-STABLE and GLOBAL-AUTO perform
-automatic health or latency decisions.
-
-All groups use fuzzy node-name filters and the same exclusion filter for
-download, relay, transit, backup, traffic quota and metadata nodes. New
-SSRDOG or 12VPX nodes are included when their names match the region patterns.
-
-## Mac rule policy
-
-Static rules live in mac/merge.yaml under prepend-rules:
-
-- OpenAI, Anthropic and AI categories go to AI-STABLE.
-- Google GeoSite traffic goes to US.
-- WhatsApp, Instagram and Telegram domains/IP ranges go to SG.
-- LinkedIn GeoSite traffic goes to SG for a consistent account/session region.
-- Facebook, Instagram, X and Microsoft account traffic goes to US-STABLE.
-- China GeoSite and China IP traffic go DIRECT.
-- Apple, iCloud, private, LAN and application providers keep their dedicated
-  actions.
-- Unmatched traffic ends at MATCH,GLOBAL-AUTO.
-
-Loyalsoldier Rule Providers are declared in mac/merge.yaml and downloaded by
-Mihomo into its local ruleset directory. build.py validates the static provider
-definitions, policy targets, duplicate matchers and catch-all placement before
-generating the outputs. At runtime, the global script only removes stale
-subscription rules that refer to missing dynamic providers/groups and flattens
-prepend-rules ahead of the subscription rules. It does not embed domain or IP
-data.
-
-DNS is deliberately absent from mac/merge.yaml. Apply config/dns_config.yaml
-through Clash Verge Rev's DNS configuration UI.
-
-## iPhone profiles
-
-There are two outputs so you can choose between portability and a smaller
-profile:
-
-- `iphone/shadowrocket.conf` is the self-contained offline profile generated
-  from `rules/managed.rules`. It does not depend on a third-party rule host.
-- `iphone/shadowrocket-ruleset.conf` is the compact profile. It uses
-  Shadowrocket `RULE-SET` entries from the native Shadowrocket lists in
-  `blackmatrix7/ios_rule_script`, so service-domain maintenance happens
-  remotely instead of being embedded in the file.
-
-The compact profile keeps the same policy groups as the offline profile:
-
-- OpenAI and Anthropic → `AI-STABLE` (Singapore)
-- Google → `US`
-- Instagram, WhatsApp and Telegram → `SG`
-- LinkedIn → `SG`
-- Facebook, X/Twitter and Microsoft → `US-STABLE`
-- Apple, private traffic and China IPs → `DIRECT`
-- unmatched traffic → `GLOBAL-AUTO`
-
-Use one parent Rule-Set per service. The upstream project notes that many
-parent lists already include their child lists, so importing both can create
-duplicates. The compact profile uses the release CDN URLs to reduce surprise
-changes; replace `@release` with `@master` only when you explicitly want daily
-updates. Rule-Set URLs must be the raw/CDN list URLs, not GitHub HTML pages.
-
-The compact profile depends on network access to the rule host. Keep the
-self-contained profile as the fallback for travel, outages, or first-time
-diagnosis.
+- `🤖 AI`: Singapore-only fallback for ChatGPT, Claude and other AI rules
+- `🧩 PLATFORM`: Google, Meta, Microsoft and X platform services, United States first
+- `💬 IM`: instant messaging selector, Singapore first
+- `🌐 SOCIAL`: social media selector, Singapore first
+- `🎬 MEDIA`: video/music media selector, United States first
+- `SG`: Singapore URL-test group
+- `Tokyo`: Japan/Tokyo URL-test group
+- `US`: United States URL-test group
+- `HK`: Hong Kong URL-test group
+- `GLOBAL-AUTO`: all-node URL-test group
+- Mac maps legacy `PROXY` rule targets directly to `GLOBAL-AUTO`; no extra
+  compatibility group is created.
+- iPhone keeps `PROXY = select,GLOBAL-AUTO` because Shadowrocket still uses the
+  original policy name in the rich rule list.
 
 ## Build
 
-Run from the repository root:
+From this directory run:
 
-    python3 build.py
+```bash
+python3 build.py
+```
 
-The build validates mac/merge.yaml (providers, policy targets, duplicate
-matchers and MATCH placement), validates and de-duplicates rules/managed.rules,
-copies the static Mac script template, renders both iPhone profiles, and checks
-the compact profile's Rule-Set URLs and policy targets. It also verifies that
-config/dns_config.yaml exists. Generated files are replaced atomically so
-Clash Verge will not observe a half-written script while the build is running.
+The generated files are:
 
-Generated outputs:
+- `mac/merge.yaml` — apply as the active Clash Verge Rev/Mihomo merge overlay
+- `mac/auto-proxy-v3.js` — paste into Clash Verge Rev's global script
+- `iphone/shadowrocket.conf` — import into Shadowrocket as a local profile or
+  use as the rule/group layer with the SSRDOG node subscription
+- `iphone/shadowrocket-ruleset.conf` — compact Shadowrocket profile backed by
+  maintained remote Rule-Sets
 
-- mac/auto-proxy-v3.js
-- iphone/shadowrocket.conf
-- iphone/shadowrocket-ruleset.conf
+The Mac build combines the version-controlled runtime and policy sources, then
+emits a small cleanup script. It keeps Merge-owned region groups
+(`include-all: true`) and selectors that reference them, then removes other
+subscription-generated groups. If Merge was not applied, the script aborts
+instead of deleting every group. The iPhone output preserves the full rich
+list.
 
 ## Mac setup order
 
-1. Add the SSRDOG or 12VPX subscription to Clash Verge Rev.
-2. Apply config/dns_config.yaml in the DNS settings.
-3. Apply mac/merge.yaml as the profile Merge overlay.
-4. Paste mac/auto-proxy-v3.js into the global script slot.
-5. Reactivate the profile and confirm the six groups above are present.
-6. Confirm that the final rules include the prepend-rules policy and end with
-   MATCH,GLOBAL-AUTO.
+1. Add the SSRDOG/12VPX profile to Clash Verge Rev.
+2. Apply `config/dns_config.yaml` through Clash Verge Rev's custom DNS setting.
+   The generated `mac/merge.yaml` intentionally does not duplicate `dns:`.
+3. Apply the generated `mac/merge.yaml` as the profile's Merge overlay. It
+   contains runtime parameters followed by region groups, business groups,
+   Rule Providers, and Mac rules.
+4. Paste `mac/auto-proxy-v3.js` into the global script and activate the
+   profile.
+5. In the final configuration, confirm that `🤖 AI` points to Singapore,
+   `🧩 PLATFORM` is used for Google/platform services, and the remaining
+   `RULE-SET` entries are loaded.
 
-If build.py reports a missing/unknown Rule Provider or unknown policy target, fix
-mac/merge.yaml and rebuild before copying the generated script. If the active
-profile still drops all custom rules, re-apply mac/merge.yaml as the profile
-Merge overlay.
+If the script reports a missing provider, the Merge overlay was not applied
+to the active profile. Apply it first, then reactivate the profile.
 
-## Updating rules
+## Editing rules
 
-Edit Mac routing policy in mac/merge.yaml. Edit the offline iPhone source list
-in rules/managed.rules, or edit the Rule-Set profile template when changing
-remote list sources or policy mappings. Then run build.py and review the
-generated diff. Do not edit generated files directly.
+For Mac runtime settings, edit `config/runtime_config.yaml`. For proxy groups,
+Rule Providers and routing rules, edit `src/merge-policy.yaml`. Prefer
+`GEOSITE` and `RULE-SET` entries for maintained categories; only keep explicit
+domain rules for verified local exceptions such as `infinitynewtab.com` and
+the ZVO API.
+The older `rules/mac-custom.rules` file is retained as a migration reference
+and is no longer embedded into the global script. Rules are evaluated from top
+to bottom. Keep AI, Google, social and media rules above the broad direct and
+reject Rule-Sets. The final rule is `MATCH,GLOBAL-AUTO`, so an unmatched
+domain keeps the project's current global URL-test behavior.
+
+For iPhone, edit `rules/managed.rules`; it remains self-contained and is
+rendered into Shadowrocket syntax by `build.py`.
+
+For the compact iPhone version, edit
+`src/shadowrocket-ruleset.template.conf`. The build validates every remote
+Rule-Set URL and confirms that each referenced policy group exists before
+writing `iphone/shadowrocket-ruleset.conf`.
+
+The generated `mac/merge.yaml`, `mac/auto-proxy-v3.js` and iPhone profile
+should not be edited by hand; regenerate them after source changes.
+
+The iPhone build removes duplicate matcher keys with the first occurrence
+winning and omits the later bundled `# Google` and `# ChatGPT` sections because
+their rules are already represented by the curated blocks near the top. Mac
+does not embed those broad sections; it delegates broad matching to the
+auto-updated providers in `src/merge-policy.yaml`.
