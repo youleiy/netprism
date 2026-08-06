@@ -79,6 +79,7 @@ proxy-groups:
     type: url-test
     include-all: true
     exclude-type: 'Direct|Reject|Compatible'
+    exclude-filter: '(?i)(Expire Date|Traffic Reset|\d+(\.\d+)?\s*GB\s*\|\s*\d+\s*GB)'
     empty-fallback: REJECT
     url: https://www.gstatic.com/generate_204
     interval: 600
