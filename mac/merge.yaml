@@ -251,6 +251,9 @@ rules:
   - GEOSITE,facebook,🧩 PLATFORM
   - GEOSITE,microsoft,🧩 PLATFORM
   - GEOSITE,twitter,🧩 PLATFORM
+  - GEOSITE,paypal,🧩 PLATFORM
+  - GEOSITE,amazon,🧩 PLATFORM
+  - GEOSITE,steam,🧩 PLATFORM
 
   # AI services: stable Singapore-only exit. GPT/Claude sessions must not
   # hop between countries, so no fallback region is configured here --------
