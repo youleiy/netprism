@@ -223,6 +223,7 @@ rules:
   - GEOSITE,category-entertainment,🎬 MEDIA
 
   # Apple and remaining direct domains ----------------------------------------
+  - GEOSITE,apple,DIRECT
   - RULE-SET,direct,DIRECT
 
   # Remaining overseas traffic -----------------------------------------------
