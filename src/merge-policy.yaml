@@ -188,6 +188,13 @@ rules:
   # Explicit local exceptions ------------------------------------------------
   - DOMAIN-SUFFIX,zhizhenzhihe.com,DIRECT
 
+  # Attribution SDKs: keep stable so app-side fraud checks don't see the
+  # same device hopping regions; must precede the reject rule below, which
+  # would otherwise classify these as ad/tracking domains ------------------
+  - DOMAIN-KEYWORD,appsflyer,🧩 PLATFORM
+  - DOMAIN-KEYWORD,adjust,🧩 PLATFORM
+  - DOMAIN-SUFFIX,singular.net,🧩 PLATFORM
+
   # Ad/tracking rejection ------------------------------------------------------
   - RULE-SET,reject,REJECT
 
