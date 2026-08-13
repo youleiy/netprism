@@ -141,6 +141,7 @@ proxy-groups:
       - GLOBAL-AUTO
       - DIRECT
 
+
 # =============================================================================
 # Rule Providers
 # =============================================================================
@@ -205,6 +206,13 @@ rules:
   - GEOSITE,paypal,🧩 PLATFORM
   - GEOSITE,amazon,🧩 PLATFORM
   - GEOSITE,steam,🧩 PLATFORM
+
+  # Business/contract tools: e-signature and legal document platforms are
+  # account-bound and security-monitored like the services above ------------
+  - GEOSITE,adobe,🧩 PLATFORM
+  - DOMAIN-SUFFIX,docusign.com,🧩 PLATFORM
+  - DOMAIN-SUFFIX,docusign.net,🧩 PLATFORM
+  - DOMAIN-SUFFIX,juro.com,🧩 PLATFORM
 
   # AI services: stable Singapore-only exit. GPT/Claude sessions must not
   # hop between countries, so no fallback region is configured here --------
