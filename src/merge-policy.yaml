@@ -189,6 +189,11 @@ rules:
   # Explicit local exceptions ------------------------------------------------
   - DOMAIN-SUFFIX,zhizhenzhihe.com,DIRECT
 
+  # Apple: must precede the business-group category rules below (e.g.
+  # category-entertainment, category-communication), which otherwise claim
+  # iTunes/iCloud/iMessage subdomains before this rule gets a chance --------
+  - GEOSITE,apple,DIRECT
+
   # Attribution SDKs: keep stable so app-side fraud checks don't see the
   # same device hopping regions; must precede the reject rule below, which
   # would otherwise classify these as ad/tracking domains ------------------
@@ -240,8 +245,7 @@ rules:
   - GEOSITE,spotify,🎬 MEDIA
   - GEOSITE,category-entertainment,🎬 MEDIA
 
-  # Apple and remaining direct domains ----------------------------------------
-  - GEOSITE,apple,DIRECT
+  # Remaining direct domains ---------------------------------------------------
   - RULE-SET,direct,DIRECT
 
   # Remaining overseas traffic -----------------------------------------------
