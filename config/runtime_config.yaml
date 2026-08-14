@@ -1,8 +1,8 @@
 # Thunder Clash Pack - Mac runtime settings
 #
-# DNS/Fake-IP is managed separately by config/dns_config.yaml. This file owns
-# the remaining Mihomo runtime settings and is combined with
-# src/merge-policy.yaml by build.py to generate mac/merge.yaml.
+# Mihomo runtime settings (profile, sniffer, TUN, geodata). build.py
+# combines this with src/merge-policy.yaml to produce mac/merge.yaml.
+# DNS/Fake-IP is configured separately in config/dns_config.yaml.
 
 profile:
   store-selected: true

@@ -1,8 +1,8 @@
 # Thunder Clash Pack - Mac runtime settings
 #
-# DNS/Fake-IP is managed separately by config/dns_config.yaml. This file owns
-# the remaining Mihomo runtime settings and is combined with
-# src/merge-policy.yaml by build.py to generate mac/merge.yaml.
+# Mihomo runtime settings (profile, sniffer, TUN, geodata). build.py
+# combines this with src/merge-policy.yaml to produce mac/merge.yaml.
+# DNS/Fake-IP is configured separately in config/dns_config.yaml.
 
 profile:
   store-selected: true
@@ -56,29 +56,21 @@ tun:
 
 # Thunder Clash Pack - Mac policy source
 #
-# build.py combines this policy layer with config/runtime_config.yaml to
-# generate mac/merge.yaml. This file contains:
-#   1. proxy groups
-#   2. rule providers
-#   3. routing rules
+# Proxy groups, rule providers, and routing rules. See
+# config/runtime_config.yaml for how build.py combines the two into
+# mac/merge.yaml.
 #
-# Proxy nodes are supplied by the active Clash subscriptions (12VPX, SSRDOG,
-# or another provider). We intentionally do not duplicate a proxy-providers
-# URL here: the profile already owns the subscription credentials. DNS and
-# Fake-IP remain in config/dns_config.yaml.
-
-# =============================================================================
-# Proxy source
-# =============================================================================
-# The active subscription profiles provide the concrete proxy nodes. The
-# groups below discover those nodes with include-all and fuzzy filters.
+# Proxy nodes come from the active Clash subscriptions (12VPX, SSRDOG, or
+# another provider); we don't duplicate a proxy-providers URL here since
+# the profile already owns the subscription credentials.
 
 # =============================================================================
 # Proxy groups
 # =============================================================================
 
 proxy-groups:
-  # Region groups: discover matching nodes from all active subscriptions.
+  # Region groups: discover matching nodes from all active subscriptions
+  # with include-all and fuzzy region filters.
   - name: SG
     type: url-test
     include-all: true
@@ -196,7 +188,6 @@ proxy-groups:
       - Tokyo
       - GLOBAL-AUTO
       - DIRECT
-
 
 # =============================================================================
 # Rule Providers
