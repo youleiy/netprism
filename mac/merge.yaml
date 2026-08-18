@@ -69,61 +69,9 @@ tun:
 # =============================================================================
 
 proxy-groups:
-  # Region groups: discover matching nodes from all active subscriptions
-  # with include-all and fuzzy region filters.
-  - name: SG
-    type: url-test
-    include-all: true
-    filter: '(?i)(Singapore|新加坡|狮城|\bSG\b|🇸🇬)'
-    exclude-type: 'Direct|Reject|Compatible'
-    empty-fallback: REJECT
-    url: https://www.gstatic.com/generate_204
-    interval: 600
-    tolerance: 100
-    lazy: true
-    timeout: 5000
-    max-failed-times: 2
-
-  - name: Tokyo
-    type: url-test
-    include-all: true
-    filter: '(?i)(Tokyo|Japan|日本|东京|東京|\bJP\b|🇯🇵)'
-    exclude-type: 'Direct|Reject|Compatible'
-    empty-fallback: REJECT
-    url: https://www.gstatic.com/generate_204
-    interval: 600
-    tolerance: 100
-    lazy: true
-    timeout: 5000
-    max-failed-times: 2
-
-  - name: US
-    type: url-test
-    include-all: true
-    filter: '(?i)(United States|USA|美国|San Francisco|旧金山|San Jose|圣何塞|Los Angeles|洛杉矶|Seattle|西雅图|New York|纽约|Chicago|芝加哥|Dallas|达拉斯|Washington|华盛顿|\bUS\b|🇺🇸)'
-    exclude-type: 'Direct|Reject|Compatible'
-    empty-fallback: REJECT
-    url: https://www.gstatic.com/generate_204
-    interval: 600
-    tolerance: 100
-    lazy: true
-    timeout: 5000
-    max-failed-times: 2
-
-  - name: HK
-    type: url-test
-    include-all: true
-    filter: '(?i)(Hong Kong|香港|\bHK\b|🇭🇰)'
-    exclude-type: 'Direct|Reject|Compatible'
-    empty-fallback: REJECT
-    url: https://www.gstatic.com/generate_204
-    interval: 600
-    tolerance: 100
-    lazy: true
-    timeout: 5000
-    max-failed-times: 2
-
-  - name: GLOBAL-AUTO
+  # Region groups (listed alphabetically): discover matching nodes from all
+  # active subscriptions with include-all and fuzzy region filters.
+  - name: '🌍 GLOBAL-AUTO'
     type: url-test
     include-all: true
     exclude-type: 'Direct|Reject|Compatible'
@@ -136,23 +84,75 @@ proxy-groups:
     timeout: 5000
     max-failed-times: 2
 
-  # Business groups: names describe the function, not the default region.
-  # The first item is the default; users can switch regions in Clash Verge.
+  - name: '🇭🇰 HK'
+    type: url-test
+    include-all: true
+    filter: '(?i)(Hong Kong|香港|\bHK\b|🇭🇰)'
+    exclude-type: 'Direct|Reject|Compatible'
+    empty-fallback: REJECT
+    url: https://www.gstatic.com/generate_204
+    interval: 600
+    tolerance: 100
+    lazy: true
+    timeout: 5000
+    max-failed-times: 2
+
+  - name: '🇸🇬 SG'
+    type: url-test
+    include-all: true
+    filter: '(?i)(Singapore|新加坡|狮城|\bSG\b|🇸🇬)'
+    exclude-type: 'Direct|Reject|Compatible'
+    empty-fallback: REJECT
+    url: https://www.gstatic.com/generate_204
+    interval: 600
+    tolerance: 100
+    lazy: true
+    timeout: 5000
+    max-failed-times: 2
+
+  - name: '🇯🇵 Tokyo'
+    type: url-test
+    include-all: true
+    filter: '(?i)(Tokyo|Japan|日本|东京|東京|\bJP\b|🇯🇵)'
+    exclude-type: 'Direct|Reject|Compatible'
+    empty-fallback: REJECT
+    url: https://www.gstatic.com/generate_204
+    interval: 600
+    tolerance: 100
+    lazy: true
+    timeout: 5000
+    max-failed-times: 2
+
+  - name: '🇺🇸 US'
+    type: url-test
+    include-all: true
+    filter: '(?i)(United States|USA|美国|San Francisco|旧金山|San Jose|圣何塞|Los Angeles|洛杉矶|Seattle|西雅图|New York|纽约|Chicago|芝加哥|Dallas|达拉斯|Washington|华盛顿|\bUS\b|🇺🇸)'
+    exclude-type: 'Direct|Reject|Compatible'
+    empty-fallback: REJECT
+    url: https://www.gstatic.com/generate_204
+    interval: 600
+    tolerance: 100
+    lazy: true
+    timeout: 5000
+    max-failed-times: 2
+
+  # Business groups (listed alphabetically): names describe the function,
+  # not the default region. The first item in each proxies list is the
+  # default; users can still switch regions in Clash Verge.
+  - name: '📢 AD'
+    type: select
+    proxies:
+      - '🇸🇬 SG'
+      - '🇺🇸 US'
+      - '🇯🇵 Tokyo'
+      - '🇭🇰 HK'
+      - '🌍 GLOBAL-AUTO'
+      - DIRECT
+
   - name: '🤖 AI'
     type: fallback
     proxies:
-      - SG
-    url: https://www.gstatic.com/generate_204
-    interval: 600
-    lazy: true
-    timeout: 5000
-    max-failed-times: 3
-
-  - name: '🧩 PLATFORM'
-    type: fallback
-    proxies:
-      - US
-      - SG
+      - '🇸🇬 SG'
     url: https://www.gstatic.com/generate_204
     interval: 600
     lazy: true
@@ -162,31 +162,42 @@ proxy-groups:
   - name: '💬 IM'
     type: select
     proxies:
-      - SG
-      - US
-      - Tokyo
-      - HK
-      - GLOBAL-AUTO
-      - DIRECT
-
-  - name: '🌐 SOCIAL'
-    type: select
-    proxies:
-      - SG
-      - US
-      - Tokyo
-      - HK
-      - GLOBAL-AUTO
+      - '🇸🇬 SG'
+      - '🇺🇸 US'
+      - '🇯🇵 Tokyo'
+      - '🇭🇰 HK'
+      - '🌍 GLOBAL-AUTO'
       - DIRECT
 
   - name: '🎬 MEDIA'
     type: select
     proxies:
-      - US
-      - SG
-      - HK
-      - Tokyo
-      - GLOBAL-AUTO
+      - '🇺🇸 US'
+      - '🇸🇬 SG'
+      - '🇭🇰 HK'
+      - '🇯🇵 Tokyo'
+      - '🌍 GLOBAL-AUTO'
+      - DIRECT
+
+  - name: '🧩 PLATFORM'
+    type: fallback
+    proxies:
+      - '🇺🇸 US'
+      - '🇸🇬 SG'
+    url: https://www.gstatic.com/generate_204
+    interval: 600
+    lazy: true
+    timeout: 5000
+    max-failed-times: 3
+
+  - name: '🌐 SOCIAL'
+    type: select
+    proxies:
+      - '🇸🇬 SG'
+      - '🇺🇸 US'
+      - '🇯🇵 Tokyo'
+      - '🇭🇰 HK'
+      - '🌍 GLOBAL-AUTO'
       - DIRECT
 
 # =============================================================================
@@ -241,12 +252,17 @@ rules:
   # iTunes/iCloud/iMessage subdomains before this rule gets a chance --------
   - GEOSITE,apple,DIRECT
 
-  # Attribution SDKs: keep stable so app-side fraud checks don't see the
-  # same device hopping regions; must precede the reject rule below, which
-  # would otherwise classify these as ad/tracking domains ------------------
-  - DOMAIN-KEYWORD,appsflyer,🧩 PLATFORM
-  - DOMAIN-KEYWORD,adjust,🧩 PLATFORM
-  - DOMAIN-SUFFIX,singular.net,🧩 PLATFORM
+  # Advertising business: ad-serving platforms and attribution SDKs are
+  # user-selectable (not tied to PLATFORM's account-login exit) but should
+  # stay wherever you put them rather than auto-hopping regions; must
+  # precede the reject rule below, which would otherwise classify these as
+  # ad/tracking domains ------------------------------------------------------
+  - DOMAIN-SUFFIX,moloco.com,📢 AD
+  - DOMAIN-SUFFIX,mintegral.com,📢 AD
+  - DOMAIN-SUFFIX,applovin.com,📢 AD
+  - DOMAIN-KEYWORD,appsflyer,📢 AD
+  - DOMAIN-KEYWORD,adjust,📢 AD
+  - DOMAIN-SUFFIX,singular.net,📢 AD
 
   # Ad/tracking rejection ------------------------------------------------------
   - RULE-SET,reject,REJECT
@@ -296,4 +312,4 @@ rules:
   - RULE-SET,direct,DIRECT
 
   # Remaining overseas traffic -----------------------------------------------
-  - MATCH,GLOBAL-AUTO
+  - MATCH,🌍 GLOBAL-AUTO
