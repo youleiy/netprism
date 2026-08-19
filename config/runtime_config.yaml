@@ -51,6 +51,7 @@ sniffer:
     - 221.238.41.0/24
     - 42.81.250.0/24
     - 42.81.176.0/24
+    - 120.46.194.165/32
 
 tun:
   enable: true
@@ -58,5 +59,6 @@ tun:
   auto-route: true
   auto-detect-interface: true
   strict-route: false
+  disable-icmp-forwarding: true
   dns-hijack:
     - any:53
