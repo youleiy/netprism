@@ -45,6 +45,13 @@ sniffer:
     - Mijia Cloud
     - +.push.apple.com
 
+  # 跳过没有 HTTP/TLS 载荷的目标 IP 网段 (QQ/微信长连接服务，嗅探必然失败)
+  skip-dst-address:
+    - 221.229.52.0/24
+    - 221.238.41.0/24
+    - 42.81.250.0/24
+    - 42.81.176.0/24
+
 tun:
   enable: true
   stack: gvisor
