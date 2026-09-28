@@ -91,9 +91,11 @@ domain rules for verified local exceptions such as `infinitynewtab.com` and
 the ZVO API.
 The older `rules/mac-custom.rules` file is retained as a migration reference
 and is no longer embedded into the global script. Rules are evaluated from top
-to bottom. Keep AI, Google, social and media rules above the broad direct and
-reject Rule-Sets. The final rule is `MATCH,GLOBAL-AUTO`, so an unmatched
-domain keeps the project's current global URL-test behavior.
+to bottom. Keep AI, Google, social and media rules above the broad direct
+Rule-Set. Broad advertising reject lists are intentionally omitted because
+they can block legitimate business and email-tracking links. The final rule is
+`MATCH,GLOBAL-AUTO`, so an unmatched domain keeps the project's current
+global URL-test behavior.
 
 For iPhone, edit `rules/managed.rules`; it remains self-contained and is
 rendered into Shadowrocket syntax by `build.py`.

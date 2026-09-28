@@ -6,77 +6,130 @@
 
 dns:
   enable: true
-  listen: :53
-  ipv6: false
-  enhanced-mode: fake-ip
-  fake-ip-range: 198.18.0.1/16
-  fake-ip-filter-mode: blacklist
-  cache-algorithm: arc
-  prefer-h3: false
+  listen: ':53'
 
-  # DNS 不反向依赖代理规则，避免启动阶段循环解析
-  respect-rules: false
+  # Fake-IP 模式
+  enhanced-mode: 'fake-ip'
+  fake-ip-range: '198.18.0.1/16'
+  fake-ip-filter-mode: 'blacklist'
+
+  # 基础设置
+  ipv6: false
+  cache-algorithm: 'arc'
+  prefer-h3: false
+  respect-rules: true
   use-hosts: true
   use-system-hosts: true
 
+  # 不使用 Fake-IP 的域名
   fake-ip-filter:
-    - geosite:cn          # ← 关键:国内域名不走 fake-ip,直接解析真实 IP
-    - geosite:private
+    - 'geosite:cn'
+    - 'geosite:private'
     - '*.lan'
     - '*.local'
     - '*.arpa'
     - '*.internal'
     - '*.localdomain'
     - '*.home.arpa'
-    - localhost
+    - 'localhost'
     - '+.localhost'
+
+    # 时间同步
     - 'time.*.com'
     - 'ntp.*.com'
     - '+.pool.ntp.org'
+
+    # Windows 网络检测
     - '*.msftncsi.com'
     - 'www.msftconnecttest.com'
     - 'dns.msftncsi.com'
+
+    # Apple / macOS
     - 'captive.apple.com'
     - '+.push.apple.com'
     - '+.apple-dns.net'
     - '*.icloud.com'
+
+    # STUN / 游戏 / 局域网服务
     - '*.srv.nintendo.net'
     - '*.stun.*'
     - 'stun.*'
+
+    # 常见国内服务
     - '+.market.xiaomi.com'
     - 'localhost.ptlogin2.qq.com'
 
-  # Bootstrap：纯 IP，解析 DoH/DoT 服务器域名
+  # 用于解析 DoH / DoT 服务器域名本身
+  # 服务器地址必须使用 IP；可以使用以 IP 为主机名的加密 DNS
   default-nameserver:
-    - 223.5.5.5
-    - 119.29.29.29
+    - '223.5.5.5'
+    - '119.29.29.29'
 
-  # 默认解析器：国内加密 DNS
+  # 默认 DNS：国内 DNS 负责普通/直连域名
   nameserver:
-    - https://dns.alidns.com/dns-query
-    - https://doh.pub/dns-query
+    - 'https://dns.alidns.com/dns-query'
+    - 'https://doh.pub/dns-query'
 
-  # 直连流量解析器：国内加密 DNS
-  direct-nameserver:
-    - https://dns.alidns.com/dns-query
-    - https://doh.pub/dns-query
-  direct-nameserver-follow-policy: false
-
-  # 节点服务器自身域名解析
-  proxy-server-nameserver:
-    - https://dns.alidns.com/dns-query
-    - tls://223.5.5.5
-
-  # 只保留国内与 private 策略。
-  # 海外域名走代理时是 fake-ip、真实解析在节点出口完成，无需本地境外 DoH，
-  # 因此不再为海外域名指定 dns.google / cloudflare（避免直连境外 DoH 失败）。
+  # 按规则指定 DNS
   nameserver-policy:
     'geosite:cn':
-      - https://dns.alidns.com/dns-query
-      - https://doh.pub/dns-query
-    'geosite:private':
-      - system
+      - 'https://dns.alidns.com/dns-query'
+      - 'https://doh.pub/dns-query'
 
-  # 不启用 fallback（fake-ip 下无必要，且会与 GeoIP 判定互扰）
-  fallback: []
+    'geosite:private':
+      - 'system'
+
+  # 直连流量 DNS 是否跟随 nameserver-policy
+  direct-nameserver-follow-policy: true
+
+  # 专门给 DIRECT 流量使用
+  direct-nameserver:
+    - 'https://dns.alidns.com/dns-query'
+    - 'https://doh.pub/dns-query'
+
+  # 专门用于解析代理节点域名
+  # 不建议依赖代理 DNS，否则可能产生启动阶段的循环依赖
+  proxy-server-nameserver:
+    - 'https://dns.alidns.com/dns-query'
+    - 'https://doh.pub/dns-query'
+    - 'tls://223.5.5.5'
+
+  # 国外 DNS 备用池
+  fallback:
+    - 'https://1.1.1.1/dns-query'
+    - 'https://8.8.8.8/dns-query'
+
+  # fallback 使用条件
+  fallback-filter:
+    geoip: true
+    geoip-code: 'CN'
+
+    ipcidr:
+      - '240.0.0.0/4'
+      - '0.0.0.0/32'
+
+    domain:
+      - '+.google.com'
+      - '+.googleapis.com'
+      - '+.gstatic.com'
+      - '+.youtube.com'
+      - '+.ytimg.com'
+
+      - '+.facebook.com'
+      - '+.fbcdn.net'
+
+      - '+.github.com'
+      - '+.githubusercontent.com'
+      - '+.githubassets.com'
+
+      - '+.openai.com'
+      - '+.chatgpt.com'
+      - '+.oaistatic.com'
+      - '+.oaiusercontent.com'
+
+      - '+.anthropic.com'
+      - '+.claude.ai'
+
+      - '+.cloudflare.com'
+
   hosts: {}

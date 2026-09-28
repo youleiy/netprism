@@ -148,16 +148,6 @@ proxy-groups:
   # Business groups (listed alphabetically): names describe the function,
   # not the default region. The first item in each proxies list is the
   # default; users can still switch regions in Clash Verge.
-  - name: '📢 AD'
-    type: select
-    proxies:
-      - '🇸🇬 SG'
-      - '🇺🇸 US'
-      - '🇯🇵 Tokyo'
-      - '🇭🇰 HK'
-      - '🌍 GLOBAL-AUTO'
-      - DIRECT
-
   - name: '🤖 AI'
     type: fallback
     proxies:
@@ -212,18 +202,11 @@ proxy-groups:
 # =============================================================================
 # Rule Providers
 # =============================================================================
-# Most maintained categories are matched with GEOSITE below. These three
+# Most maintained categories are matched with GEOSITE below. These two
 # providers remain only for lists that do not have an equivalent GEOSITE
 # category or that contain curated application/direct exceptions.
 
 rule-providers:
-  reject:
-    type: http
-    behavior: domain
-    url: 'https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/reject.txt'
-    path: ./ruleset/reject.yaml
-    interval: 86400
-
   applications:
     type: http
     behavior: classical
@@ -260,21 +243,6 @@ rules:
   # category-entertainment, category-communication), which otherwise claim
   # iTunes/iCloud/iMessage subdomains before this rule gets a chance --------
   - GEOSITE,apple,DIRECT
-
-  # Advertising business: ad-serving platforms and attribution SDKs are
-  # user-selectable (not tied to PLATFORM's account-login exit) but should
-  # stay wherever you put them rather than auto-hopping regions; must
-  # precede the reject rule below, which would otherwise classify these as
-  # ad/tracking domains ------------------------------------------------------
-  - DOMAIN-SUFFIX,moloco.com,📢 AD
-  - DOMAIN-SUFFIX,mintegral.com,📢 AD
-  - DOMAIN-SUFFIX,applovin.com,📢 AD
-  - DOMAIN-KEYWORD,appsflyer,📢 AD
-  - DOMAIN-KEYWORD,adjust,📢 AD
-  - DOMAIN-SUFFIX,singular.net,📢 AD
-
-  # Ad/tracking rejection ------------------------------------------------------
-  - RULE-SET,reject,REJECT
 
   # Account-related services: stable United States exit ---------------------
   - GEOSITE,facebook,🧩 PLATFORM

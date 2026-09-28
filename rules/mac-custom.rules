@@ -88,7 +88,6 @@ DOMAIN,copilot.bing.com,GLOBAL-AUTO
 # ============================================================
 RULE-SET,applications,DIRECT
 RULE-SET,private,DIRECT
-RULE-SET,reject,REJECT
 RULE-SET,apple,DIRECT
 RULE-SET,icloud,DIRECT
 RULE-SET,direct,DIRECT
