@@ -1,18 +1,195 @@
-# Thunder routing overrides. These must precede the bundled default rules.
-# AI stays in Singapore; Google uses the US group. The expanded blocks below
-# shadow the bundled Google/ChatGPT sections, which otherwise still target
-# the legacy PROXY group.
+# Custom rules before bundled defaults.
 DOMAIN-SUFFIX,chatgpt.com,AI-STABLE
 DOMAIN-SUFFIX,openai.com,AI-STABLE
 DOMAIN-SUFFIX,oaistatic.com,AI-STABLE
 DOMAIN-SUFFIX,oaiusercontent.com,AI-STABLE
 DOMAIN-SUFFIX,claude.ai,AI-STABLE
 DOMAIN-SUFFIX,anthropic.com,AI-STABLE
-DOMAIN-SUFFIX,gemini.google.com,AI-STABLE
-DOMAIN-SUFFIX,aistudio.google.com,AI-STABLE
+DOMAIN-SUFFIX,gemini.google.com,US
+DOMAIN-SUFFIX,aistudio.google.com,US
 DOMAIN-SUFFIX,perplexity.ai,AI-STABLE
 
-# Google family (mirrors the bundled Google section, but uses US).
+# Embedded mainland media rules
+# Tencent Video
+DOMAIN,00713915daab0be43def5c338c02c80b.dlied1.cdntips.net,📺 CN-MEDIA
+DOMAIN,17caa75e77d31e1f5a7841e0b3374569.dlied1.cdntips.net,📺 CN-MEDIA
+DOMAIN,apd-pcdnvodstat.teg.tencent-cloud.net,📺 CN-MEDIA
+DOMAIN,dldir1.qq.com,📺 CN-MEDIA
+DOMAIN,iacc.qq.com,📺 CN-MEDIA
+DOMAIN,ins-eeww7kom.ias.tencent-cloud.net,📺 CN-MEDIA
+DOMAIN,ios.video.mpush.qq.com,📺 CN-MEDIA
+DOMAIN,rdelivery.qq.com,📺 CN-MEDIA
+DOMAIN,ts.qq.com,📺 CN-MEDIA
+DOMAIN,v.streaming.qq.com,📺 CN-MEDIA
+DOMAIN,video-public-1258344701.shiply-cdn.qq.com,📺 CN-MEDIA
+DOMAIN,video-search-1258344701.shiply-cdn.qq.com,📺 CN-MEDIA
+DOMAIN,video-vip-1258344701.shiply-cdn.qq.com,📺 CN-MEDIA
+DOMAIN,yoo.gtimg.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,pgdt.gtimg.cn,📺 CN-MEDIA
+DOMAIN-SUFFIX,qqvideo.gtimg.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,v.qq.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,v.smtcdns.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,video.qq.com,📺 CN-MEDIA
+IP-CIDR,58.49.111.117/32,📺 CN-MEDIA,no-resolve
+IP-CIDR,58.49.111.79/32,📺 CN-MEDIA,no-resolve
+IP-CIDR,58.49.111.95/32,📺 CN-MEDIA,no-resolve
+
+# iQIYI
+DOMAIN-SUFFIX,71.am,📺 CN-MEDIA
+DOMAIN-SUFFIX,71.am.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,71edge.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,71edge.net,📺 CN-MEDIA
+DOMAIN-SUFFIX,aianno.cn,📺 CN-MEDIA
+DOMAIN-SUFFIX,aianno.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,aiqiyicloud-mgmt.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,aiqiyicloud.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,aiqiyicloud.net,📺 CN-MEDIA
+DOMAIN-SUFFIX,baiying.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,gitv.cn,📺 CN-MEDIA
+DOMAIN-SUFFIX,gitv.tv,📺 CN-MEDIA
+DOMAIN-SUFFIX,ibkstore.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,iq.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,iqiyi.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,iqiyi.demo.uwp,📺 CN-MEDIA
+DOMAIN-SUFFIX,iqiyiedge.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,iqiyiedge.net,📺 CN-MEDIA
+DOMAIN-SUFFIX,iqiyipic.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,jiangbing.cn,📺 CN-MEDIA
+DOMAIN-SUFFIX,pps.tv,📺 CN-MEDIA
+DOMAIN-SUFFIX,ppsimg.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,ppstream.cn,📺 CN-MEDIA
+DOMAIN-SUFFIX,ppstream.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,ppstream.com.cn,📺 CN-MEDIA
+DOMAIN-SUFFIX,ppstream.net,📺 CN-MEDIA
+DOMAIN-SUFFIX,ppstream.net.cn,📺 CN-MEDIA
+DOMAIN-SUFFIX,ppsurl.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,qiyi.cn,📺 CN-MEDIA
+DOMAIN-SUFFIX,qiyi.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,qiyipic.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,qy.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,qy.net,📺 CN-MEDIA
+DOMAIN-SUFFIX,suike.cn,📺 CN-MEDIA
+DOMAIN-KEYWORD,qiyi,📺 CN-MEDIA
+IP-CIDR,101.224.0.0/13,📺 CN-MEDIA,no-resolve
+IP-CIDR,103.44.56.0/22,📺 CN-MEDIA,no-resolve
+IP-CIDR,103.5.34.153/32,📺 CN-MEDIA,no-resolve
+IP-CIDR,104.109.129.153/32,📺 CN-MEDIA,no-resolve
+IP-CIDR,110.238.107.47/32,📺 CN-MEDIA,no-resolve
+IP-CIDR,118.26.120.0/24,📺 CN-MEDIA,no-resolve
+IP-CIDR,118.26.32.0/23,📺 CN-MEDIA,no-resolve
+IP-CIDR,119.176.0.0/12,📺 CN-MEDIA,no-resolve
+IP-CIDR,203.211.4.169/32,📺 CN-MEDIA,no-resolve
+IP-CIDR,203.211.4.193/32,📺 CN-MEDIA,no-resolve
+IP-CIDR,203.74.95.131/32,📺 CN-MEDIA,no-resolve
+IP-CIDR,203.74.95.139/32,📺 CN-MEDIA,no-resolve
+IP-CIDR,203.74.95.153/32,📺 CN-MEDIA,no-resolve
+IP-CIDR,210.201.32.11/32,📺 CN-MEDIA,no-resolve
+IP-CIDR,210.201.32.8/32,📺 CN-MEDIA,no-resolve
+IP-CIDR,210.71.227.200/32,📺 CN-MEDIA,no-resolve
+IP-CIDR,210.71.227.202/32,📺 CN-MEDIA,no-resolve
+IP-CIDR,23.211.15.99/32,📺 CN-MEDIA,no-resolve
+IP-CIDR,23.40.241.251/32,📺 CN-MEDIA,no-resolve
+IP-CIDR,23.40.242.10/32,📺 CN-MEDIA,no-resolve
+IP-CIDR,23.53.32.88/32,📺 CN-MEDIA,no-resolve
+
+# Youku
+DOMAIN-SUFFIX,0co3geye.cn,📺 CN-MEDIA
+DOMAIN-SUFFIX,2isbbess.cn,📺 CN-MEDIA
+DOMAIN-SUFFIX,33lwhaoinc.cn,📺 CN-MEDIA
+DOMAIN-SUFFIX,52mtkvideo.cn,📺 CN-MEDIA
+DOMAIN-SUFFIX,9xsecndns.cn,📺 CN-MEDIA
+DOMAIN-SUFFIX,b82yxres.cn,📺 CN-MEDIA
+DOMAIN-SUFFIX,e8h2ty.tdum.alibaba.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,gamenow.club,📺 CN-MEDIA
+DOMAIN-SUFFIX,kumiao.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,kumiao.tv,📺 CN-MEDIA
+DOMAIN-SUFFIX,kuxiaomiao.cn,📺 CN-MEDIA
+DOMAIN-SUFFIX,kuxiaomiao.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,kuxiaomiao.com.cn,📺 CN-MEDIA
+DOMAIN-SUFFIX,kuxiaomiao.net,📺 CN-MEDIA
+DOMAIN-SUFFIX,ns6mitkxo.cn,📺 CN-MEDIA
+DOMAIN-SUFFIX,sk2cdsnw.cn,📺 CN-MEDIA
+DOMAIN-SUFFIX,sogoodtech1.cn,📺 CN-MEDIA
+DOMAIN-SUFFIX,soku.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,tudou.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,ukoo.com.cn,📺 CN-MEDIA
+DOMAIN-SUFFIX,wenyupages.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,wingsmobiletek.cn,📺 CN-MEDIA
+DOMAIN-SUFFIX,wwc.alicdn.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,ykimg.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,yodou.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,yoku.net.cn,📺 CN-MEDIA
+DOMAIN-SUFFIX,yoqoo.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,yoqoo.net,📺 CN-MEDIA
+DOMAIN-SUFFIX,yoqoo.net.cn,📺 CN-MEDIA
+DOMAIN-SUFFIX,yoqoo.tv,📺 CN-MEDIA
+DOMAIN-SUFFIX,youku.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,youku.com.cn,📺 CN-MEDIA
+DOMAIN-SUFFIX,youku.org,📺 CN-MEDIA
+DOMAIN-SUFFIX,youqoo.net,📺 CN-MEDIA
+IP-CIDR,106.11.0.0/16,📺 CN-MEDIA,no-resolve
+
+# Bilibili mainland first
+DOMAIN,p-bstarstatic.akamaized.net,📺 CN-MEDIA
+DOMAIN,p.bstarstatic.com,📺 CN-MEDIA
+DOMAIN,upos-bstar-mirrorakam.akamaized.net,📺 CN-MEDIA
+DOMAIN,upos-bstar1-mirrorakam.akamaized.net,📺 CN-MEDIA
+DOMAIN,upos-hz-mirrorakam.akamaized.net,📺 CN-MEDIA
+DOMAIN-SUFFIX,acg.tv,📺 CN-MEDIA
+DOMAIN-SUFFIX,acgvideo.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,b23.tv,📺 CN-MEDIA
+DOMAIN-SUFFIX,biliapi.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,biliapi.net,📺 CN-MEDIA
+DOMAIN-SUFFIX,bilibili.cn,📺 CN-MEDIA
+DOMAIN-SUFFIX,bilibili.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,bilibili.net,📺 CN-MEDIA
+DOMAIN-SUFFIX,bilibili.tv,📺 CN-MEDIA
+DOMAIN-SUFFIX,bilivideo.cn,📺 CN-MEDIA
+DOMAIN-SUFFIX,bilivideo.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,bilivideo.net,📺 CN-MEDIA
+DOMAIN-SUFFIX,hdslb.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,hdslb.net,📺 CN-MEDIA
+DOMAIN-SUFFIX,ourdvsss.com,📺 CN-MEDIA
+IP-CIDR,119.29.29.29/32,📺 CN-MEDIA,no-resolve
+IP-CIDR,203.107.1.33/32,📺 CN-MEDIA,no-resolve
+IP-CIDR,203.107.1.34/32,📺 CN-MEDIA,no-resolve
+IP-CIDR,203.107.1.65/32,📺 CN-MEDIA,no-resolve
+IP-CIDR,203.107.1.66/32,📺 CN-MEDIA,no-resolve
+
+# CCTV / CNTV
+DOMAIN-SUFFIX,cctv.cn,📺 CN-MEDIA
+DOMAIN-SUFFIX,cctv.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,cctvpic.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,cntv.cn,📺 CN-MEDIA
+DOMAIN-SUFFIX,cntv.com.cn,📺 CN-MEDIA
+
+# Mango TV, Migu Video, Sohu Video, LeTV, PPTV and Xigua Video
+DOMAIN-SUFFIX,hifuntv.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,hitv.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,hunantv.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,imgo.tv,📺 CN-MEDIA
+DOMAIN-SUFFIX,mgtv.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,migu.cn,📺 CN-MEDIA
+DOMAIN-SUFFIX,miguvideo.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,sohu.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,sohu.com.cn,📺 CN-MEDIA
+DOMAIN-SUFFIX,le.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,letv.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,pplive.cn,📺 CN-MEDIA
+DOMAIN-SUFFIX,pptv.com,📺 CN-MEDIA
+DOMAIN-SUFFIX,ixigua.com,📺 CN-MEDIA
+
+# Bilibili HMT-only endpoints
+IP-CIDR,45.43.32.234/32,📺 HMT-MEDIA,no-resolve
+IP-CIDR,103.151.150.0/23,📺 HMT-MEDIA,no-resolve
+IP-CIDR,128.1.62.200/32,📺 HMT-MEDIA,no-resolve
+IP-CIDR,128.1.62.201/32,📺 HMT-MEDIA,no-resolve
+IP-CIDR,150.116.92.250/32,📺 HMT-MEDIA,no-resolve
+IP-CIDR,164.52.33.178/32,📺 HMT-MEDIA,no-resolve
+IP-CIDR,164.52.33.182/32,📺 HMT-MEDIA,no-resolve
+IP-CIDR,164.52.76.18/32,📺 HMT-MEDIA,no-resolve
+
+# Google: US
 DOMAIN-KEYWORD,blogspot,US
 DOMAIN-KEYWORD,google,US
 DOMAIN-SUFFIX,abc.xyz,US
@@ -83,7 +260,7 @@ DOMAIN-SUFFIX,googleadservices.com,US
 DOMAIN-SUFFIX,googlesyndication.com,US
 DOMAIN-SUFFIX,doubleclick.net,US
 
-# ChatGPT/OpenAI companion services (mirrors the bundled ChatGPT section).
+# ChatGPT/OpenAI
 DOMAIN,api.statsig.com,AI-STABLE
 DOMAIN,browser-intake-datadoghq.com,AI-STABLE
 DOMAIN,chat.openai.com.cdn.cloudflare.net,AI-STABLE
@@ -121,14 +298,14 @@ IP-CIDR,64.23.132.171/32,AI-STABLE,no-resolve
 IP-CIDR,143.198.200.27/32,AI-STABLE,no-resolve
 IP-CIDR,159.89.204.203/32,AI-STABLE,no-resolve
 
-# Explicit overseas services use the fuzzy all-node group.
+# Other overseas services
 DOMAIN-SUFFIX,github.com,GLOBAL-AUTO
 DOMAIN-SUFFIX,githubusercontent.com,GLOBAL-AUTO
 DOMAIN-SUFFIX,linkedin.com,GLOBAL-AUTO
 DOMAIN-SUFFIX,licdn.com,GLOBAL-AUTO
 DOMAIN-SUFFIX,slack.com,GLOBAL-AUTO
 DOMAIN-SUFFIX,notion.so,GLOBAL-AUTO
-# Known domestic service.
+# Domestic service
 DOMAIN-SUFFIX,zhizhenzhihe.com,DIRECT
 
 # Block HTTP3/QUIC
@@ -788,5 +965,5 @@ IP-CIDR,127.0.0.0/8,DIRECT
 # China
 GEOIP,CN,DIRECT
 
-# Final: unmatched traffic follows the global URL-test group.
+# Final
 FINAL,GLOBAL-AUTO

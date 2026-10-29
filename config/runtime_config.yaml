@@ -1,8 +1,4 @@
-# Thunder Clash Pack - Mac runtime settings
-#
-# Mihomo runtime settings (profile, sniffer, TUN, geodata). build.py
-# combines this with src/merge-policy.yaml to produce mac/merge.yaml.
-# DNS/Fake-IP is configured separately in config/dns_config.yaml.
+# Mac runtime settings; DNS is maintained in dns_config.yaml.
 
 profile:
   store-selected: true
@@ -45,7 +41,7 @@ sniffer:
     - Mijia Cloud
     - +.push.apple.com
 
-  # 跳过没有 HTTP/TLS 载荷的目标 IP 网段 (QQ/微信长连接服务，嗅探必然失败)
+  # Skip non-HTTP/TLS long connections
   skip-dst-address:
     - 221.229.52.0/24
     - 221.238.41.0/24
@@ -55,10 +51,10 @@ sniffer:
 
 tun:
   enable: true
-  stack: gvisor
+  stack: mixed
   auto-route: true
   auto-detect-interface: true
   strict-route: false
   disable-icmp-forwarding: true
-  dns-hijack:
-    - any:53
+
+  # DNS Hijack is configured in Clash Verge: any:53,tcp://any:53

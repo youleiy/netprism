@@ -1,8 +1,4 @@
-# Thunder Clash Pack - Mac runtime settings
-#
-# Mihomo runtime settings (profile, sniffer, TUN, geodata). build.py
-# combines this with src/merge-policy.yaml to produce mac/merge.yaml.
-# DNS/Fake-IP is configured separately in config/dns_config.yaml.
+# Mac runtime settings; DNS is maintained in dns_config.yaml.
 
 profile:
   store-selected: true
@@ -45,7 +41,7 @@ sniffer:
     - Mijia Cloud
     - +.push.apple.com
 
-  # 跳过没有 HTTP/TLS 载荷的目标 IP 网段 (QQ/微信长连接服务，嗅探必然失败)
+  # Skip non-HTTP/TLS long connections
   skip-dst-address:
     - 221.229.52.0/24
     - 221.238.41.0/24
@@ -55,31 +51,22 @@ sniffer:
 
 tun:
   enable: true
-  stack: gvisor
+  stack: mixed
   auto-route: true
   auto-detect-interface: true
   strict-route: false
   disable-icmp-forwarding: true
-  dns-hijack:
-    - any:53
 
-# Thunder Clash Pack - Mac policy source
-#
-# Proxy groups, rule providers, and routing rules. See
-# config/runtime_config.yaml for how build.py combines the two into
-# mac/merge.yaml.
-#
-# Proxy nodes come from the active Clash subscriptions (12VPX, SSRDOG, or
-# another provider); we don't duplicate a proxy-providers URL here since
-# the profile already owns the subscription credentials.
+  # DNS Hijack is configured in Clash Verge: any:53,tcp://any:53
+
+# Mac policy source. Runtime and DNS are maintained separately.
 
 # =============================================================================
 # Proxy groups
 # =============================================================================
 
 proxy-groups:
-  # Region groups (listed alphabetically): discover matching nodes from all
-  # active subscriptions with include-all and fuzzy region filters.
+  # Region groups
   - name: '🌍 GLOBAL-AUTO'
     type: url-test
     include-all: true
@@ -93,18 +80,12 @@ proxy-groups:
     timeout: 5000
     max-failed-times: 2
 
-  - name: '🇭🇰 HK'
-    type: url-test
+  - name: '🀄 HMT'
+    type: select
     include-all: true
-    filter: '(?i)(Hong Kong|香港|\bHK\b|🇭🇰)'
+    filter: '(?i)(Hong Kong|香港|\bHK\b|🇭🇰|Taiwan|台湾|台灣|Taipei|台北|\bTW\b|🇹🇼)'
     exclude-type: 'Direct|Reject|Compatible'
     empty-fallback: REJECT
-    url: https://www.gstatic.com/generate_204
-    interval: 600
-    tolerance: 100
-    lazy: true
-    timeout: 5000
-    max-failed-times: 2
 
   - name: '🇸🇬 SG'
     type: url-test
@@ -145,9 +126,7 @@ proxy-groups:
     timeout: 5000
     max-failed-times: 2
 
-  # Business groups (listed alphabetically): names describe the function,
-  # not the default region. The first item in each proxies list is the
-  # default; users can still switch regions in Clash Verge.
+  # Business groups; the first proxy is the default.
   - name: '🤖 AI'
     type: fallback
     proxies:
@@ -158,13 +137,25 @@ proxy-groups:
     timeout: 5000
     max-failed-times: 3
 
+  - name: '📺 HMT-MEDIA'
+    type: select
+    proxies:
+      - '🀄 HMT'
+      - DIRECT
+
+  - name: '📺 CN-MEDIA'
+    type: select
+    proxies:
+      - DIRECT
+      - '🌍 GLOBAL-AUTO'
+
   - name: '💬 IM'
     type: select
     proxies:
       - '🇸🇬 SG'
       - '🇺🇸 US'
       - '🇯🇵 Tokyo'
-      - '🇭🇰 HK'
+      - '🀄 HMT'
       - '🌍 GLOBAL-AUTO'
       - DIRECT
 
@@ -173,7 +164,7 @@ proxy-groups:
     proxies:
       - '🇺🇸 US'
       - '🇸🇬 SG'
-      - '🇭🇰 HK'
+      - '🀄 HMT'
       - '🇯🇵 Tokyo'
       - '🌍 GLOBAL-AUTO'
       - DIRECT
@@ -195,18 +186,30 @@ proxy-groups:
       - '🇸🇬 SG'
       - '🇺🇸 US'
       - '🇯🇵 Tokyo'
-      - '🇭🇰 HK'
+      - '🀄 HMT'
       - '🌍 GLOBAL-AUTO'
       - DIRECT
 
 # =============================================================================
 # Rule Providers
 # =============================================================================
-# Most maintained categories are matched with GEOSITE below. These two
-# providers remain only for lists that do not have an equivalent GEOSITE
-# category or that contain curated application/direct exceptions.
+# Providers without an equivalent GEOSITE category.
 
 rule-providers:
+  bilibili-hmt:
+    type: http
+    behavior: classical
+    url: 'https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/BilibiliHMT.yaml'
+    path: ./ruleset/bilibili-hmt.yaml
+    interval: 86400
+
+  china-media:
+    type: http
+    behavior: classical
+    url: 'https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/ChinaMedia/ChinaMedia.yaml'
+    path: ./ruleset/china-media.yaml
+    interval: 86400
+
   applications:
     type: http
     behavior: classical
@@ -224,11 +227,25 @@ rule-providers:
 # =============================================================================
 # Routing rules
 # =============================================================================
-# Rules are evaluated top-to-bottom. Specific GEOSITE policies come before the
-# final catch-all so OpenAI, Google, social and media traffic keep their
-# intended business group.
+# Rules are evaluated top-to-bottom.
 
 rules:
+  # Mainland media first; shared domains stay domestic.
+  - RULE-SET,china-media,📺 CN-MEDIA
+
+  # HMT entertainment
+  - RULE-SET,bilibili-hmt,📺 HMT-MEDIA
+  - GEOSITE,biliintl,📺 HMT-MEDIA
+  - GEOSITE,bahamut,📺 HMT-MEDIA
+  - GEOSITE,catchplay,📺 HMT-MEDIA
+  - GEOSITE,hamivideo,📺 HMT-MEDIA
+  - GEOSITE,kktv,📺 HMT-MEDIA
+  - GEOSITE,litv,📺 HMT-MEDIA
+  - GEOSITE,mytvsuper,📺 HMT-MEDIA
+  - GEOSITE,now,📺 HMT-MEDIA
+  - GEOSITE,tvb,📺 HMT-MEDIA
+  - GEOSITE,viu,📺 HMT-MEDIA
+
   # Local/private/China -------------------------------------------------------
   - RULE-SET,applications,DIRECT
   - GEOSITE,private,DIRECT
@@ -239,12 +256,10 @@ rules:
   # Explicit local exceptions ------------------------------------------------
   - DOMAIN-SUFFIX,zhizhenzhihe.com,DIRECT
 
-  # Apple: must precede the business-group category rules below (e.g.
-  # category-entertainment, category-communication), which otherwise claim
-  # iTunes/iCloud/iMessage subdomains before this rule gets a chance --------
+  # Apple before broad service categories.
   - GEOSITE,apple,DIRECT
 
-  # Account-related services: stable United States exit ---------------------
+  # Account services: US exit
   - GEOSITE,facebook,🧩 PLATFORM
   - GEOSITE,microsoft,🧩 PLATFORM
   - GEOSITE,twitter,🧩 PLATFORM
@@ -252,31 +267,29 @@ rules:
   - GEOSITE,amazon,🧩 PLATFORM
   - GEOSITE,steam,🧩 PLATFORM
 
-  # Business/contract tools: e-signature and legal document platforms are
-  # account-bound and security-monitored like the services above ------------
+  # Business and contract tools
   - GEOSITE,adobe,🧩 PLATFORM
   - DOMAIN-SUFFIX,docusign.com,🧩 PLATFORM
   - DOMAIN-SUFFIX,docusign.net,🧩 PLATFORM
   - DOMAIN-SUFFIX,juro.com,🧩 PLATFORM
 
-  # AI services: stable Singapore-only exit. GPT/Claude sessions must not
-  # hop between countries, so no fallback region is configured here --------
+  # Google, including Gemini: US exit before the broad AI rule.
+  - GEOSITE,google,🧩 PLATFORM
+
+  # AI services: stable Singapore exit
   - GEOSITE,openai,🤖 AI
   - GEOSITE,anthropic,🤖 AI
   - GEOSITE,category-ai-!cn,🤖 AI
 
-  # Google services: United States exit --------------------------------------
-  - GEOSITE,google,🧩 PLATFORM
-
-  # Instant messaging: Singapore by default ----------------------------------
+  # Instant messaging
   - GEOSITE,category-communication,💬 IM
   - GEOIP,telegram,💬 IM,no-resolve
 
-  # Social media: Singapore by default ---------------------------------------
+  # Social media
   - GEOSITE,category-social-media-!cn,🌐 SOCIAL
   - GEOSITE,linkedin,🌐 SOCIAL
 
-  # Video/music media: user-selectable, United States by default -------------
+  # Video and music
   - GEOSITE,youtube,🎬 MEDIA
   - GEOSITE,netflix,🎬 MEDIA
   - GEOSITE,disney,🎬 MEDIA

@@ -1,19 +1,13 @@
-# ============================================================
-# Clash Verge Rev — DNS 配置（Fake-IP，精简 nameserver-policy）
-# 适配：Clash Verge Rev 2.5.1 + Mihomo 1.19.25
-# 使用位置：设置 → DNS 设置 → 自定义 DNS
-# ============================================================
+# Clash Verge Rev DNS 覆写（Fake-IP）
 
 dns:
   enable: true
   listen: ':53'
 
-  # Fake-IP 模式
   enhanced-mode: 'fake-ip'
   fake-ip-range: '198.18.0.1/16'
   fake-ip-filter-mode: 'blacklist'
 
-  # 基础设置
   ipv6: false
   cache-algorithm: 'arc'
   prefer-h3: false
@@ -21,7 +15,7 @@ dns:
   use-hosts: true
   use-system-hosts: true
 
-  # 不使用 Fake-IP 的域名
+  # Fake-IP exclusions
   fake-ip-filter:
     - 'geosite:cn'
     - 'geosite:private'
@@ -59,18 +53,17 @@ dns:
     - '+.market.xiaomi.com'
     - 'localhost.ptlogin2.qq.com'
 
-  # 用于解析 DoH / DoT 服务器域名本身
-  # 服务器地址必须使用 IP；可以使用以 IP 为主机名的加密 DNS
+  # Bootstrap DNS
   default-nameserver:
     - '223.5.5.5'
     - '119.29.29.29'
 
-  # 默认 DNS：国内 DNS 负责普通/直连域名
+  # Default DNS
   nameserver:
     - 'https://dns.alidns.com/dns-query'
     - 'https://doh.pub/dns-query'
 
-  # 按规则指定 DNS
+  # DNS policy
   nameserver-policy:
     'geosite:cn':
       - 'https://dns.alidns.com/dns-query'
@@ -79,27 +72,25 @@ dns:
     'geosite:private':
       - 'system'
 
-  # 直连流量 DNS 是否跟随 nameserver-policy
   direct-nameserver-follow-policy: true
 
-  # 专门给 DIRECT 流量使用
+  # DIRECT DNS
   direct-nameserver:
     - 'https://dns.alidns.com/dns-query'
     - 'https://doh.pub/dns-query'
 
-  # 专门用于解析代理节点域名
-  # 不建议依赖代理 DNS，否则可能产生启动阶段的循环依赖
+  # Proxy-node DNS
   proxy-server-nameserver:
     - 'https://dns.alidns.com/dns-query'
     - 'https://doh.pub/dns-query'
     - 'tls://223.5.5.5'
 
-  # 国外 DNS 备用池
+  # Fallback DNS
   fallback:
     - 'https://1.1.1.1/dns-query'
     - 'https://8.8.8.8/dns-query'
 
-  # fallback 使用条件
+  # Fallback policy
   fallback-filter:
     geoip: true
     geoip-code: 'CN'

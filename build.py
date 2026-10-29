@@ -2,10 +2,11 @@
 """Build the Mac Merge, cleanup script and iPhone Shadowrocket profiles.
 
 Mac runtime settings and routing policy are maintained separately, then merged
-into ``mac/merge.yaml``. The generated Mac JavaScript is intentionally tiny
-and only removes subscription-provided proxy groups. The iPhone profile remains
-self-contained and is built from ``rules/managed.rules``. A second compact
-iPhone profile delegates service matching to remote Shadowrocket Rule-Sets.
+into ``mac/merge.yaml``. DNS remains a separate per-subscription Clash Verge
+override. The generated Mac JavaScript is intentionally tiny and only removes
+subscription-provided proxy groups. The iPhone profile remains self-contained
+and is built from ``rules/managed.rules``. A second compact iPhone profile
+delegates service matching to remote Shadowrocket Rule-Sets.
 """
 
 from __future__ import annotations

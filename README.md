@@ -2,9 +2,10 @@
 
 This repository uses a hybrid rule architecture. Mac runtime settings and
 routing policy are kept in separate source files and combined by `build.py`;
-the global JavaScript is only a small cleanup pass for subscription-generated
-groups. iPhone keeps a self-contained Shadowrocket profile because its rule
-syntax is different from Mihomo's YAML providers.
+DNS is maintained as a per-subscription Clash Verge override. The global
+JavaScript is only a small cleanup pass for subscription-generated groups.
+iPhone keeps a self-contained Shadowrocket profile because its rule syntax is
+different from Mihomo's YAML providers.
 
 The Mac policy source follows a simple Mihomo layout: proxy source note,
 `proxy-groups`, `rule-providers`, then `rules`. Runtime parameters are kept in
@@ -17,6 +18,8 @@ The outputs are:
 ```text
 config/runtime_config.yaml ─┐
 src/merge-policy.yaml      ─┴─> build.py ──> mac/merge.yaml
+
+config/dns_config.yaml ───────> per-subscription DNS Override
 mac/auto-proxy-v3.js    ──> cleanup subscription-generated groups
 
 rules/managed.rules     ──> build.py ──> iphone/shadowrocket.conf
@@ -26,15 +29,17 @@ src/shadowrocket-ruleset.template.conf ──> build.py
 
 The explicit Mac groups remain available:
 
-- `🤖 AI`: Singapore-only fallback for ChatGPT, Claude and other AI rules
-- `🧩 PLATFORM`: Google, Meta, Microsoft and X platform services, United States first
+- `🤖 AI`: Singapore-only fallback for ChatGPT, Claude and other non-Google AI rules
+- `🧩 PLATFORM`: Google (including Gemini), Meta, Microsoft and X platform services, United States first
 - `💬 IM`: instant messaging selector, Singapore first
 - `🌐 SOCIAL`: social media selector, Singapore first
 - `🎬 MEDIA`: video/music media selector, United States first
 - `SG`: Singapore URL-test group
 - `Tokyo`: Japan/Tokyo URL-test group
 - `US`: United States URL-test group
-- `HK`: Hong Kong URL-test group
+- `🀄 HMT`: Hong Kong and Taiwan region selector
+- `📺 CN-MEDIA`: mainland-China video selector, direct by default
+- `📺 HMT-MEDIA`: Hong Kong/Macao/Taiwan entertainment selector
 - `GLOBAL-AUTO`: all-node URL-test group
 - Mac maps legacy `PROXY` rule targets directly to `GLOBAL-AUTO`; no extra
   compatibility group is created.
@@ -56,7 +61,8 @@ The generated files are:
 - `iphone/shadowrocket.conf` — import into Shadowrocket as a local profile or
   use as the rule/group layer with the SSRDOG node subscription
 - `iphone/shadowrocket-ruleset.conf` — compact Shadowrocket profile backed by
-  maintained remote Rule-Sets
+  maintained remote Rule-Sets; it mirrors the Mac HMT and mainland-video
+  selectors
 
 The Mac build combines the version-controlled runtime and policy sources, then
 emits a small cleanup script. It keeps Merge-owned region groups
@@ -68,14 +74,19 @@ list.
 ## Mac setup order
 
 1. Add the SSRDOG/12VPX profile to Clash Verge Rev.
-2. Apply `config/dns_config.yaml` through Clash Verge Rev's custom DNS setting.
-   The generated `mac/merge.yaml` intentionally does not duplicate `dns:`.
-3. Apply the generated `mac/merge.yaml` as the profile's Merge overlay. It
+2. In Clash Verge Rev 2.5.5+'s TUN settings, select the `mixed` stack and set
+   DNS Hijack to `any:53,tcp://any:53`. These fields are managed by the app;
+   values written by Merge or Script are discarded when the corresponding UI
+   setting is populated.
+3. Open the subscription's DNS Override, paste `config/dns_config.yaml` into
+   Advanced, and enable the switch. Clash Verge saves this setting separately
+   for each subscription.
+4. Apply the generated `mac/merge.yaml` as the profile's Merge overlay. It
    contains runtime parameters followed by region groups, business groups,
-   Rule Providers, and Mac rules.
-4. Paste `mac/auto-proxy-v3.js` into the global script and activate the
+   Rule Providers, and Mac rules; it intentionally does not contain `dns:`.
+5. Paste `mac/auto-proxy-v3.js` into the global script and activate the
    profile.
-5. In the final configuration, confirm that `🤖 AI` points to Singapore,
+6. In the final configuration, confirm that `🤖 AI` points to Singapore,
    `🧩 PLATFORM` is used for Google/platform services, and the remaining
    `RULE-SET` entries are loaded.
 
@@ -84,11 +95,11 @@ to the active profile. Apply it first, then reactivate the profile.
 
 ## Editing rules
 
-For Mac runtime settings, edit `config/runtime_config.yaml`. For proxy groups,
-Rule Providers and routing rules, edit `src/merge-policy.yaml`. Prefer
-`GEOSITE` and `RULE-SET` entries for maintained categories; only keep explicit
-domain rules for verified local exceptions such as `infinitynewtab.com` and
-the ZVO API.
+For Mac runtime settings, edit `config/runtime_config.yaml`; for DNS/Fake-IP,
+edit `config/dns_config.yaml`. For proxy groups, Rule Providers and routing
+rules, edit `src/merge-policy.yaml`. Prefer `GEOSITE` and `RULE-SET` entries
+for maintained categories; only keep explicit domain rules for verified local
+exceptions such as `infinitynewtab.com` and the ZVO API.
 The older `rules/mac-custom.rules` file is retained as a migration reference
 and is no longer embedded into the global script. Rules are evaluated from top
 to bottom. Keep AI, Google, social and media rules above the broad direct
@@ -98,12 +109,16 @@ they can block legitimate business and email-tracking links. The final rule is
 global URL-test behavior.
 
 For iPhone, edit `rules/managed.rules`; it remains self-contained and is
-rendered into Shadowrocket syntax by `build.py`.
+rendered into Shadowrocket syntax by `build.py`. The rich profile keeps its
+offline design, so the major mainland-video domain/IPv4 rules are embedded
+alongside the Gemini-to-US override.
 
 For the compact iPhone version, edit
 `src/shadowrocket-ruleset.template.conf`. The build validates every remote
 Rule-Set URL and confirms that each referenced policy group exists before
-writing `iphone/shadowrocket-ruleset.conf`.
+writing `iphone/shadowrocket-ruleset.conf`. Its `🀄 HMT` and `📺 HMT-MEDIA`
+groups mirror the Mac policy and are backed by maintained Bilibili, Bahamut,
+HamiVideo, KKTV, TVB and ViuTV Rule-Sets.
 
 The generated `mac/merge.yaml`, `mac/auto-proxy-v3.js` and iPhone profile
 should not be edited by hand; regenerate them after source changes.

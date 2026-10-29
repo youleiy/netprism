@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Added direct-first Mac and Shadowrocket `CN-MEDIA` policies backed by the
+  maintained ChinaMedia aggregate, covering mainland Bilibili, Tencent Video,
+  iQIYI, Youku, CCTV, Mango TV, Migu Video and other domestic media services.
+- Routed Bilibili HMT rules directly to `HMT-MEDIA`, while keeping the
+  ChinaMedia aggregate and `CN-MEDIA` policy first for mainland playback.
+- Kept the rich Shadowrocket profile offline-capable by embedding the core
+  rules for the major mainland video services.
+- Mirrored the Mac `HMT` and `HMT-MEDIA` policy into the compact Shadowrocket
+  profile with maintained regional entertainment Rule-Sets.
+- Routed Gemini and AI Studio through the iPhone `US` group, matching the Mac
+  Google/platform policy.
 - Restored generation of `iphone/shadowrocket-ruleset.conf` from
   `src/shadowrocket-ruleset.template.conf`.
 - Added build-time validation for remote Rule-Set URLs and referenced
@@ -21,7 +32,7 @@
 - Renamed business groups to generic emoji-labelled names: `🤖 AI`,
   `🧩 PLATFORM`, `💬 IM`, `🌐 SOCIAL`, and `🎬 MEDIA`.
 - Moved Mac proxy groups and routing rules into `src/merge-policy.yaml`.
-- Added `HK`, `IM-SG`, `SOCIAL-SG`, and `MEDIA` groups.
+- Added regional, instant-messaging, social and media policy groups.
 - Routed instant messaging and social services to Singapore-first selectors.
 - Routed video/music services to a user-selectable media group with US first.
 - Reduced `mac/auto-proxy-v3.js` to subscription-group cleanup only.
