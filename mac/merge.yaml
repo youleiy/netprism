@@ -246,6 +246,9 @@ rules:
   - GEOSITE,tvb,📺 HMT-MEDIA
   - GEOSITE,viu,📺 HMT-MEDIA
 
+  # LinkedIn before China because linkedin.cn belongs to both categories.
+  - GEOSITE,linkedin,🌐 SOCIAL
+
   # Local/private/China -------------------------------------------------------
   - RULE-SET,applications,DIRECT
   - GEOSITE,private,DIRECT
@@ -287,7 +290,6 @@ rules:
 
   # Social media
   - GEOSITE,category-social-media-!cn,🌐 SOCIAL
-  - GEOSITE,linkedin,🌐 SOCIAL
 
   # Video and music
   - GEOSITE,youtube,🎬 MEDIA
