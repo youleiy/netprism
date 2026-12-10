@@ -100,6 +100,15 @@ proxy-groups:
     timeout: 5000
     max-failed-times: 2
 
+  # Claude and unmatched traffic share one manually selected concrete SG node.
+  # Do not reference the automatic SG group or add a DIRECT fallback here.
+  - name: '📌 SG-FIXED'
+    type: select
+    include-all: true
+    filter: '(?i)(Singapore|新加坡|狮城|\bSG\b|🇸🇬)'
+    exclude-type: 'Direct|Reject|Compatible'
+    empty-fallback: REJECT
+
   - name: '🇯🇵 Tokyo'
     type: url-test
     include-all: true
@@ -246,6 +255,10 @@ rules:
   - GEOSITE,tvb,📺 HMT-MEDIA
   - GEOSITE,viu,📺 HMT-MEDIA
 
+  # Global services with .cn endpoints must precede the broad China category.
+  - GEOSITE,linkedin,🌐 SOCIAL
+  - GEOSITE,google,🧩 PLATFORM
+
   # Local/private/China -------------------------------------------------------
   - RULE-SET,applications,DIRECT
   - GEOSITE,private,DIRECT
@@ -273,12 +286,11 @@ rules:
   - DOMAIN-SUFFIX,docusign.net,🧩 PLATFORM
   - DOMAIN-SUFFIX,juro.com,🧩 PLATFORM
 
-  # Google, including Gemini: US exit before the broad AI rule.
-  - GEOSITE,google,🧩 PLATFORM
+  # Claude shares the manually selected default exit; other AI keeps its policy.
+  - GEOSITE,anthropic,📌 SG-FIXED
 
-  # AI services: stable Singapore exit
+  # Other AI services: automatic Singapore exit
   - GEOSITE,openai,🤖 AI
-  - GEOSITE,anthropic,🤖 AI
   - GEOSITE,category-ai-!cn,🤖 AI
 
   # Instant messaging
@@ -287,7 +299,6 @@ rules:
 
   # Social media
   - GEOSITE,category-social-media-!cn,🌐 SOCIAL
-  - GEOSITE,linkedin,🌐 SOCIAL
 
   # Video and music
   - GEOSITE,youtube,🎬 MEDIA
@@ -302,4 +313,4 @@ rules:
   - RULE-SET,direct,DIRECT
 
   # Remaining overseas traffic -----------------------------------------------
-  - MATCH,🌍 GLOBAL-AUTO
+  - MATCH,📌 SG-FIXED
