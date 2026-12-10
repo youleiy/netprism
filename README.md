@@ -29,7 +29,8 @@ src/shadowrocket-ruleset.template.conf ──> build.py
 
 The explicit Mac groups remain available:
 
-- `🤖 AI`: Singapore-only fallback for ChatGPT, Claude and other non-Google AI rules
+- `📌 SG-FIXED`: manually selected Singapore node shared by Claude and unmatched traffic
+- `🤖 AI`: Singapore-only fallback for ChatGPT and other non-Google, non-Claude AI rules
 - `🧩 PLATFORM`: Google (including Gemini), Meta, Microsoft and X platform services, United States first
 - `💬 IM`: instant messaging selector, Singapore first
 - `🌐 SOCIAL`: social media selector, Singapore first
@@ -86,7 +87,12 @@ list.
    Rule Providers, and Mac rules; it intentionally does not contain `dns:`.
 5. Paste `mac/auto-proxy-v3.js` into the global script and activate the
    profile.
-6. In the final configuration, confirm that `🤖 AI` points to Singapore,
+6. In `📌 SG-FIXED`, manually select a concrete Singapore node. Claude and
+   unmatched traffic share this selection, saved by `profile.store-selected`.
+   This group does not automatically switch on latency or failure; change it
+   manually when needed. A provider can still change a node's public exit IP.
+7. In the final configuration, confirm that Claude and `MATCH` use
+   `📌 SG-FIXED`, `🤖 AI` still points to the automatic Singapore group,
    `🧩 PLATFORM` is used for Google/platform services, and the remaining
    `RULE-SET` entries are loaded.
 
@@ -100,13 +106,19 @@ edit `config/dns_config.yaml`. For proxy groups, Rule Providers and routing
 rules, edit `src/merge-policy.yaml`. Prefer `GEOSITE` and `RULE-SET` entries
 for maintained categories; only keep explicit domain rules for verified local
 exceptions such as `infinitynewtab.com` and the ZVO API.
-The older `rules/mac-custom.rules` file is retained as a migration reference
-and is no longer embedded into the global script. Rules are evaluated from top
-to bottom. Keep AI, Google, social and media rules above the broad direct
-Rule-Set. Broad advertising reject lists are intentionally omitted because
-they can block legitimate business and email-tracking links. The final rule is
-`MATCH,GLOBAL-AUTO`, so an unmatched domain keeps the project's current
-global URL-test behavior.
+Rules are evaluated from top to bottom. Keep AI, Google, social and media rules
+above the broad direct Rule-Set. Broad advertising reject lists are
+intentionally omitted because they can block legitimate business and
+email-tracking links. The Mac final rule is `MATCH,📌 SG-FIXED`, so unmatched
+traffic shares Claude's manually selected Singapore node. Existing known-service
+and China/direct rules retain their routing and take precedence over this
+fallback. No GitHub-specific rule is added. Both iPhone profiles also route Claude and `FINAL` through `📌 SG-FIXED`.
+The rich profile removes its legacy GitHub domain overrides so those requests
+can use the default exit. Other service rules and China/direct routing remain
+unchanged. After importing either mobile profile, select a concrete Singapore
+node in `📌 SG-FIXED`; select the same provider/node as Mac if you want both
+devices to share an exit. Node selections are local to each device and are not
+synchronized by these configuration files.
 
 For iPhone, edit `rules/managed.rules`; it remains self-contained and is
 rendered into Shadowrocket syntax by `build.py`. The rich profile keeps its

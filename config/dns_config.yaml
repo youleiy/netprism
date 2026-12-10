@@ -65,6 +65,12 @@ dns:
 
   # DNS policy
   nameserver-policy:
+    # Keep Google .cn endpoints on the same overseas DNS path as other Google
+    # services. This entry must remain before geosite:cn.
+    'geosite:google':
+      - 'https://1.1.1.1/dns-query#🧩 PLATFORM'
+      - 'https://8.8.8.8/dns-query#🧩 PLATFORM'
+
     'geosite:cn':
       - 'https://dns.alidns.com/dns-query'
       - 'https://doh.pub/dns-query'

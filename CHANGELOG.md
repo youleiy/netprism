@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Mirrored the manual `SG-FIXED` exit for Claude and unmatched traffic in both
+  Shadowrocket profiles, preserving other service and China/direct rules.
+  Removed legacy GitHub overrides from the rich profile to use default routing.
+
+- Added a manual `SG-FIXED` selector for Mac Claude and unmatched traffic,
+  preserving existing known-service and China/direct routing. It selects
+  concrete Singapore nodes without automatic failover; no GitHub rule is added.
+- Kept Google routing and DNS policy ahead of the broad China category so
+  Google-owned `.cn` endpoints use the same United States path as other Google
+  services.
+- Aligned LinkedIn in the rich Shadowrocket profile with the Singapore-first
+  `SOCIAL` policy used by Mac and the compact mobile profile.
+- Removed the obsolete, unused Mac custom-rule migration file.
 - Added direct-first Mac and Shadowrocket `CN-MEDIA` policies backed by the
   maintained ChinaMedia aggregate, covering mainland Bilibili, Tencent Video,
   iQIYI, Youku, CCTV, Mango TV, Migu Video and other domestic media services.

@@ -3,8 +3,8 @@ DOMAIN-SUFFIX,chatgpt.com,AI-STABLE
 DOMAIN-SUFFIX,openai.com,AI-STABLE
 DOMAIN-SUFFIX,oaistatic.com,AI-STABLE
 DOMAIN-SUFFIX,oaiusercontent.com,AI-STABLE
-DOMAIN-SUFFIX,claude.ai,AI-STABLE
-DOMAIN-SUFFIX,anthropic.com,AI-STABLE
+DOMAIN-SUFFIX,claude.ai,📌 SG-FIXED
+DOMAIN-SUFFIX,anthropic.com,📌 SG-FIXED
 DOMAIN-SUFFIX,gemini.google.com,US
 DOMAIN-SUFFIX,aistudio.google.com,US
 DOMAIN-SUFFIX,perplexity.ai,AI-STABLE
@@ -299,20 +299,18 @@ IP-CIDR,143.198.200.27/32,AI-STABLE,no-resolve
 IP-CIDR,159.89.204.203/32,AI-STABLE,no-resolve
 
 # Other overseas services
-DOMAIN-SUFFIX,github.com,GLOBAL-AUTO
-DOMAIN-SUFFIX,githubusercontent.com,GLOBAL-AUTO
-DOMAIN,e122475.dscg.akamaiedge.net,GLOBAL-AUTO
-DOMAIN,licdn.cn.cdn20.com,GLOBAL-AUTO
-DOMAIN,linkedin.sc.omtrdc.net,GLOBAL-AUTO
-DOMAIN-SUFFIX,bizographics.com,GLOBAL-AUTO
-DOMAIN-SUFFIX,l-0005.dc-msedge.net,GLOBAL-AUTO
-DOMAIN-SUFFIX,l-0005.l-msedge.net,GLOBAL-AUTO
-DOMAIN-SUFFIX,licdn.cn,GLOBAL-AUTO
-DOMAIN-SUFFIX,linkedin.com,GLOBAL-AUTO
-DOMAIN-SUFFIX,licdn.com,GLOBAL-AUTO
-DOMAIN-SUFFIX,linkedin.at,GLOBAL-AUTO
-DOMAIN-SUFFIX,linkedin.cn,GLOBAL-AUTO
-DOMAIN-SUFFIX,lnkd.in,GLOBAL-AUTO
+DOMAIN,e122475.dscg.akamaiedge.net,🌐 SOCIAL
+DOMAIN,licdn.cn.cdn20.com,🌐 SOCIAL
+DOMAIN,linkedin.sc.omtrdc.net,🌐 SOCIAL
+DOMAIN-SUFFIX,bizographics.com,🌐 SOCIAL
+DOMAIN-SUFFIX,l-0005.dc-msedge.net,🌐 SOCIAL
+DOMAIN-SUFFIX,l-0005.l-msedge.net,🌐 SOCIAL
+DOMAIN-SUFFIX,licdn.cn,🌐 SOCIAL
+DOMAIN-SUFFIX,linkedin.com,🌐 SOCIAL
+DOMAIN-SUFFIX,licdn.com,🌐 SOCIAL
+DOMAIN-SUFFIX,linkedin.at,🌐 SOCIAL
+DOMAIN-SUFFIX,linkedin.cn,🌐 SOCIAL
+DOMAIN-SUFFIX,lnkd.in,🌐 SOCIAL
 DOMAIN-SUFFIX,slack.com,GLOBAL-AUTO
 DOMAIN-SUFFIX,notion.so,GLOBAL-AUTO
 # Domestic service
@@ -835,9 +833,6 @@ DOMAIN-SUFFIX,feedburner.com,PROXY
 DOMAIN-SUFFIX,fabric.io,PROXY
 DOMAIN-SUFFIX,flickr.com,PROXY
 DOMAIN-SUFFIX,fastly.net,PROXY
-DOMAIN-SUFFIX,github.com,PROXY
-DOMAIN-SUFFIX,github.io,PROXY
-DOMAIN-SUFFIX,githubusercontent.com,PROXY
 DOMAIN-SUFFIX,goo.gl,PROXY
 DOMAIN-SUFFIX,godaddy.com,PROXY
 DOMAIN-SUFFIX,gravatar.com,PROXY
@@ -976,4 +971,4 @@ IP-CIDR,127.0.0.0/8,DIRECT
 GEOIP,CN,DIRECT
 
 # Final
-FINAL,GLOBAL-AUTO
+FINAL,📌 SG-FIXED
