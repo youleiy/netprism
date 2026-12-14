@@ -12,17 +12,17 @@ The Mac policy source follows a simple Mihomo layout: proxy source note,
 `config/dns_config.yaml`. Concrete proxy nodes and subscription credentials
 stay in the active Clash profiles rather than being duplicated in the overlay.
 
-The outputs are:
+Generated profiles are grouped by client. Update any raw subscription URLs or local paths from `iphone/` to `shadowrocket/` and from `mac/` to `clash/`.
 
 ```text
 config/runtime_config.yaml ─┐
-src/merge-policy.yaml      ─┴─> build.py ──> mac/merge.yaml
+src/merge-policy.yaml      ─┴─> build.py ──> clash/merge.yaml
 
 config/dns_config.yaml ───────> per-subscription DNS Override
 
-rules/managed.rules     ──> build.py ──> iphone/shadowrocket.conf
+rules/managed.rules     ──> build.py ──> shadowrocket/shadowrocket.conf
 src/shadowrocket-ruleset.rules ──> build.py
-                                      └─> iphone/shadowrocket-ruleset.conf
+                                      └─> shadowrocket/shadowrocket-ruleset.conf
 ```
 
 The explicit Mac groups remain available:
@@ -60,10 +60,10 @@ python -m unittest discover -s tests
 
 The generated files are:
 
-- `mac/merge.yaml` — apply as the active Clash Verge Rev/Mihomo merge overlay
-- `iphone/shadowrocket.conf` — import into Shadowrocket as a local profile or
+- `clash/merge.yaml` — apply as the active Clash Verge Rev/Mihomo merge overlay
+- `shadowrocket/shadowrocket.conf` — import into Shadowrocket as a local profile or
   use as the rule/group layer with the SSRDOG node subscription
-- `iphone/shadowrocket-ruleset.conf` — compact Shadowrocket profile backed by
+- `shadowrocket/shadowrocket-ruleset.conf` — compact Shadowrocket profile backed by
   maintained remote Rule-Sets, including the mainland-video aggregate (DIRECT)
 
 Merge supplies the complete proxy group list. Leave the default script in place.
@@ -78,7 +78,7 @@ Merge supplies the complete proxy group list. Leave the default script in place.
 3. Open the subscription's DNS Override, paste `config/dns_config.yaml` into
    Advanced, and enable the switch. Clash Verge saves this setting separately
    for each subscription.
-4. Apply the generated `mac/merge.yaml` as the profile's Merge overlay. It
+4. Apply the generated `clash/merge.yaml` as the profile's Merge overlay. It
    contains runtime parameters followed by region groups, business groups,
    Rule Providers, and Mac rules; it intentionally does not contain `dns:`.
 5. Activate the profile with the default global script.
@@ -128,9 +128,9 @@ For the compact iPhone version, edit
 `src/shadowrocket-ruleset.rules`. The compact profile matches Google before the MetaCubeX overseas AI set.
 The build validates every remote
 Rule-Set URL and confirms that each referenced policy group exists before
-writing `iphone/shadowrocket-ruleset.conf`.
+writing `shadowrocket/shadowrocket-ruleset.conf`.
 
-The generated `mac/merge.yaml` and iPhone profiles
+The generated `clash/merge.yaml` and iPhone profiles
 should not be edited by hand; regenerate them after source changes.
 
 Both profiles share `src/shadowrocket.template.conf`. The builder removes

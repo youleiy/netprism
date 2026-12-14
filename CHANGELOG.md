@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Moved generated profiles from `iphone/` to `shadowrocket/` and from `mac/` to
+  `clash/`. Update subscription URLs and local paths. Filenames are unchanged.
+
 - Replaced regional automatic groups with GLOBAL-AUTO for IM, SOCIAL and MEDIA.
   Kept fixed US platform and fixed SG AI/default exits. Removed the redundant
   Mac cleanup script. Mainland video routes directly.

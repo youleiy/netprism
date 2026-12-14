@@ -9,7 +9,7 @@ import build
 
 def offline_route(host):
     """Evaluate only the domain rules and fallback in the offline profile."""
-    for line in build.IPHONE_OUTPUT.read_text().split("[Rule]\n")[1].splitlines():
+    for line in build.SHADOWROCKET_OUTPUT.read_text().split("[Rule]\n")[1].splitlines():
         kind, *args = line.split(",")
         if kind == "FINAL":
             return args[0]
@@ -36,7 +36,7 @@ class ProfileTests(unittest.TestCase):
                     self.assertEqual(offline_route(host), policy)
 
     def test_rewrite(self):
-        for path in (build.IPHONE_OUTPUT, build.IPHONE_RULESET_OUTPUT):
+        for path in (build.SHADOWROCKET_OUTPUT, build.SHADOWROCKET_RULESET_OUTPUT):
             patterns = [line.split()[0] for line in path.read_text().splitlines()
                         if line.startswith("^https?")]
             for host in ("g.cn", "www.google.cn", "gacn", "wwwXgoogle.cn"):
@@ -74,7 +74,7 @@ class ProfileTests(unittest.TestCase):
                                        Path("test"), False)
 
     def test_template(self):
-        template = build.IPHONE_TEMPLATE.read_text()
+        template = build.SHADOWROCKET_TEMPLATE.read_text()
         for invalid in [template + "__UNKNOWN__", template.replace("__MOBILE_DNS__", "")]:
             with self.assertRaises(ValueError):
                 build.render_profile(invalid, "dns", False)
@@ -95,6 +95,6 @@ class ProfileTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "profile"
             path.write_text("old")
-            with patch.object(build, "IPHONE_OUTPUT", path), self.assertRaises(SystemExit):
+            with patch.object(build, "SHADOWROCKET_OUTPUT", path), self.assertRaises(SystemExit):
                 build.build(check=True)
             self.assertEqual(path.read_text(), "old")
