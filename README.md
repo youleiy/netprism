@@ -21,7 +21,7 @@ src/merge-policy.yaml      ─┴─> build.py ──> mac/merge.yaml
 config/dns_config.yaml ───────> per-subscription DNS Override
 
 rules/managed.rules     ──> build.py ──> iphone/shadowrocket.conf
-src/shadowrocket-ruleset.template.conf ──> build.py
+src/shadowrocket-ruleset.rules ──> build.py
                                       └─> iphone/shadowrocket-ruleset.conf
 ```
 
@@ -47,10 +47,15 @@ IP endpoints for node hostnames. LAN suffixes use system DNS.
 
 ## Build
 
-From this directory run:
+Use Python 3.10+ and install PyYAML in a virtual environment.
 
 ```bash
-python3 build.py
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python build.py
+python -W error build.py --check
+python -m unittest discover -s tests
 ```
 
 The generated files are:
@@ -120,7 +125,7 @@ offline design, so the major mainland-video domain/IPv4 rules are embedded
 alongside the Gemini-to-fixed-US override.
 
 For the compact iPhone version, edit
-`src/shadowrocket-ruleset.template.conf`. The compact profile matches Google before the MetaCubeX overseas AI set.
+`src/shadowrocket-ruleset.rules`. The compact profile matches Google before the MetaCubeX overseas AI set.
 The build validates every remote
 Rule-Set URL and confirms that each referenced policy group exists before
 writing `iphone/shadowrocket-ruleset.conf`.
@@ -128,6 +133,12 @@ writing `iphone/shadowrocket-ruleset.conf`.
 The generated `mac/merge.yaml` and iPhone profiles
 should not be edited by hand; regenerate them after source changes.
 
-The iPhone build keeps the first occurrence of each matcher. Edit the active
+Both profiles share `src/shadowrocket.template.conf`. The builder removes
+identical local rules, rejects conflicting duplicates and warns when a domain
+is shadowed by an earlier suffix or keyword with another policy. CI treats
+warnings as errors and checks generated files without rewriting them.
+Remote URL checks are syntactic and do not fetch lists.
+
+Edit the active
 Google and ChatGPT rules directly in `rules/managed.rules`. Mac uses GeoSite
 categories and the rule providers defined in `src/merge-policy.yaml`.

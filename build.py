@@ -10,8 +10,15 @@ delegates service matching to remote Shadowrocket Rule-Sets.
 
 from __future__ import annotations
 
+import argparse
+import ipaddress
 import re
+import tempfile
+import warnings
 from pathlib import Path
+from urllib.parse import urlsplit
+
+import yaml
 
 
 ROOT = Path(__file__).resolve().parent
@@ -19,220 +26,203 @@ IPHONE_RULES_FILE = ROOT / "rules" / "managed.rules"
 MAC_RUNTIME = ROOT / "config" / "runtime_config.yaml"
 MAC_POLICY = ROOT / "src" / "merge-policy.yaml"
 IPHONE_TEMPLATE = ROOT / "src" / "shadowrocket.template.conf"
-IPHONE_RULESET_TEMPLATE = ROOT / "src" / "shadowrocket-ruleset.template.conf"
+IPHONE_RULESETS = ROOT / "src" / "shadowrocket-ruleset.rules"
 MAC_MERGE_OUTPUT = ROOT / "mac" / "merge.yaml"
 IPHONE_OUTPUT = ROOT / "iphone" / "shadowrocket.conf"
 IPHONE_RULESET_OUTPUT = ROOT / "iphone" / "shadowrocket-ruleset.conf"
-RULE_LINE = re.compile(r"^([A-Z][A-Z0-9-]*),(.*)$")
+DNS_CONFIG = ROOT / "config/dns_config.yaml"
 
 
-def read_source_lines(path: Path) -> list[str]:
-    text = path.read_text(encoding="utf-8-sig")
-    return text.replace("\r\n", "\n").replace("\r", "\n").splitlines()
+class ConfigLoader(yaml.SafeLoader):
+    """Reject duplicate keys instead of silently overwriting earlier values."""
+
+    def construct_mapping(self, node, deep=False):
+        result = super().construct_mapping(node, deep=deep)
+        if len(result) != len(node.value):
+            raise ValueError(f"Duplicate YAML key in mapping at {node.start_mark}")
+        return result
 
 
-def source_entries(path: Path) -> list[str]:
-    """Validate and return rules, comments, and blank lines in source order."""
-    entries: list[str] = []
-    for line_number, raw in enumerate(read_source_lines(path), start=1):
-        line = raw.strip()
-        if not line:
-            entries.append("")
-            continue
-        if line.startswith("#"):
-            entries.append(line)
-            continue
-        match = RULE_LINE.match(line)
-        if not match:
-            raise ValueError(f"{path}:{line_number}: invalid rule: {line}")
-        entries.append(line.replace("FINAL,PROXY", "FINAL,📌 SG-FIXED"))
-    if not any(entry and not entry.startswith("#") for entry in entries):
-        raise ValueError(f"{path}: no rules found")
-    return entries
-
-
-def rule_key(rule: str) -> str:
-    """Identify a routing rule by matcher type and matcher value.
-
-    The first occurrence wins, keeping the same priority as Shadowrocket.
-    """
-    parts = rule.split(",")
-    if len(parts) < 2:
-        return rule
-    return parts[0].upper() + "," + parts[1].lower()
-
-
-def unique_entries(entries: list[str]) -> list[str]:
-    """Remove later rules that repeat an earlier matcher."""
-    result: list[str] = []
-    seen: set[str] = set()
-    duplicate_count = 0
-    for entry in entries:
-        if not entry or entry.startswith("#"):
-            result.append(entry)
-            continue
-        key = rule_key(entry)
-        if key in seen:
-            duplicate_count += 1
-            continue
-        seen.add(key)
-        result.append(entry)
-    while result and result[-1] == "":
-        result.pop()
-    if duplicate_count:
-        print(f"Removed {duplicate_count} duplicate matchers")
-    return result
-
-
-def mobile_dns() -> str:
-    """Share direct and node resolvers. Proxied requests use remote DNS."""
-    source = (ROOT / "config/dns_config.yaml").read_text(encoding="utf-8")
-
-    def direct_servers(key: str) -> list[str]:
-        match = re.search(
-            rf"^ +{re.escape(key)}:\n((?: +-[ ]'https://[^'\n]+#DIRECT'\n)+)",
-            source, re.MULTILINE,
-        )
-        if not match:
-            raise ValueError(f"Missing direct DoH servers for {key}")
-        return re.findall(r"'(https://[^']+)#DIRECT'", match[1])
-
-    primary, fallback = direct_servers("'geosite:cn'")
-    nodes = direct_servers("proxy-server-nameserver")
-    return "\n".join([
-        "dns-server = " + primary,
-        "fallback-dns-server = " + fallback,
-        "proxy-dns-server = " + ",".join(nodes),
-    ])
-
-
-def render_template(template_path: Path) -> str:
-    text = template_path.read_text(encoding="utf-8").rstrip() + "\n"
-    if template_path in (IPHONE_TEMPLATE, IPHONE_RULESET_TEMPLATE):
-        return text.replace("__MOBILE_DNS__", mobile_dns())
-    return text
-
-
-def validate_shadowrocket_ruleset(path: Path) -> int:
-    """Validate remote Rule-Set references and their policy targets."""
-    section = ""
-    policies = {"DIRECT", "REJECT", "REJECT-DROP", "PROXY"}
-    rule_sets = 0
-    final_rules = 0
-    seen_urls: set[str] = set()
-
-    for line_number, raw in enumerate(read_source_lines(path), start=1):
-        line = raw.strip()
-        if not line or line.startswith("#"):
-            continue
-        if line.startswith("[") and line.endswith("]"):
-            section = line
-            continue
-
-        if section == "[Proxy Group]":
-            if "=" not in line:
-                raise ValueError(
-                    f"{path}:{line_number}: invalid proxy group: {line}"
-                )
-            name = line.split("=", 1)[0].strip()
-            if not name:
-                raise ValueError(f"{path}:{line_number}: empty proxy group name")
-            policies.add(name)
-            continue
-
-        if section != "[Rule]":
-            continue
-
-        parts = [part.strip() for part in line.split(",")]
-        kind = parts[0].upper()
-        if kind == "RULE-SET":
-            if len(parts) != 3 or not parts[1].startswith(("http://", "https://")):
-                raise ValueError(
-                    f"{path}:{line_number}: invalid remote RULE-SET: {line}"
-                )
-            if parts[1] in seen_urls:
-                raise ValueError(
-                    f"{path}:{line_number}: duplicate Rule-Set URL: {parts[1]}"
-                )
-            seen_urls.add(parts[1])
-            target = parts[2]
-            rule_sets += 1
-        elif kind in {"FINAL", "MATCH"}:
-            if len(parts) != 2:
-                raise ValueError(f"{path}:{line_number}: invalid final rule: {line}")
-            target = parts[1]
-            final_rules += 1
-        else:
-            if len(parts) < 3:
-                raise ValueError(f"{path}:{line_number}: invalid rule: {line}")
-            target = parts[2]
-
-        if target not in policies:
-            raise ValueError(
-                f"{path}:{line_number}: unknown policy target '{target}'"
-            )
-
-    if rule_sets == 0:
-        raise ValueError(f"{path}: no remote RULE-SET entries found")
-    if final_rules != 1:
-        raise ValueError(f"{path}: expected exactly one FINAL/MATCH rule")
-    return rule_sets
-
-
-def top_level_keys(path: Path) -> set[str]:
-    """Return top-level YAML keys for a lightweight merge conflict check."""
-    keys: set[str] = set()
-    for line_number, raw in enumerate(read_source_lines(path), start=1):
-        if not raw or raw.startswith((" ", "\t", "#", "---")):
-            continue
-        match = re.match(r"^([A-Za-z0-9_-]+):(?:\s|$)", raw)
-        if not match:
-            raise ValueError(
-                f"{path}:{line_number}: invalid top-level YAML line: {raw}"
-            )
-        key = match.group(1)
-        if key in keys:
-            raise ValueError(f"{path}:{line_number}: duplicate top-level key: {key}")
-        keys.add(key)
-    return keys
+def load_config(path: Path) -> dict:
+    with path.open(encoding="utf-8-sig") as stream:
+        data = yaml.load(stream, Loader=ConfigLoader)
+    if not isinstance(data, dict):
+        raise ValueError(f"{path}: expected a YAML mapping")
+    return data
 
 
 def build_mac_merge() -> str:
-    """Combine runtime settings and policy without duplicate top-level keys."""
-    overlap = top_level_keys(MAC_RUNTIME) & top_level_keys(MAC_POLICY)
+    overlap = load_config(MAC_RUNTIME).keys() & load_config(MAC_POLICY).keys()
     if overlap:
-        names = ", ".join(sorted(overlap))
-        raise ValueError(f"Mac Merge sources define duplicate keys: {names}")
-    runtime = render_template(MAC_RUNTIME).rstrip()
-    policy = render_template(MAC_POLICY).rstrip()
-    return runtime + "\n\n" + policy + "\n"
+        raise ValueError(f"Duplicate Mac keys: {sorted(overlap)}")
+    text = "\n\n".join(path.read_text(encoding="utf-8-sig").rstrip()
+                       for path in (MAC_RUNTIME, MAC_POLICY)) + "\n"
+    yaml.load(text, Loader=ConfigLoader)
+    return text
 
 
-def build() -> None:
-    iphone_entries = unique_entries(source_entries(IPHONE_RULES_FILE))
-    iphone = [
-        entry for entry in iphone_entries if entry and not entry.startswith("#")
-    ]
-    iphone_text = "\n".join(iphone_entries).rstrip()
-    iphone_ruleset_text = render_template(IPHONE_RULESET_TEMPLATE)
-    ruleset_count = validate_shadowrocket_ruleset(IPHONE_RULESET_TEMPLATE)
+def validate_url(url: str, location: str) -> None:
+    parsed = urlsplit(url)
+    if parsed.port == 0:
+        raise ValueError(f"{location}: invalid port")
+    if (parsed.scheme not in {"https", "http"} or not parsed.hostname
+            or re.search(r"\s", url) or parsed.username is not None):
+        raise ValueError(f"{location}: invalid URL {url}")
 
-    MAC_MERGE_OUTPUT.write_text(build_mac_merge(), encoding="utf-8")
-    IPHONE_OUTPUT.write_text(
-        render_template(IPHONE_TEMPLATE).replace(
-            "__MANAGED_RULES__", iphone_text
-        ),
-        encoding="utf-8",
-    )
-    IPHONE_RULESET_OUTPUT.write_text(iphone_ruleset_text, encoding="utf-8")
 
-    print(f"Built Mac Merge: {MAC_MERGE_OUTPUT}")
-    print(f"Built iPhone: {IPHONE_OUTPUT} ({len(iphone)} rules)")
-    print(
-        f"Built iPhone Rule-Set: {IPHONE_RULESET_OUTPUT} "
-        f"({ruleset_count} remote sets)"
-    )
+def mobile_dns() -> str:
+    dns = load_config(DNS_CONFIG)["dns"]
+
+    def servers(values: list[str]) -> list[str]:
+        if not isinstance(values, list) or not values:
+            raise ValueError("Expected a non-empty DNS server list")
+        for value in values:
+            if not isinstance(value, str) or not (
+                value.startswith("https://") and value.endswith("#DIRECT")
+            ):
+                raise ValueError(f"Expected direct DoH server: {value}")
+            validate_url(value, str(DNS_CONFIG))
+        return [value.removesuffix("#DIRECT") for value in values]
+
+    primary, *fallback = servers(dns["nameserver-policy"]["geosite:cn"])
+    nodes = servers(dns["proxy-server-nameserver"])
+    lines = [f"dns-server = {primary}"]
+    if fallback:
+        lines.append("fallback-dns-server = " + ",".join(fallback))
+    lines.append("proxy-dns-server = " + ",".join(nodes))
+    return "\n".join(lines)
+
+
+def duplicate_rule(kind, value, action, loc, seen, keywords) -> bool:
+    """Reject conflicting matches and warn about broader earlier policies."""
+    if kind.startswith("DOMAIN"):
+        value = value.lower()
+    key = kind, value
+
+    if key in seen:
+        previous, previous_action = seen[key]
+        if previous_action != action or kind == "RULE-SET":
+            raise ValueError(f"{loc}: {key} conflicts with {previous}")
+        return True
+    if kind in {"DOMAIN", "DOMAIN-SUFFIX"}:
+        labels = value.split(".")
+        parents = [("DOMAIN-SUFFIX", ".".join(labels[i:]))
+                   for i in range(len(labels))]
+        parents.extend(key for word, key in keywords.items() if word in value)
+        for parent in parents:
+            if parent in seen and seen[parent][1] != action:
+                warnings.warn(f"{loc}: {value} shadowed by {seen[parent][0]}")
+                break
+    elif kind == "DOMAIN-KEYWORD":
+        keywords[value] = key
+    seen[key] = loc, action
+    return False
+
+
+def validate_profile(text: str, source: Path, compact: bool) -> str:
+    """Validate rendered rules, retaining original rule-file line numbers."""
+    section = ""
+    policies = {"DIRECT", "REJECT", "REJECT-DROP"}
+    references = set()
+    seen = {}
+    keywords = {}
+    result = []
+    final = False
+    remote = 0
+    rule_line = 0
+    for line in text.splitlines():
+        if section == "[Rule]":
+            rule_line += 1
+        raw = line.strip()
+        if raw.startswith("[") and raw.endswith("]"):
+            section = raw
+        elif raw and not raw.startswith("#") and section == "[Proxy Group]":
+            name, _, definition = raw.partition("=")
+            if not name.strip() or not definition.strip() or name.strip() in policies:
+                raise ValueError(f"Invalid or duplicate group: {line}")
+            policies.add(name.strip())
+            for member in definition.split(",")[1:]:
+                if "=" not in member:
+                    references.add(member.strip())
+        elif raw and not raw.startswith("#") and section == "[Rule]":
+            loc = f"{source}:{rule_line}"
+            if final:
+                raise ValueError(f"{loc}: rule after FINAL/MATCH")
+            parts = [part.strip() for part in raw.split(",")]
+            kind = parts[0]
+            final = kind in {"FINAL", "MATCH"}
+            if not all(parts) or not re.fullmatch("[A-Z][A-Z0-9-]*", kind):
+                raise ValueError(f"{loc}: invalid rule {line}")
+            if final:
+                if len(parts) != 2:
+                    raise ValueError(f"{loc}: invalid final rule")
+                target = parts[1]
+            else:
+                if len(parts) < 3 or parts[3:] not in ([], ["no-resolve"]):
+                    raise ValueError(f"{loc}: invalid rule {line}")
+                _, value, target = parts[:3]
+                if kind == "RULE-SET":
+                    if not compact or len(parts) != 3:
+                        raise ValueError(f"{loc}: unexpected RULE-SET")
+                    validate_url(value, loc)
+                    remote += 1
+                if kind in {"IP-CIDR", "IP-CIDR6"}:
+                    try:
+                        ipaddress.ip_network(value)
+                    except ValueError as exc:
+                        raise ValueError(f"{loc}: {exc}") from exc
+                if duplicate_rule(kind, value, parts[2:], loc, seen, keywords):
+                    continue
+            if target not in policies:
+                raise ValueError(f"{loc}: unknown policy {target}")
+        result.append(line)
+    if references - policies:
+        raise ValueError(f"Unknown group members: {sorted(references - policies)}")
+    if not final or (compact and not remote):
+        raise ValueError(f"{source}: missing FINAL/MATCH or required remote sets")
+    return "\n".join(result) + "\n"
+
+
+def render_profile(template: str, dns: str, compact: bool) -> str:
+    source = IPHONE_RULESETS if compact else IPHONE_RULES_FILE
+    fields = {
+        "__DESCRIPTION__": ("Compact Shadowrocket profile using remote Rule-Sets."
+                            if compact else "Self-contained Shadowrocket profile generated by build.py."),
+        "__LEGACY_GROUP__": "" if compact else "\nPROXY = select,📌 SG-FIXED",
+        "__MOBILE_DNS__": dns,
+        "__MANAGED_RULES__": source.read_text(encoding="utf-8-sig").rstrip(),
+    }
+    for token, value in fields.items():
+        if template.count(token) != 1:
+            raise ValueError(f"Expected one {token}")
+        template = template.replace(token, value)
+    if re.search(r"__[A-Z0-9_]+__", template):
+        raise ValueError("Unresolved template placeholder")
+    return validate_profile(template, source, compact)
+
+
+def build(check=False) -> None:
+    template = IPHONE_TEMPLATE.read_text(encoding="utf-8")
+    dns = mobile_dns()
+    outputs = {
+        MAC_MERGE_OUTPUT: build_mac_merge(),
+        IPHONE_OUTPUT: render_profile(template, dns, False),
+        IPHONE_RULESET_OUTPUT: render_profile(template, dns, True),
+    }
+    for path, text in outputs.items():
+        if path.exists() and path.read_bytes() == text.encode():
+            continue
+        if check:
+            raise SystemExit(f"Stale or missing output: {path}")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=path.parent) as directory:
+            temp = Path(directory) / path.name
+            temp.write_bytes(text.encode())
+            temp.replace(path)
+    print("All profiles validated and up to date.")
 
 
 if __name__ == "__main__":
-    build()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true", help="Verify outputs without writing")
+    build(parser.parse_args().check)
