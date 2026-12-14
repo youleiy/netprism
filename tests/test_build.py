@@ -28,7 +28,7 @@ class ProfileTests(unittest.TestCase):
             "🤖 AI": ["chatgpt.com", "claude.ai", "copilot.microsoft.com", "copilot.com", "githubcopilot.com"],
             "🧩 PLATFORM": ["gemini.google.com", "google.com", "video.google.com",
                            "googlevideo.com", "copilot.bing.com", "other.ssl-images-amazon.com"],
-            "📌 SG-FIXED": ["unmatched.example"],
+            "🇸🇬📌 SG-FIXED": ["unmatched.example"],
             "PROXY": ["cdn.akamai.net"],
         }.items():
             for host in hosts:

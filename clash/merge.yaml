@@ -79,14 +79,14 @@ proxy-groups:
     timeout: 3000
     max-failed-times: 2
 
-  - name: '📌 SG-FIXED'
+  - name: '🇸🇬📌 SG-FIXED'
     type: select
     include-all: true
     filter: '(?i)(Singapore|新加坡|狮城|\bSG\b|🇸🇬)'
     exclude-type: 'Direct|Reject|Compatible'
     empty-fallback: REJECT
 
-  - name: '📌 US-FIXED'
+  - name: '🇺🇸📌 US-FIXED'
     type: select
     include-all: true
     filter: '(?i)(United States|USA|美国|San Francisco|旧金山|San Jose|圣何塞|Los Angeles|洛杉矶|Seattle|西雅图|New York|纽约|Chicago|芝加哥|Dallas|达拉斯|Washington|华盛顿|\bUS\b|🇺🇸)'
@@ -97,33 +97,33 @@ proxy-groups:
   - name: '🤖 AI'
     type: select
     proxies:
-      - '📌 SG-FIXED'
+      - '🇸🇬📌 SG-FIXED'
 
   - name: '💬 IM'
     type: select
     proxies:
       - '🌍 GLOBAL-AUTO'
-      - '📌 SG-FIXED'
-      - '📌 US-FIXED'
+      - '🇸🇬📌 SG-FIXED'
+      - '🇺🇸📌 US-FIXED'
 
   - name: '🎬 MEDIA'
     type: select
     proxies:
       - '🌍 GLOBAL-AUTO'
-      - '📌 SG-FIXED'
-      - '📌 US-FIXED'
+      - '🇸🇬📌 SG-FIXED'
+      - '🇺🇸📌 US-FIXED'
 
   - name: '🧩 PLATFORM'
     type: select
     proxies:
-      - '📌 US-FIXED'
+      - '🇺🇸📌 US-FIXED'
 
   - name: '🌐 SOCIAL'
     type: select
     proxies:
       - '🌍 GLOBAL-AUTO'
-      - '📌 SG-FIXED'
-      - '📌 US-FIXED'
+      - '🇸🇬📌 SG-FIXED'
+      - '🇺🇸📌 US-FIXED'
 
 # =============================================================================
 # Rule Providers
@@ -216,4 +216,4 @@ rules:
   - GEOIP,CN,DIRECT,no-resolve
 
   # Remaining overseas traffic -----------------------------------------------
-  - MATCH,📌 SG-FIXED
+  - MATCH,🇸🇬📌 SG-FIXED

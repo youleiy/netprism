@@ -17,14 +17,14 @@ Update raw URLs and local paths from `iphone/` to `shadowrocket/`, from
 
 The explicit Mac groups remain available:
 
-- `📌 SG-FIXED`: manually selected Singapore node for overseas non-Google AI and unmatched traffic
-- `🤖 AI`: business policy for overseas non-Google AI with `📌 SG-FIXED` as its only upstream
-- `🧩 PLATFORM`: Google (including Gemini), Meta, Microsoft and X platform services, through `📌 US-FIXED`
+- `🇸🇬📌 SG-FIXED`: manually selected Singapore node for overseas non-Google AI and unmatched traffic
+- `🤖 AI`: business policy for overseas non-Google AI with `🇸🇬📌 SG-FIXED` as its only upstream
+- `🧩 PLATFORM`: Google (including Gemini), Meta, Microsoft and X platform services, through `🇺🇸📌 US-FIXED`
 - IM, SOCIAL and MEDIA default to GLOBAL-AUTO with SG-FIXED and US-FIXED as manual alternatives.
 - GLOBAL-AUTO tests eligible nodes every 300 seconds when in use, with 30 ms tolerance and a 3-second timeout.
-- `📌 US-FIXED`: manually selected United States node for platform accounts
+- `🇺🇸📌 US-FIXED`: manually selected United States node for platform accounts
 - Mainland-China video routes directly without an extra selector.
-- iPhone retains `PROXY = select,📌 SG-FIXED` for legacy rules.
+- iPhone retains `PROXY = select,🇸🇬📌 SG-FIXED` for legacy rules.
 
 Mac resolves private names locally and mainland domains through AliDNS and
 DNSPod directly. Other queries use Cloudflare with Google DNS fallback via SG-FIXED.
@@ -73,17 +73,17 @@ Merge supplies the complete proxy group list. Leave the default script in place.
    contains runtime parameters followed by region groups, business groups,
    Rule Providers, and Mac rules; it intentionally does not contain `dns:`.
 5. Activate the profile with the default global script.
-6. In `📌 SG-FIXED`, manually select a concrete Singapore node. Overseas
+6. In `🇸🇬📌 SG-FIXED`, manually select a concrete Singapore node. Overseas
    non-Google AI and unmatched traffic share this selection, saved by
    `profile.store-selected`.
    This group does not automatically switch on latency or failure; change it
    manually when needed. A provider can still change a node's public exit IP.
-7. In `📌 US-FIXED`, manually select a concrete US node on each device.
+7. In `🇺🇸📌 US-FIXED`, manually select a concrete US node on each device.
    Platform traffic does not automatically fail over to Singapore; media keeps
    GLOBAL-AUTO. Reapply/import the generated profiles after updates.
 8. Confirm that Google (including Gemini) uses `🧩 PLATFORM`, mainland AI
    uses `DIRECT`, overseas non-Google AI uses `🤖 AI`, and `MATCH` uses
-   `📌 SG-FIXED`.
+   `🇸🇬📌 SG-FIXED`.
 
 
 ## Editing rules
@@ -104,16 +104,16 @@ Rules are evaluated from top to bottom. Google takes priority over MEDIA for sha
 YouTube domains such as googlevideo.com when matched by the Google rules. Keep AI, Google, social and media rules
 above the broad direct Rule-Set. Broad advertising reject lists are
 intentionally omitted because they can block legitimate business and
-email-tracking links. The Mac final rule is `MATCH,📌 SG-FIXED`, so unmatched
+email-tracking links. The Mac final rule is `MATCH,🇸🇬📌 SG-FIXED`, so unmatched
 traffic shares the manually selected Singapore node. After Google, Mac matches
 `category-ai-cn` to `DIRECT` before the overseas AI rules. Both iPhone
 profiles rely on general China rules for mainland AI. Unmatched requests
 use SG-FIXED. Both profiles use `🤖 AI` for overseas non-Google AI, and keep
-`📌 SG-FIXED` for `FINAL`.
+`🇸🇬📌 SG-FIXED` for `FINAL`.
 The rich profile removes its legacy GitHub domain overrides so those requests
 can use the default exit. Other service rules and China/direct routing remain
 unchanged. After importing either mobile profile, select a concrete Singapore
-node in `📌 SG-FIXED`; select the same provider/node as Mac if you want both
+node in `🇸🇬📌 SG-FIXED`; select the same provider/node as Mac if you want both
 devices to share an exit. Node selections are local to each device and are not
 synchronized by these configuration files.
 

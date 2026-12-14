@@ -52,9 +52,9 @@ class SharedTests(unittest.TestCase):
         self.assertIn(rule, merge)
         self.assertNotIn(rule, offline)
         self.assertIn(rule, compact)
-        self.assertIn("MATCH,📌 US-FIXED", merge)
+        self.assertIn("MATCH,🇺🇸📌 US-FIXED", merge)
         for profile in (offline, compact):
-            self.assertIn("FINAL,📌 US-FIXED", profile)
+            self.assertIn("FINAL,🇺🇸📌 US-FIXED", profile)
 
     def test_invalid_policy(self):
         with self.assertRaisesRegex(ValueError, "Unknown shared policy"):
