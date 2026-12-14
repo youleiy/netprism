@@ -1,29 +1,19 @@
 # Thunder Clash Pack v3 — Cross-platform rules
 
-This repository uses a hybrid rule architecture. Mac runtime settings and
-routing policy are kept in separate source files and combined by `build.py`;
-DNS is maintained as a per-subscription Clash Verge override. No custom global script is required.
-iPhone keeps a self-contained Shadowrocket profile because its rule syntax is
-different from Mihomo's YAML providers.
+Edit the sources under `src/` and run `python build.py` to regenerate all
+four files. Keep subscription credentials and concrete nodes in the active
+client profiles.
 
-The Mac policy source follows a simple Mihomo layout: proxy source note,
-`proxy-groups`, `rule-providers`, then `rules`. Runtime parameters are kept in
-`config/runtime_config.yaml`; DNS/Fake-IP remains in
-`config/dns_config.yaml`. Concrete proxy nodes and subscription credentials
-stay in the active Clash profiles rather than being duplicated in the overlay.
+| Source | Purpose |
+|---|---|
+| `src/shared/dns.yaml` | Direct and node resolvers for both clients, overseas resolvers for Clash |
+| `src/shared/proxy-groups.yaml` | Region filters, group names, ordered members and automatic testing |
+| `src/shared/routing.yaml` | Default exit and named domain suffix rules |
+| `src/clash/` | Runtime, DNS template, rule providers and ordered Clash rules |
+| `src/shadowrocket/` | Common profile template, offline rules and remote Rule-Sets |
 
-Generated profiles are grouped by client. Update any raw subscription URLs or local paths from `iphone/` to `shadowrocket/` and from `mac/` to `clash/`.
-
-```text
-config/runtime_config.yaml ─┐
-src/merge-policy.yaml      ─┴─> build.py ──> clash/merge.yaml
-
-config/dns_config.yaml ───────> per-subscription DNS Override
-
-rules/managed.rules     ──> build.py ──> shadowrocket/shadowrocket.conf
-src/shadowrocket-ruleset.rules ──> build.py
-                                      └─> shadowrocket/shadowrocket-ruleset.conf
-```
+Update raw URLs and local paths from `iphone/` to `shadowrocket/`, from
+`mac/` to `clash/`, and from `config/dns_config.yaml` to `clash/dns_config.yaml`.
 
 The explicit Mac groups remain available:
 
@@ -60,6 +50,7 @@ python -m unittest discover -s tests
 
 The generated files are:
 
+- `clash/dns_config.yaml` — per-subscription DNS Override
 - `clash/merge.yaml` — apply as the active Clash Verge Rev/Mihomo merge overlay
 - `shadowrocket/shadowrocket.conf` — import into Shadowrocket as a local profile or
   use as the rule/group layer with the SSRDOG node subscription
@@ -75,7 +66,7 @@ Merge supplies the complete proxy group list. Leave the default script in place.
    DNS Hijack to `any:53,tcp://any:53`. These fields are managed by the app;
    values written by Merge or Script are discarded when the corresponding UI
    setting is populated.
-3. Open the subscription's DNS Override, paste `config/dns_config.yaml` into
+3. Open the subscription's DNS Override, paste `clash/dns_config.yaml` into
    Advanced, and enable the switch. Clash Verge saves this setting separately
    for each subscription.
 4. Apply the generated `clash/merge.yaml` as the profile's Merge overlay. It
@@ -97,11 +88,18 @@ Merge supplies the complete proxy group list. Leave the default script in place.
 
 ## Editing rules
 
-For Mac runtime settings, edit `config/runtime_config.yaml`; for DNS/Fake-IP,
-edit `config/dns_config.yaml`. For proxy groups, Rule Providers and routing
-rules, edit `src/merge-policy.yaml`. Prefer `GEOSITE` and `RULE-SET` entries
-for maintained categories; only keep explicit domain rules for verified local
-exceptions such as `infinitynewtab.com` and the ZVO API.
+Use group IDs such as `@ai` in rule targets and `@default` for the final
+exit. The first entry in a business group's `members` is its default.
+`timeout-seconds` is converted to milliseconds for Clash.
+
+To share a suffix, define a key and a pair of domain and policy ID in
+`src/shared/routing.yaml`. Insert `@suffix:copilot` (or your new key) at
+the intended priority in each relevant rule file. For Clash, use a list
+item such as `- @suffix:copilot`. These files are build templates.
+Defining a suffix alone does not add it to every client.
+
+Edit `src/clash/runtime.yaml` for runtime settings, `src/clash/dns.template.yaml`
+for Fake-IP and `src/clash/merge-policy.yaml` for providers and routing.
 Rules are evaluated from top to bottom. Google takes priority over MEDIA for shared
 YouTube domains such as googlevideo.com when matched by the Google rules. Keep AI, Google, social and media rules
 above the broad direct Rule-Set. Broad advertising reject lists are
@@ -119,26 +117,19 @@ node in `📌 SG-FIXED`; select the same provider/node as Mac if you want both
 devices to share an exit. Node selections are local to each device and are not
 synchronized by these configuration files.
 
-For iPhone, edit `rules/managed.rules`; it remains self-contained and is
+For iPhone, edit `src/shadowrocket/managed.rules`; it remains self-contained and is
 rendered into Shadowrocket syntax by `build.py`. The rich profile keeps its
 offline design, so the major mainland-video domain/IPv4 rules are embedded
 alongside the Gemini-to-fixed-US override.
 
 For the compact iPhone version, edit
-`src/shadowrocket-ruleset.rules`. The compact profile matches Google before the MetaCubeX overseas AI set.
+`src/shadowrocket/ruleset.rules`. The compact profile matches Google before the MetaCubeX overseas AI set.
 The build validates every remote
 Rule-Set URL and confirms that each referenced policy group exists before
 writing `shadowrocket/shadowrocket-ruleset.conf`.
 
-The generated `clash/merge.yaml` and iPhone profiles
-should not be edited by hand; regenerate them after source changes.
-
-Both profiles share `src/shadowrocket.template.conf`. The builder removes
+Both profiles share `src/shadowrocket/profile.template.conf`. The builder removes
 identical local rules, rejects conflicting duplicates and warns when a domain
 is shadowed by an earlier suffix or keyword with another policy. CI treats
 warnings as errors and checks generated files without rewriting them.
 Remote URL checks are syntactic and do not fetch lists.
-
-Edit the active
-Google and ChatGPT rules directly in `rules/managed.rules`. Mac uses GeoSite
-categories and the rule providers defined in `src/merge-policy.yaml`.

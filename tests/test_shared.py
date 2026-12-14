@@ -1,0 +1,61 @@
+import unittest
+
+import yaml
+
+import build
+
+
+class SharedTests(unittest.TestCase):
+    def setUp(self):
+        self.shared = build.load_shared()
+
+    def profiles(self):
+        template = build.SHADOWROCKET_TEMPLATE.read_text()
+        return [build.render_profile(template, self.shared, compact) for compact in (False, True)]
+
+    def test_resolvers(self):
+        self.shared.dns["direct"] = ["https://local.example/query"]
+        self.shared.dns["proxy-server"] = ["https://node.example/query"]
+        outputs = build.clash_outputs(self.shared)
+        dns = yaml.safe_load(outputs[build.CLASH_DNS_OUTPUT])["dns"]
+        self.assertEqual(dns["nameserver-policy"]["geosite:cn"], ["https://local.example/query#DIRECT"])
+        self.assertEqual(dns["default-nameserver"], ["https://node.example/query"])
+        self.assertEqual(dns["proxy-server-nameserver"], ["https://node.example/query#DIRECT"])
+        for profile in self.profiles():
+            self.assertIn("dns-server = https://local.example/query\n", profile)
+            self.assertIn("proxy-dns-server = https://node.example/query\n", profile)
+            self.assertNotIn("fallback-dns-server", profile)
+            self.assertNotIn(self.shared.dns["overseas"]["primary"], profile)
+
+    def test_groups_and_timeout_units(self):
+        self.shared.auto["timeout-seconds"] = 7
+        self.shared.regions["sg"]["filter"] = "ExampleRegion"
+        self.shared.business["media"]["members"] = ["us", "sg"]
+        outputs = build.clash_outputs(self.shared)
+        groups = yaml.safe_load(outputs[build.CLASH_MERGE_OUTPUT])["proxy-groups"]
+        for profile in self.profiles():
+            self.assertIn("timeout=7,", profile)
+            self.assertIn("policy-regex-filter=ExampleRegion", profile)
+            for group in groups:
+                self.assertIn(group["name"] + " = ", profile)
+                if "proxies" in group:
+                    self.assertIn(group["name"] + " = select," + ",".join(group["proxies"]) + "\n", profile)
+        self.assertEqual(groups[0]["timeout"], 7000)
+        self.assertEqual(groups[1]["filter"], "ExampleRegion")
+
+    def test_suffix_scope_and_fallback(self):
+        self.shared.suffixes["copilot"] = ["test.example", "media"]
+        self.shared.names["default"] = self.shared.policy("us")
+        merge = build.clash_outputs(self.shared)[build.CLASH_MERGE_OUTPUT]
+        offline, compact = self.profiles()
+        rule = "DOMAIN-SUFFIX,test.example,🎬 MEDIA"
+        self.assertIn(rule, merge)
+        self.assertIn(rule, offline)
+        self.assertNotIn(rule, compact)
+        self.assertIn("MATCH,📌 US-FIXED", merge)
+        for profile in (offline, compact):
+            self.assertIn("FINAL,📌 US-FIXED", profile)
+
+    def test_invalid_policy(self):
+        with self.assertRaisesRegex(ValueError, "Unknown shared policy"):
+            self.shared.rules("DOMAIN,example.org,@unknown")

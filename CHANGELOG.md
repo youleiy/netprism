@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Generate both clients from shared DNS, proxy groups and routing under
+  `src/shared/`. The Clash DNS Override moved from `config/dns_config.yaml`
+  to `clash/dns_config.yaml`. Client templates and rules live under `src/`.
+
 - Moved generated profiles from `iphone/` to `shadowrocket/` and from `mac/` to
   `clash/`. Update subscription URLs and local paths. Filenames are unchanged.
 

@@ -1,0 +1,30 @@
+auto:
+  name: '🌍 GLOBAL-AUTO'
+  exclude: '剩余|到期|流量|重置|有效期|Expire|Traffic Reset|Traffic Left|[0-9] *[GMT]B *[|/]'
+  url: https://www.gstatic.com/generate_204
+  interval: 300
+  tolerance: 30
+  timeout-seconds: 3
+regions:
+  sg:
+    name: '📌 SG-FIXED'
+    filter: '(?i)(Singapore|新加坡|狮城|\bSG\b|🇸🇬)'
+  us:
+    name: '📌 US-FIXED'
+    filter: '(?i)(United States|USA|美国|San Francisco|旧金山|San Jose|圣何塞|Los Angeles|洛杉矶|Seattle|西雅图|New York|纽约|Chicago|芝加哥|Dallas|达拉斯|Washington|华盛顿|\bUS\b|🇺🇸)'
+business:
+  ai:
+    name: '🤖 AI'
+    members: [sg]
+  im:
+    name: '💬 IM'
+    members: [auto, sg, us]
+  media:
+    name: '🎬 MEDIA'
+    members: [auto, sg, us]
+  platform:
+    name: '🧩 PLATFORM'
+    members: [us]
+  social:
+    name: '🌐 SOCIAL'
+    members: [auto, sg, us]

@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Mac Merge and iPhone Shadowrocket profiles.
-
-Mac runtime settings and routing policy are maintained separately, then merged
-into ``clash/merge.yaml``. DNS remains a separate per-subscription Clash Verge
-override. The iPhone profile remains self-contained
-and is built from ``rules/managed.rules``. A second compact iPhone profile
-delegates service matching to remote Shadowrocket Rule-Sets.
-"""
+"""Build Clash and Shadowrocket outputs from src/."""
 
 from __future__ import annotations
 
@@ -20,17 +13,19 @@ from urllib.parse import urlsplit
 
 import yaml
 
+from render import Shared, fill
+
 
 ROOT = Path(__file__).resolve().parent
-SHADOWROCKET_RULES_FILE = ROOT / "rules" / "managed.rules"
-CLASH_RUNTIME = ROOT / "config" / "runtime_config.yaml"
-CLASH_POLICY = ROOT / "src" / "merge-policy.yaml"
-SHADOWROCKET_TEMPLATE = ROOT / "src" / "shadowrocket.template.conf"
-SHADOWROCKET_RULESETS = ROOT / "src" / "shadowrocket-ruleset.rules"
+SHARED = ROOT / "src/shared"
+CLASH = ROOT / "src/clash"
+MOBILE = ROOT / "src/shadowrocket"
+SHADOWROCKET_TEMPLATE = MOBILE / "profile.template.conf"
+CLASH_DNS_OUTPUT = ROOT / "clash/dns_config.yaml"
 CLASH_MERGE_OUTPUT = ROOT / "clash" / "merge.yaml"
 SHADOWROCKET_OUTPUT = ROOT / "shadowrocket" / "shadowrocket.conf"
 SHADOWROCKET_RULESET_OUTPUT = ROOT / "shadowrocket" / "shadowrocket-ruleset.conf"
-DNS_CONFIG = ROOT / "config/dns_config.yaml"
+DNS_CONFIG = SHARED / "dns.yaml"
 
 
 class ConfigLoader(yaml.SafeLoader):
@@ -51,16 +46,6 @@ def load_config(path: Path) -> dict:
     return data
 
 
-def build_clash_merge() -> str:
-    overlap = load_config(CLASH_RUNTIME).keys() & load_config(CLASH_POLICY).keys()
-    if overlap:
-        raise ValueError(f"Duplicate Mac keys: {sorted(overlap)}")
-    text = "\n\n".join(path.read_text(encoding="utf-8-sig").rstrip()
-                       for path in (CLASH_RUNTIME, CLASH_POLICY)) + "\n"
-    yaml.load(text, Loader=ConfigLoader)
-    return text
-
-
 def validate_url(url: str, location: str) -> None:
     parsed = urlsplit(url)
     if parsed.port == 0:
@@ -70,27 +55,42 @@ def validate_url(url: str, location: str) -> None:
         raise ValueError(f"{location}: invalid URL {url}")
 
 
-def mobile_dns() -> str:
-    dns = load_config(DNS_CONFIG)["dns"]
-
-    def servers(values: list[str]) -> list[str]:
+def load_shared() -> Shared:
+    dns = load_config(DNS_CONFIG)
+    overseas = dns["overseas"]
+    for values in (dns["direct"], dns["proxy-server"], [overseas["primary"], overseas["fallback"]]):
         if not isinstance(values, list) or not values:
             raise ValueError("Expected a non-empty DNS server list")
-        for value in values:
-            if not isinstance(value, str) or not (
-                value.startswith("https://") and value.endswith("#DIRECT")
-            ):
-                raise ValueError(f"Expected direct DoH server: {value}")
-            validate_url(value, str(DNS_CONFIG))
-        return [value.removesuffix("#DIRECT") for value in values]
+        for url in values:
+            if not isinstance(url, str) or not url.startswith("https://") or "#" in url or "," in url:
+                raise ValueError(f"Expected plain DoH endpoint: {url}")
+            validate_url(url, str(DNS_CONFIG))
+    groups = load_config(SHARED / "proxy-groups.yaml")
+    auto = groups["auto"]
+    validate_url(auto["url"], "auto")
+    for key in ("interval", "timeout-seconds", "tolerance"):
+        if type(auto[key]) is not int or auto[key] < (0 if key == "tolerance" else 1):
+            raise ValueError(f"Invalid auto {key}")
+    return Shared(groups, load_config(SHARED / "routing.yaml"), dns)
 
-    primary, *fallback = servers(dns["nameserver-policy"]["geosite:cn"])
-    nodes = servers(dns["proxy-server-nameserver"])
-    lines = [f"dns-server = {primary}"]
-    if fallback:
-        lines.append("fallback-dns-server = " + ",".join(fallback))
-    lines.append("proxy-dns-server = " + ",".join(nodes))
-    return "\n".join(lines)
+
+def clash_outputs(shared: Shared) -> dict[Path, str]:
+    runtime = (CLASH / "runtime.yaml").read_text(encoding="utf-8-sig").rstrip()
+    policy = (CLASH / "merge-policy.yaml").read_text(encoding="utf-8")
+    policy = fill(shared.rules(policy), GROUPS=shared.clash_groups())
+    merge = runtime + "\n\n" + policy
+    dns = shared.clash_dns((CLASH / "dns.template.yaml").read_text(encoding="utf-8"))
+    yaml.load(dns, Loader=ConfigLoader)
+    config = yaml.load(merge, Loader=ConfigLoader)
+    targets = {g["name"] for g in config["proxy-groups"]} | {"DIRECT", "REJECT"}
+    for rule in config["rules"]:
+        parts = rule.split(",")
+        target = parts[1] if parts[0] == "MATCH" else parts[2]
+        if target not in targets:
+            raise ValueError(f"Unknown Clash policy in {rule}")
+    if config["rules"][-1] != "MATCH," + shared.policy("default"):
+        raise ValueError("Missing Clash default rule")
+    return {CLASH_MERGE_OUTPUT: merge, CLASH_DNS_OUTPUT: dns}
 
 
 def duplicate_rule(kind, value, action, loc, seen, keywords) -> bool:
@@ -183,31 +183,26 @@ def validate_profile(text: str, source: Path, compact: bool) -> str:
     return "\n".join(result) + "\n"
 
 
-def render_profile(template: str, dns: str, compact: bool) -> str:
-    source = SHADOWROCKET_RULESETS if compact else SHADOWROCKET_RULES_FILE
-    fields = {
-        "__DESCRIPTION__": ("Compact Shadowrocket profile using remote Rule-Sets."
-                            if compact else "Self-contained Shadowrocket profile generated by build.py."),
-        "__LEGACY_GROUP__": "" if compact else "\nPROXY = select,📌 SG-FIXED",
-        "__MOBILE_DNS__": dns,
-        "__MANAGED_RULES__": source.read_text(encoding="utf-8-sig").rstrip(),
-    }
-    for token, value in fields.items():
-        if template.count(token) != 1:
-            raise ValueError(f"Expected one {token}")
-        template = template.replace(token, value)
-    if re.search(r"__[A-Z0-9_]+__", template):
-        raise ValueError("Unresolved template placeholder")
-    return validate_profile(template, source, compact)
+def render_profile(template: str, shared: Shared, compact: bool) -> str:
+    source = MOBILE / ("ruleset.rules" if compact else "managed.rules")
+    text = fill(
+        template,
+        DESCRIPTION=("Compact Shadowrocket profile using remote Rule-Sets."
+                     if compact else "Self-contained Shadowrocket profile generated by build.py."),
+        GROUPS=shared.mobile_groups(compact),
+        MOBILE_DNS=shared.mobile_dns(),
+        MANAGED_RULES=shared.rules(source.read_text(encoding="utf-8-sig").rstrip()),
+    )
+    return validate_profile(text, source, compact)
 
 
 def build(check=False) -> None:
     template = SHADOWROCKET_TEMPLATE.read_text(encoding="utf-8")
-    dns = mobile_dns()
+    shared = load_shared()
     outputs = {
-        CLASH_MERGE_OUTPUT: build_clash_merge(),
-        SHADOWROCKET_OUTPUT: render_profile(template, dns, False),
-        SHADOWROCKET_RULESET_OUTPUT: render_profile(template, dns, True),
+        **clash_outputs(shared),
+        SHADOWROCKET_OUTPUT: render_profile(template, shared, False),
+        SHADOWROCKET_RULESET_OUTPUT: render_profile(template, shared, True),
     }
     for path, text in outputs.items():
         if path.exists() and path.read_bytes() == text.encode():

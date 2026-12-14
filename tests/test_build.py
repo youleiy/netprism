@@ -77,16 +77,16 @@ class ProfileTests(unittest.TestCase):
         template = build.SHADOWROCKET_TEMPLATE.read_text()
         for invalid in [template + "__UNKNOWN__", template.replace("__MOBILE_DNS__", "")]:
             with self.assertRaises(ValueError):
-                build.render_profile(invalid, "dns", False)
+                build.render_profile(invalid, build.load_shared(), False)
 
     def test_yaml(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "dns.yaml"
-            path.write_text(build.DNS_CONFIG.read_text().replace("'", '"').replace(
-                '#DIRECT"', '#DIRECT" # comment'))
-            expected = build.mobile_dns()
+            path.write_text(build.DNS_CONFIG.read_text().replace(
+                "  - https://223.5.5.5/dns-query", '  - "https://223.5.5.5/dns-query" # comment'))
+            expected = build.load_shared().mobile_dns()
             with patch.object(build, "DNS_CONFIG", path):
-                self.assertEqual(build.mobile_dns(), expected)
+                self.assertEqual(build.load_shared().mobile_dns(), expected)
             path.write_text("dns:\n  enable: true\n  enable: false\n")
             with self.assertRaises(ValueError):
                 build.load_config(path)
