@@ -44,14 +44,14 @@ class SharedTests(unittest.TestCase):
         self.assertEqual(groups[1]["filter"], "ExampleRegion")
 
     def test_suffix_scope_and_fallback(self):
-        self.shared.suffixes["copilot"] = ["test.example", "media"]
+        self.shared.suffixes["docusign"] = ["test.example", "media"]
         self.shared.names["default"] = self.shared.policy("us")
         merge = build.clash_outputs(self.shared)[build.CLASH_MERGE_OUTPUT]
         offline, compact = self.profiles()
         rule = "DOMAIN-SUFFIX,test.example,🎬 MEDIA"
         self.assertIn(rule, merge)
-        self.assertIn(rule, offline)
-        self.assertNotIn(rule, compact)
+        self.assertNotIn(rule, offline)
+        self.assertIn(rule, compact)
         self.assertIn("MATCH,📌 US-FIXED", merge)
         for profile in (offline, compact):
             self.assertIn("FINAL,📌 US-FIXED", profile)

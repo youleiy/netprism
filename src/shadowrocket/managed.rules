@@ -246,7 +246,6 @@ DOMAIN-SUFFIX,perplexity.ai,@ai
 DOMAIN-SUFFIX,perplexity.com,@ai
 DOMAIN-SUFFIX,pplx.ai,@ai
 DOMAIN-SUFFIX,copilot.microsoft.com,@ai
-@suffix:copilot
 DOMAIN-SUFFIX,copilot.com,@ai
 DOMAIN-SUFFIX,githubcopilot.com,@ai
 DOMAIN-SUFFIX,grok.x.com,@ai

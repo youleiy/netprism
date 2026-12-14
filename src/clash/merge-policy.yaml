@@ -50,7 +50,6 @@ rules:
   - GEOSITE,category-ai-cn,DIRECT
   - GEOSITE,anthropic,@ai
   - GEOSITE,openai,@ai
-  - @suffix:copilot
   - GEOSITE,category-ai-!cn,@ai
 
   # Local and private

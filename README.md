@@ -93,9 +93,9 @@ exit. The first entry in a business group's `members` is its default.
 `timeout-seconds` is converted to milliseconds for Clash.
 
 To share a suffix, define a key and a pair of domain and policy ID in
-`src/shared/routing.yaml`. Insert `@suffix:copilot` (or your new key) at
+`src/shared/routing.yaml`. Insert `@suffix:docusign` (or your new key) at
 the intended priority in each relevant rule file. For Clash, use a list
-item such as `- @suffix:copilot`. These files are build templates.
+item such as `- @suffix:docusign`. These files are build templates.
 Defining a suffix alone does not add it to every client.
 
 Edit `src/clash/runtime.yaml` for runtime settings, `src/clash/dns.template.yaml`

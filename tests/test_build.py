@@ -25,9 +25,9 @@ class ProfileTests(unittest.TestCase):
     def test_routes(self):
         for policy, hosts in {
             "DIRECT": ["images-cn.ssl-images-amazon.com", "apple.com", "bilibili.com", "osaka.cn"],
-            "🤖 AI": ["chatgpt.com", "claude.ai"],
+            "🤖 AI": ["chatgpt.com", "claude.ai", "copilot.microsoft.com", "copilot.com", "githubcopilot.com"],
             "🧩 PLATFORM": ["gemini.google.com", "google.com", "video.google.com",
-                           "googlevideo.com", "other.ssl-images-amazon.com"],
+                           "googlevideo.com", "copilot.bing.com", "other.ssl-images-amazon.com"],
             "📌 SG-FIXED": ["unmatched.example"],
             "PROXY": ["cdn.akamai.net"],
         }.items():
