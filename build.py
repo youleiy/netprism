@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from urllib.parse import quote
 
 
 ROOT = Path(__file__).resolve().parent
@@ -86,24 +85,24 @@ def unique_entries(entries: list[str]) -> list[str]:
 
 
 def mobile_dns() -> str:
-    """Translate the Mac override's single DoH servers to Shadowrocket syntax."""
+    """Share direct and node resolvers. Proxied requests use remote DNS."""
     source = (ROOT / "config/dns_config.yaml").read_text(encoding="utf-8")
 
-    def server(key: str) -> str:
-        match = re.search(rf"^  {key}:\n    - '(https://[^']+)'", source, re.M)
+    def direct_servers(key: str) -> list[str]:
+        match = re.search(
+            rf"^ +{re.escape(key)}:\n((?: +-[ ]'https://[^'\n]+#DIRECT'\n)+)",
+            source, re.MULTILINE,
+        )
         if not match:
-            raise ValueError(f"Missing DoH server for {key}")
-        url, _, policy = match[1].partition("#")
-        if policy == "DIRECT":
-            return url
-        if policy != "📌 SG-FIXED":
-            raise ValueError(f"Unexpected DNS policy for {key}: {policy}")
-        return url + "#proxy=" + quote(policy, safe="")
+            raise ValueError(f"Missing direct DoH servers for {key}")
+        return re.findall(r"'(https://[^']+)#DIRECT'", match[1])
 
+    primary, fallback = direct_servers("'geosite:cn'")
+    nodes = direct_servers("proxy-server-nameserver")
     return "\n".join([
-        "dns-server = " + server("nameserver"),
-        "fallback-dns-server = " + server("fallback"),
-        "proxy-dns-server = " + server("proxy-server-nameserver"),
+        "dns-server = " + primary,
+        "fallback-dns-server = " + fallback,
+        "proxy-dns-server = " + ",".join(nodes),
     ])
 
 

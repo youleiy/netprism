@@ -31,15 +31,19 @@ The explicit Mac groups remain available:
 - `🤖 AI`: business policy for overseas non-Google AI with `📌 SG-FIXED` as its only upstream
 - `🧩 PLATFORM`: Google (including Gemini), Meta, Microsoft and X platform services, through `📌 US-FIXED`
 - IM, SOCIAL and MEDIA default to GLOBAL-AUTO with SG-FIXED and US-FIXED as manual alternatives.
-- GLOBAL-AUTO tests eligible nodes every 300 seconds when in use, with 50 ms tolerance.
+- GLOBAL-AUTO tests eligible nodes every 300 seconds when in use, with 30 ms tolerance and a 3-second timeout.
 - `📌 US-FIXED`: manually selected United States node for platform accounts
 - Mainland-China video routes directly without an extra selector.
 - iPhone retains `PROXY = select,📌 SG-FIXED` for legacy rules.
 
-Both mobile profiles derive their primary, fallback and node DoH endpoints from
-`config/dns_config.yaml`. The encoded proxy name requests SG-FIXED. Verify group
-resolution on-device. Shadowrocket handles proxied domains separately and does
-not import Mihomo Fake-IP settings. LAN suffixes use system DNS.
+Mac resolves private names locally and mainland domains through AliDNS and
+DNSPod directly. Other queries use Cloudflare with Google DNS fallback via SG-FIXED.
+Both mobile profiles use AliDNS with DNSPod fallback for local lookups and
+delegate proxied names to the selected node. Local IP rules use `no-resolve` so LAN and
+China IP checks do not force a DNS query for a hostname. A mainland domain
+missing from the direct lists may fall through to SG-FIXED, especially in
+the offline profile. Both platforms use the two AliDNS
+IP endpoints for node hostnames. LAN suffixes use system DNS.
 
 ## Build
 
@@ -62,7 +66,7 @@ Merge supplies the complete proxy group list. Leave the default script in place.
 ## Mac setup order
 
 1. Add the SSRDOG/12VPX profile to Clash Verge Rev.
-2. In Clash Verge Rev 2.5.5+'s TUN settings, select the `mixed` stack and set
+2. In Clash Verge Rev 2.5.5+'s TUN settings, select the `mixed` stack, select Native DNS mode, and set
    DNS Hijack to `any:53,tcp://any:53`. These fields are managed by the app;
    values written by Merge or Script are discarded when the corresponding UI
    setting is populated.

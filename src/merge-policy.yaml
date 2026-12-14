@@ -13,9 +13,9 @@ proxy-groups:
     empty-fallback: REJECT
     url: https://www.gstatic.com/generate_204
     interval: 300
-    tolerance: 50
+    tolerance: 30
     lazy: true
-    timeout: 5000
+    timeout: 3000
     max-failed-times: 2
 
   - name: '📌 SG-FIXED'
