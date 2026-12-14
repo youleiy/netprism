@@ -53,80 +53,24 @@ dns:
     - '+.market.xiaomi.com'
     - 'localhost.ptlogin2.qq.com'
 
-  # Bootstrap DNS
+  # Bootstrap: resolve DNS and proxy hostnames before the SG tunnel is ready.
   default-nameserver:
-    - '223.5.5.5'
-    - '119.29.29.29'
+    - 'https://223.5.5.5/dns-query'
 
-  # Default DNS
+  proxy-server-nameserver:
+    - 'https://223.5.5.5/dns-query#DIRECT'
+
+  # Public DNS, including DIRECT destinations.
   nameserver:
-    - 'https://dns.alidns.com/dns-query'
-    - 'https://doh.pub/dns-query'
+    - 'https://doh.tiar.app/dns-query#📌 SG-FIXED'
 
-  # DNS policy
+  # Verge keeps the subscription fallback when the override is empty.
+  fallback:
+    - 'https://doh.tiar.app/dns-query#📌 SG-FIXED'
+
+  # Keep LAN resolution local.
   nameserver-policy:
-    # Keep Google .cn endpoints on the same overseas DNS path as other Google
-    # services. This entry must remain before geosite:cn.
-    'geosite:google':
-      - 'https://1.1.1.1/dns-query#🧩 PLATFORM'
-      - 'https://8.8.8.8/dns-query#🧩 PLATFORM'
-
-    'geosite:cn':
-      - 'https://dns.alidns.com/dns-query'
-      - 'https://doh.pub/dns-query'
-
     'geosite:private':
       - 'system'
-
-  direct-nameserver-follow-policy: true
-
-  # DIRECT DNS
-  direct-nameserver:
-    - 'https://dns.alidns.com/dns-query'
-    - 'https://doh.pub/dns-query'
-
-  # Proxy-node DNS
-  proxy-server-nameserver:
-    - 'https://dns.alidns.com/dns-query'
-    - 'https://doh.pub/dns-query'
-    - 'tls://223.5.5.5'
-
-  # Fallback DNS
-  fallback:
-    - 'https://1.1.1.1/dns-query'
-    - 'https://8.8.8.8/dns-query'
-
-  # Fallback policy
-  fallback-filter:
-    geoip: true
-    geoip-code: 'CN'
-
-    ipcidr:
-      - '240.0.0.0/4'
-      - '0.0.0.0/32'
-
-    domain:
-      - '+.google.com'
-      - '+.googleapis.com'
-      - '+.gstatic.com'
-      - '+.youtube.com'
-      - '+.ytimg.com'
-
-      - '+.facebook.com'
-      - '+.fbcdn.net'
-
-      - '+.github.com'
-      - '+.githubusercontent.com'
-      - '+.githubassets.com'
-
-      - '+.openai.com'
-      - '+.chatgpt.com'
-      - '+.oaistatic.com'
-      - '+.oaiusercontent.com'
-
-      - '+.anthropic.com'
-      - '+.claude.ai'
-
-      - '+.cloudflare.com'
 
   hosts: {}
