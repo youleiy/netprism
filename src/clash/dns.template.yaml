@@ -33,16 +33,16 @@ dns:
 
   # Bootstrap and proxy hostnames must work before a tunnel is established.
   default-nameserver:
-__BOOTSTRAP__
+    __BOOTSTRAP__
 
   proxy-server-nameserver:
-__NODES__
+    __NODES__
 
   # Overseas queries use the fixed Singapore exit.
   nameserver:
-__PRIMARY__
+    __PRIMARY__
   fallback:
-__FALLBACK__
+    __FALLBACK__
   fallback-filter:
     domain: []
     geoip: false
@@ -55,6 +55,6 @@ __FALLBACK__
     'geosite:private':
       - 'system'
     'geosite:cn':
-__DIRECT__
+      __DIRECT__
 
   hosts: {}

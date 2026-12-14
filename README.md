@@ -70,7 +70,7 @@ Merge supplies the complete proxy group list. Leave the default script in place.
    Advanced, and enable the switch. Clash Verge saves this setting separately
    for each subscription.
 4. Apply the generated `clash/merge.yaml` as the profile's Merge overlay. It
-   contains runtime parameters followed by region groups, business groups,
+   contains runtime parameters followed by the automatic, region and business groups,
    Rule Providers, and Mac rules; it intentionally does not contain `dns:`.
 5. Activate the profile with the default global script.
 6. In `🇸🇬📌 SG-FIXED`, manually select a concrete Singapore node. Overseas
@@ -86,7 +86,36 @@ Merge supplies the complete proxy group list. Leave the default script in place.
    `🇸🇬📌 SG-FIXED`.
 
 
+## Maintaining the builder
+
+`build.py` checks or writes the complete set of outputs. Each client registers
+an `outputs(shared)` function in `builder/__init__.py`. It returns a mapping
+from file paths to validated text. The builder renders every client before
+writing any files and rejects duplicate output paths.
+
+- `builder/config.py` loads shared YAML and checks its schema.
+- `builder/validation.py` defines supported rule types and validates networks,
+  targets, provider references, duplicate matches and domain precedence.
+- `builder/clash.py` and `builder/shadowrocket.py` handle client syntax.
+  Extend the supported rule types and tests when adding new matchers.
+
+CI checks generated files and runs tests on Python 3.10, 3.12 and 3.14 for
+pull requests and pushes to main.
+
 ## Editing rules
+
+Both clients show the automatic group first, followed by regions and then
+business groups in their YAML declaration order. Change that order in
+`src/shared/proxy-groups.yaml`. The offline Shadowrocket profile appends
+the legacy `PROXY` group. Its region is set by `legacy-proxy: sg` in
+`src/shadowrocket/settings.yaml` and stays fixed when the default exit changes.
+
+Edit `src/clash/group-settings.yaml` for node inclusion, exclusion, empty
+fallback, lazy testing and failure limits. In `src/shared/dns.yaml`,
+`proxy-server: *bootstrap` reuses the bootstrap list. Replace the alias with
+a list to use separate node resolvers. Shadowrocket only reads the direct
+and node resolvers.
+
 
 Use group IDs such as `@ai` in rule targets and `@default` for the final
 exit. The first entry in a business group's `members` is its default.

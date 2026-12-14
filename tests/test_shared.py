@@ -2,24 +2,25 @@ import unittest
 
 import yaml
 
-import build
+from builder import clash, config, shadowrocket
 
 
 class SharedTests(unittest.TestCase):
     def setUp(self):
-        self.shared = build.load_shared()
+        self.shared = config.load_shared()
 
     def profiles(self):
-        template = build.SHADOWROCKET_TEMPLATE.read_text()
-        return [build.render_profile(template, self.shared, compact) for compact in (False, True)]
+        template = shadowrocket.SHADOWROCKET_TEMPLATE.read_text()
+        return [shadowrocket.render_profile(template, self.shared, compact) for compact in (False, True)]
 
     def test_resolvers(self):
         self.shared.dns["direct"] = ["https://local.example/query"]
+        self.shared.dns["bootstrap"] = ["https://boot.example/query"]
         self.shared.dns["proxy-server"] = ["https://node.example/query"]
-        outputs = build.clash_outputs(self.shared)
-        dns = yaml.safe_load(outputs[build.CLASH_DNS_OUTPUT])["dns"]
+        outputs = clash.outputs(self.shared)
+        dns = yaml.safe_load(outputs[clash.CLASH_DNS_OUTPUT])["dns"]
         self.assertEqual(dns["nameserver-policy"]["geosite:cn"], ["https://local.example/query#DIRECT"])
-        self.assertEqual(dns["default-nameserver"], ["https://node.example/query"])
+        self.assertEqual(dns["default-nameserver"], ["https://boot.example/query"])
         self.assertEqual(dns["proxy-server-nameserver"], ["https://node.example/query#DIRECT"])
         for profile in self.profiles():
             self.assertIn("dns-server = https://local.example/query\n", profile)
@@ -31,8 +32,8 @@ class SharedTests(unittest.TestCase):
         self.shared.auto["timeout-seconds"] = 7
         self.shared.regions["sg"]["filter"] = "ExampleRegion"
         self.shared.business["media"]["members"] = ["us", "sg"]
-        outputs = build.clash_outputs(self.shared)
-        groups = yaml.safe_load(outputs[build.CLASH_MERGE_OUTPUT])["proxy-groups"]
+        outputs = clash.outputs(self.shared)
+        groups = yaml.safe_load(outputs[clash.CLASH_MERGE_OUTPUT])["proxy-groups"]
         for profile in self.profiles():
             self.assertIn("timeout=7,", profile)
             self.assertIn("policy-regex-filter=ExampleRegion", profile)
@@ -46,12 +47,14 @@ class SharedTests(unittest.TestCase):
     def test_suffix_scope_and_fallback(self):
         self.shared.suffixes["docusign"] = ["test.example", "media"]
         self.shared.names["default"] = self.shared.policy("us")
-        merge = build.clash_outputs(self.shared)[build.CLASH_MERGE_OUTPUT]
+        merge = clash.outputs(self.shared)[clash.CLASH_MERGE_OUTPUT]
         offline, compact = self.profiles()
         rule = "DOMAIN-SUFFIX,test.example,🎬 MEDIA"
         self.assertIn(rule, merge)
         self.assertNotIn(rule, offline)
         self.assertIn(rule, compact)
+        self.assertIn("PROXY = select,🇸🇬📌 SG-FIXED", offline)
+        self.assertNotIn("PROXY = select,", compact)
         self.assertIn("MATCH,🇺🇸📌 US-FIXED", merge)
         for profile in (offline, compact):
             self.assertIn("FINAL,🇺🇸📌 US-FIXED", profile)

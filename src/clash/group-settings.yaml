@@ -1,0 +1,7 @@
+common:
+  include-all: true
+  exclude-type: 'Direct|Reject|Compatible'
+  empty-fallback: REJECT
+url-test:
+  lazy: true
+  max-failed-times: 2

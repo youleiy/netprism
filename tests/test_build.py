@@ -5,11 +5,12 @@ from pathlib import Path
 from unittest.mock import patch
 
 import build
+from builder import config, shadowrocket
 
 
 def offline_route(host):
     """Evaluate only the domain rules and fallback in the offline profile."""
-    for line in build.SHADOWROCKET_OUTPUT.read_text().split("[Rule]\n")[1].splitlines():
+    for line in shadowrocket.SHADOWROCKET_OUTPUT.read_text().split("[Rule]\n")[1].splitlines():
         kind, *args = line.split(",")
         if kind == "FINAL":
             return args[0]
@@ -36,7 +37,7 @@ class ProfileTests(unittest.TestCase):
                     self.assertEqual(offline_route(host), policy)
 
     def test_rewrite(self):
-        for path in (build.SHADOWROCKET_OUTPUT, build.SHADOWROCKET_RULESET_OUTPUT):
+        for path in (shadowrocket.SHADOWROCKET_OUTPUT, shadowrocket.SHADOWROCKET_RULESET_OUTPUT):
             patterns = [line.split()[0] for line in path.read_text().splitlines()
                         if line.startswith("^https?")]
             for host in ("g.cn", "www.google.cn", "gacn", "wwwXgoogle.cn"):
@@ -49,52 +50,52 @@ class ProfileTests(unittest.TestCase):
                       "IP-CIDR,10.0.0.0/34,DIRECT\nFINAL,DIRECT",
                       "DOMAIN,a,DIRECT\nDOMAIN,A,REJECT\nFINAL,DIRECT"]:
             with self.subTest(rules=rules), self.assertRaises(ValueError):
-                build.validate_profile("[Rule]\n" + rules, Path("test"), False)
+                shadowrocket.validate_profile("[Rule]\n" + rules, Path("test"), False)
 
     def test_remote(self):
         for url in ["https://", "https://bad host", "ftp://host", "https://host:99999"]:
             with self.subTest(url=url), self.assertRaises(ValueError):
-                build.validate_profile(f"[Rule]\nRULE-SET,{url},DIRECT\nFINAL,DIRECT",
+                shadowrocket.validate_profile(f"[Rule]\nRULE-SET,{url},DIRECT\nFINAL,DIRECT",
                                        Path("test"), True)
 
     def test_group_reference(self):
         text = "[Proxy Group]\nAI = select,missing\n[Rule]\nFINAL,AI"
         with self.assertRaisesRegex(ValueError, "missing"):
-            build.validate_profile(text, Path("test"), False)
+            shadowrocket.validate_profile(text, Path("test"), False)
 
     def test_duplicates(self):
-        result = build.validate_profile("[Rule]\nDOMAIN,a,DIRECT\nDOMAIN,a,DIRECT\nFINAL,DIRECT",
+        result = shadowrocket.validate_profile("[Rule]\nDOMAIN,a,DIRECT\nDOMAIN,a,DIRECT\nFINAL,DIRECT",
                                         Path("test"), False)
         self.assertEqual(result.count("DOMAIN,a,DIRECT"), 1)
 
     def test_shadowing(self):
         for kind in ["DOMAIN-KEYWORD", "DOMAIN-SUFFIX"]:
             with self.assertWarnsRegex(UserWarning, "test:2.*test:1"):
-                build.validate_profile(f"[Rule]\n{kind},example,DIRECT\nDOMAIN,a.example,REJECT\nFINAL,DIRECT",
+                shadowrocket.validate_profile(f"[Rule]\n{kind},example,DIRECT\nDOMAIN,a.example,REJECT\nFINAL,DIRECT",
                                        Path("test"), False)
 
     def test_template(self):
-        template = build.SHADOWROCKET_TEMPLATE.read_text()
+        template = shadowrocket.SHADOWROCKET_TEMPLATE.read_text()
         for invalid in [template + "__UNKNOWN__", template.replace("__MOBILE_DNS__", "")]:
             with self.assertRaises(ValueError):
-                build.render_profile(invalid, build.load_shared(), False)
+                shadowrocket.render_profile(invalid, config.load_shared(), False)
 
     def test_yaml(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "dns.yaml"
-            path.write_text(build.DNS_CONFIG.read_text().replace(
+            path.write_text(config.DNS_CONFIG.read_text().replace(
                 "  - https://223.5.5.5/dns-query", '  - "https://223.5.5.5/dns-query" # comment'))
-            expected = build.load_shared().mobile_dns()
-            with patch.object(build, "DNS_CONFIG", path):
-                self.assertEqual(build.load_shared().mobile_dns(), expected)
+            expected = shadowrocket.mobile_dns(config.load_shared())
+            with patch.object(config, "DNS_CONFIG", path):
+                self.assertEqual(shadowrocket.mobile_dns(config.load_shared()), expected)
             path.write_text("dns:\n  enable: true\n  enable: false\n")
             with self.assertRaises(ValueError):
-                build.load_config(path)
+                config.load_config(path)
 
     def test_check_does_not_write(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "profile"
             path.write_text("old")
-            with patch.object(build, "SHADOWROCKET_OUTPUT", path), self.assertRaises(SystemExit):
+            with patch.object(shadowrocket, "SHADOWROCKET_OUTPUT", path), self.assertRaises(SystemExit):
                 build.build(check=True)
             self.assertEqual(path.read_text(), "old")

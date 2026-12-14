@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Align group order across clients and keep the offline PROXY group on SG
+  independently of the default exit. Move client settings into YAML.
+- Use IP-CIDR6 for six IPv6 networks in the offline Shadowrocket profile.
+- Split client renderers and add schema, provider, rule and DNS checks.
+  Validate on Python 3.10, 3.12 and 3.14.
+
 - Generate both clients from shared DNS, proxy groups and routing under
   `src/shared/`. The Clash DNS Override moved from `config/dns_config.yaml`
   to `clash/dns_config.yaml`. Client templates and rules live under `src/`.
