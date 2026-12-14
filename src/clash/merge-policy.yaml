@@ -1,0 +1,101 @@
+# Mac policy source. Runtime and DNS are maintained separately.
+
+# =============================================================================
+# Proxy groups
+# =============================================================================
+
+proxy-groups:
+  __GROUPS__
+
+# =============================================================================
+# Rule Providers
+# =============================================================================
+# Providers without an equivalent GEOSITE category.
+
+rule-providers:
+  china-media:
+    type: http
+    behavior: classical
+    url: 'https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/ChinaMedia/ChinaMedia.yaml'
+    path: ./ruleset/china-media.yaml
+    interval: 86400
+
+  applications:
+    type: http
+    behavior: classical
+    url: 'https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/applications.txt'
+    path: ./ruleset/applications.yaml
+    interval: 86400
+
+  direct:
+    type: http
+    behavior: domain
+    url: 'https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/direct.txt'
+    path: ./ruleset/direct.yaml
+    interval: 86400
+
+# =============================================================================
+# Routing rules
+# =============================================================================
+# Rules are evaluated top-to-bottom.
+
+rules:
+  # Mainland video
+  - RULE-SET,china-media,DIRECT
+
+  # Google
+  - GEOSITE,google,@platform
+
+  # AI
+  - GEOSITE,category-ai-cn,DIRECT
+  - GEOSITE,anthropic,@ai
+  - GEOSITE,openai,@ai
+  - GEOSITE,category-ai-!cn,@ai
+
+  # Local and private
+  - RULE-SET,applications,DIRECT
+  - GEOSITE,private,DIRECT
+  - GEOIP,LAN,DIRECT,no-resolve
+  - @suffix:local
+
+  # Apple
+  - GEOSITE,apple,DIRECT
+
+  # Platform
+  - GEOSITE,facebook,@platform
+  - GEOSITE,microsoft,@platform
+  - GEOSITE,twitter,@platform
+  - GEOSITE,paypal,@platform
+  - GEOSITE,amazon,@platform
+  - GEOSITE,steam,@platform
+  - GEOSITE,adobe,@platform
+  - @suffix:docusign
+  - @suffix:docusign-net
+  - @suffix:juro
+
+  # IM
+  - GEOSITE,category-communication,@im
+  - GEOIP,telegram,@im,no-resolve
+
+  # Social
+  - GEOSITE,linkedin,@social
+  - GEOSITE,category-social-media-!cn,@social
+
+  # Media
+  - GEOSITE,youtube,@media
+  - GEOSITE,netflix,@media
+  - GEOSITE,disney,@media
+  - GEOSITE,hbo,@media
+  - GEOSITE,primevideo,@media
+  - GEOSITE,spotify,@media
+  - GEOSITE,category-entertainment,@media
+
+  # Remaining direct domains ---------------------------------------------------
+  - RULE-SET,direct,DIRECT
+
+  # Mainland China
+  - GEOSITE,cn,DIRECT
+  - GEOIP,CN,DIRECT,no-resolve
+
+  # Remaining overseas traffic -----------------------------------------------
+  - MATCH,@default

@@ -169,138 +169,137 @@ DOMAIN-SUFFIX,pptv.com,DIRECT
 DOMAIN-SUFFIX,ixigua.com,DIRECT
 
 # Google
-DOMAIN-SUFFIX,gemini.google.com,🧩 PLATFORM
-DOMAIN-SUFFIX,aistudio.google.com,🧩 PLATFORM
-DOMAIN-KEYWORD,blogspot,🧩 PLATFORM
-DOMAIN-KEYWORD,google,🧩 PLATFORM
-DOMAIN-SUFFIX,abc.xyz,🧩 PLATFORM
-DOMAIN-SUFFIX,goog,🧩 PLATFORM
-DOMAIN-SUFFIX,admin.recaptcha.net,🧩 PLATFORM
-DOMAIN-SUFFIX,ampproject.org,🧩 PLATFORM
-DOMAIN-SUFFIX,android.com,🧩 PLATFORM
-DOMAIN-SUFFIX,androidify.com,🧩 PLATFORM
-DOMAIN-SUFFIX,appspot.com,🧩 PLATFORM
-DOMAIN-SUFFIX,autodraw.com,🧩 PLATFORM
-DOMAIN-SUFFIX,blogger.com,🧩 PLATFORM
-DOMAIN-SUFFIX,capitalg.com,🧩 PLATFORM
-DOMAIN-SUFFIX,certificate-transparency.org,🧩 PLATFORM
-DOMAIN-SUFFIX,chrome.com,🧩 PLATFORM
-DOMAIN-SUFFIX,chromeexperiments.com,🧩 PLATFORM
-DOMAIN-SUFFIX,chromestatus.com,🧩 PLATFORM
-DOMAIN-SUFFIX,chromium.org,🧩 PLATFORM
-DOMAIN-SUFFIX,creativelab5.com,🧩 PLATFORM
-DOMAIN-SUFFIX,debug.com,🧩 PLATFORM
-DOMAIN-SUFFIX,deepmind.com,🧩 PLATFORM
-DOMAIN-SUFFIX,dialogflow.com,🧩 PLATFORM
-DOMAIN-SUFFIX,firebaseio.com,🧩 PLATFORM
-DOMAIN-SUFFIX,getmdl.io,🧩 PLATFORM
-DOMAIN-SUFFIX,getoutline.org,🧩 PLATFORM
-DOMAIN-SUFFIX,ggpht.com,🧩 PLATFORM
-DOMAIN-SUFFIX,gmail.com,🧩 PLATFORM
-DOMAIN-SUFFIX,gmodules.com,🧩 PLATFORM
-DOMAIN-SUFFIX,godoc.org,🧩 PLATFORM
-DOMAIN-SUFFIX,golang.org,🧩 PLATFORM
-DOMAIN-SUFFIX,gstatic.com,🧩 PLATFORM
-DOMAIN-SUFFIX,gv.com,🧩 PLATFORM
-DOMAIN-SUFFIX,gvt0.com,🧩 PLATFORM
-DOMAIN-SUFFIX,gvt1.com,🧩 PLATFORM
-DOMAIN-SUFFIX,gvt3.com,🧩 PLATFORM
-DOMAIN-SUFFIX,gwtproject.org,🧩 PLATFORM
-DOMAIN-SUFFIX,itasoftware.com,🧩 PLATFORM
-DOMAIN-SUFFIX,madewithcode.com,🧩 PLATFORM
-DOMAIN-SUFFIX,material.io,🧩 PLATFORM
-DOMAIN-SUFFIX,polymer-project.org,🧩 PLATFORM
-DOMAIN-SUFFIX,recaptcha.net,🧩 PLATFORM
-DOMAIN-SUFFIX,shattered.io,🧩 PLATFORM
-DOMAIN-SUFFIX,synergyse.com,🧩 PLATFORM
-DOMAIN-SUFFIX,telephony.goog,🧩 PLATFORM
-DOMAIN-SUFFIX,tensorflow.org,🧩 PLATFORM
-DOMAIN-SUFFIX,tfhub.dev,🧩 PLATFORM
-DOMAIN-SUFFIX,tiltbrush.com,🧩 PLATFORM
-DOMAIN-SUFFIX,waveprotocol.org,🧩 PLATFORM
-DOMAIN-SUFFIX,waymo.com,🧩 PLATFORM
-DOMAIN-SUFFIX,webmproject.org,🧩 PLATFORM
-DOMAIN-SUFFIX,webrtc.org,🧩 PLATFORM
-DOMAIN-SUFFIX,whatbrowser.org,🧩 PLATFORM
-DOMAIN-SUFFIX,widevine.com,🧩 PLATFORM
-DOMAIN-SUFFIX,x.company,🧩 PLATFORM
-DOMAIN-SUFFIX,xn--ngstr-lra8j.com,🧩 PLATFORM
-DOMAIN-SUFFIX,google.com,🧩 PLATFORM
-DOMAIN-SUFFIX,googleapis.com,🧩 PLATFORM
-DOMAIN-SUFFIX,googleusercontent.com,🧩 PLATFORM
-DOMAIN-SUFFIX,googleadservices.com,🧩 PLATFORM
-DOMAIN-SUFFIX,googlesyndication.com,🧩 PLATFORM
-DOMAIN-SUFFIX,doubleclick.net,🧩 PLATFORM
+DOMAIN-SUFFIX,gemini.google.com,@platform
+DOMAIN-SUFFIX,aistudio.google.com,@platform
+DOMAIN-KEYWORD,blogspot,@platform
+DOMAIN-KEYWORD,google,@platform
+DOMAIN-SUFFIX,abc.xyz,@platform
+DOMAIN-SUFFIX,goog,@platform
+DOMAIN-SUFFIX,admin.recaptcha.net,@platform
+DOMAIN-SUFFIX,ampproject.org,@platform
+DOMAIN-SUFFIX,android.com,@platform
+DOMAIN-SUFFIX,androidify.com,@platform
+DOMAIN-SUFFIX,appspot.com,@platform
+DOMAIN-SUFFIX,autodraw.com,@platform
+DOMAIN-SUFFIX,blogger.com,@platform
+DOMAIN-SUFFIX,capitalg.com,@platform
+DOMAIN-SUFFIX,certificate-transparency.org,@platform
+DOMAIN-SUFFIX,chrome.com,@platform
+DOMAIN-SUFFIX,chromeexperiments.com,@platform
+DOMAIN-SUFFIX,chromestatus.com,@platform
+DOMAIN-SUFFIX,chromium.org,@platform
+DOMAIN-SUFFIX,creativelab5.com,@platform
+DOMAIN-SUFFIX,debug.com,@platform
+DOMAIN-SUFFIX,deepmind.com,@platform
+DOMAIN-SUFFIX,dialogflow.com,@platform
+DOMAIN-SUFFIX,firebaseio.com,@platform
+DOMAIN-SUFFIX,getmdl.io,@platform
+DOMAIN-SUFFIX,getoutline.org,@platform
+DOMAIN-SUFFIX,ggpht.com,@platform
+DOMAIN-SUFFIX,gmail.com,@platform
+DOMAIN-SUFFIX,gmodules.com,@platform
+DOMAIN-SUFFIX,godoc.org,@platform
+DOMAIN-SUFFIX,golang.org,@platform
+DOMAIN-SUFFIX,gstatic.com,@platform
+DOMAIN-SUFFIX,gv.com,@platform
+DOMAIN-SUFFIX,gvt0.com,@platform
+DOMAIN-SUFFIX,gvt1.com,@platform
+DOMAIN-SUFFIX,gvt3.com,@platform
+DOMAIN-SUFFIX,gwtproject.org,@platform
+DOMAIN-SUFFIX,itasoftware.com,@platform
+DOMAIN-SUFFIX,madewithcode.com,@platform
+DOMAIN-SUFFIX,material.io,@platform
+DOMAIN-SUFFIX,polymer-project.org,@platform
+DOMAIN-SUFFIX,recaptcha.net,@platform
+DOMAIN-SUFFIX,shattered.io,@platform
+DOMAIN-SUFFIX,synergyse.com,@platform
+DOMAIN-SUFFIX,telephony.goog,@platform
+DOMAIN-SUFFIX,tensorflow.org,@platform
+DOMAIN-SUFFIX,tfhub.dev,@platform
+DOMAIN-SUFFIX,tiltbrush.com,@platform
+DOMAIN-SUFFIX,waveprotocol.org,@platform
+DOMAIN-SUFFIX,waymo.com,@platform
+DOMAIN-SUFFIX,webmproject.org,@platform
+DOMAIN-SUFFIX,webrtc.org,@platform
+DOMAIN-SUFFIX,whatbrowser.org,@platform
+DOMAIN-SUFFIX,widevine.com,@platform
+DOMAIN-SUFFIX,x.company,@platform
+DOMAIN-SUFFIX,xn--ngstr-lra8j.com,@platform
+DOMAIN-SUFFIX,google.com,@platform
+DOMAIN-SUFFIX,googleapis.com,@platform
+DOMAIN-SUFFIX,googleusercontent.com,@platform
+DOMAIN-SUFFIX,googleadservices.com,@platform
+DOMAIN-SUFFIX,googlesyndication.com,@platform
+DOMAIN-SUFFIX,doubleclick.net,@platform
 
 # AI
-DOMAIN-SUFFIX,chatgpt.com,🤖 AI
-DOMAIN-SUFFIX,openai.com,🤖 AI
-DOMAIN-SUFFIX,oaistatic.com,🤖 AI
-DOMAIN-SUFFIX,oaiusercontent.com,🤖 AI
-DOMAIN-SUFFIX,claude.ai,🤖 AI
-DOMAIN-SUFFIX,claude.com,🤖 AI
-DOMAIN-SUFFIX,claudeusercontent.com,🤖 AI
-DOMAIN-SUFFIX,anthropic.com,🤖 AI
-DOMAIN,servd-anthropic-website.b-cdn.net,🤖 AI
-DOMAIN-SUFFIX,perplexity.ai,🤖 AI
-DOMAIN-SUFFIX,perplexity.com,🤖 AI
-DOMAIN-SUFFIX,pplx.ai,🤖 AI
-DOMAIN-SUFFIX,copilot.microsoft.com,🤖 AI
-DOMAIN-SUFFIX,copilot.bing.com,🤖 AI
-DOMAIN-SUFFIX,copilot.com,🤖 AI
-DOMAIN-SUFFIX,githubcopilot.com,🤖 AI
-DOMAIN-SUFFIX,grok.x.com,🤖 AI
-DOMAIN-SUFFIX,grok.com,🤖 AI
-DOMAIN-SUFFIX,x.ai,🤖 AI
-DOMAIN-SUFFIX,meta.ai,🤖 AI
-DOMAIN-SUFFIX,mistral.ai,🤖 AI
-DOMAIN-SUFFIX,cursor.com,🤖 AI
-DOMAIN-SUFFIX,openrouter.ai,🤖 AI
-DOMAIN-SUFFIX,qwen.ai,🤖 AI
-DOMAIN,api.statsig.com,🤖 AI
-DOMAIN,browser-intake-datadoghq.com,🤖 AI
-DOMAIN,chat.openai.com.cdn.cloudflare.net,🤖 AI
-DOMAIN,o33249.ingest.sentry.io,🤖 AI
-DOMAIN,openai-api.arkoselabs.com,🤖 AI
-DOMAIN,openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net,🤖 AI
-DOMAIN,openaicomproductionae4b.blob.core.windows.net,🤖 AI
-DOMAIN,production-openaicom-storage.azureedge.net,🤖 AI
-DOMAIN,static.cloudflareinsights.com,🤖 AI
-DOMAIN-KEYWORD,openaicom-api,🤖 AI
-DOMAIN-SUFFIX,algolia.net,🤖 AI
-DOMAIN-SUFFIX,auth0.com,🤖 AI
-DOMAIN-SUFFIX,cdn.cloudflare.net,🤖 AI
-DOMAIN-SUFFIX,challenges.cloudflare.com,🤖 AI
-DOMAIN-SUFFIX,chatgpt.livekit.cloud,🤖 AI
-DOMAIN-SUFFIX,client-api.arkoselabs.com,🤖 AI
-DOMAIN-SUFFIX,events.statsigapi.net,🤖 AI
-DOMAIN-SUFFIX,featuregates.org,🤖 AI
-DOMAIN-SUFFIX,host.livekit.cloud,🤖 AI
-DOMAIN-SUFFIX,identrust.com,🤖 AI
-DOMAIN-SUFFIX,intercom.io,🤖 AI
-DOMAIN-SUFFIX,intercomcdn.com,🤖 AI
-DOMAIN-SUFFIX,launchdarkly.com,🤖 AI
-DOMAIN-SUFFIX,observeit.net,🤖 AI
-DOMAIN-SUFFIX,openaiapi-site.azureedge.net,🤖 AI
-DOMAIN-SUFFIX,openaicom.imgix.net,🤖 AI
-DOMAIN-SUFFIX,poe.com,🤖 AI
-DOMAIN-SUFFIX,segment.io,🤖 AI
-DOMAIN-SUFFIX,sentry.io,🤖 AI
-DOMAIN-SUFFIX,stripe.com,🤖 AI
-DOMAIN-SUFFIX,turn.livekit.cloud,🤖 AI
-IP-CIDR,24.199.123.28/32,🤖 AI,no-resolve
-IP-CIDR,45.76.214.191/32,🤖 AI,no-resolve
-IP-CIDR,64.23.132.171/32,🤖 AI,no-resolve
-IP-CIDR,143.198.200.27/32,🤖 AI,no-resolve
-IP-CIDR,159.89.204.203/32,🤖 AI,no-resolve
+DOMAIN-SUFFIX,chatgpt.com,@ai
+DOMAIN-SUFFIX,openai.com,@ai
+DOMAIN-SUFFIX,oaistatic.com,@ai
+DOMAIN-SUFFIX,oaiusercontent.com,@ai
+DOMAIN-SUFFIX,claude.ai,@ai
+DOMAIN-SUFFIX,claude.com,@ai
+DOMAIN-SUFFIX,claudeusercontent.com,@ai
+DOMAIN-SUFFIX,anthropic.com,@ai
+DOMAIN,servd-anthropic-website.b-cdn.net,@ai
+DOMAIN-SUFFIX,perplexity.ai,@ai
+DOMAIN-SUFFIX,perplexity.com,@ai
+DOMAIN-SUFFIX,pplx.ai,@ai
+DOMAIN-SUFFIX,copilot.microsoft.com,@ai
+DOMAIN-SUFFIX,copilot.com,@ai
+DOMAIN-SUFFIX,githubcopilot.com,@ai
+DOMAIN-SUFFIX,grok.x.com,@ai
+DOMAIN-SUFFIX,grok.com,@ai
+DOMAIN-SUFFIX,x.ai,@ai
+DOMAIN-SUFFIX,meta.ai,@ai
+DOMAIN-SUFFIX,mistral.ai,@ai
+DOMAIN-SUFFIX,cursor.com,@ai
+DOMAIN-SUFFIX,openrouter.ai,@ai
+DOMAIN-SUFFIX,qwen.ai,@ai
+DOMAIN,api.statsig.com,@ai
+DOMAIN,browser-intake-datadoghq.com,@ai
+DOMAIN,chat.openai.com.cdn.cloudflare.net,@ai
+DOMAIN,o33249.ingest.sentry.io,@ai
+DOMAIN,openai-api.arkoselabs.com,@ai
+DOMAIN,openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net,@ai
+DOMAIN,openaicomproductionae4b.blob.core.windows.net,@ai
+DOMAIN,production-openaicom-storage.azureedge.net,@ai
+DOMAIN,static.cloudflareinsights.com,@ai
+DOMAIN-KEYWORD,openaicom-api,@ai
+DOMAIN-SUFFIX,algolia.net,@ai
+DOMAIN-SUFFIX,auth0.com,@ai
+DOMAIN-SUFFIX,cdn.cloudflare.net,@ai
+DOMAIN-SUFFIX,challenges.cloudflare.com,@ai
+DOMAIN-SUFFIX,chatgpt.livekit.cloud,@ai
+DOMAIN-SUFFIX,client-api.arkoselabs.com,@ai
+DOMAIN-SUFFIX,events.statsigapi.net,@ai
+DOMAIN-SUFFIX,featuregates.org,@ai
+DOMAIN-SUFFIX,host.livekit.cloud,@ai
+DOMAIN-SUFFIX,identrust.com,@ai
+DOMAIN-SUFFIX,intercom.io,@ai
+DOMAIN-SUFFIX,intercomcdn.com,@ai
+DOMAIN-SUFFIX,launchdarkly.com,@ai
+DOMAIN-SUFFIX,observeit.net,@ai
+DOMAIN-SUFFIX,openaiapi-site.azureedge.net,@ai
+DOMAIN-SUFFIX,openaicom.imgix.net,@ai
+DOMAIN-SUFFIX,poe.com,@ai
+DOMAIN-SUFFIX,segment.io,@ai
+DOMAIN-SUFFIX,sentry.io,@ai
+DOMAIN-SUFFIX,stripe.com,@ai
+DOMAIN-SUFFIX,turn.livekit.cloud,@ai
+IP-CIDR,24.199.123.28/32,@ai,no-resolve
+IP-CIDR,45.76.214.191/32,@ai,no-resolve
+IP-CIDR,64.23.132.171/32,@ai,no-resolve
+IP-CIDR,143.198.200.27/32,@ai,no-resolve
+IP-CIDR,159.89.204.203/32,@ai,no-resolve
 
 # Apple IPv4 Blocks
 IP-CIDR,17.0.0.0/8,DIRECT,no-resolve
 
 # Apple IPv6 Blocks
-IP-CIDR,2620:149::/32,DIRECT,no-resolve
-IP-CIDR,2403:300::/32,DIRECT,no-resolve
-IP-CIDR,2A01:B740::/32,DIRECT,no-resolve
+IP-CIDR6,2620:149::/32,DIRECT,no-resolve
+IP-CIDR6,2403:300::/32,DIRECT,no-resolve
+IP-CIDR6,2A01:B740::/32,DIRECT,no-resolve
 
 # Apple Intelligence, Siri
 # https://support.apple.com/en-us/101555
@@ -330,86 +329,85 @@ DOMAIN-SUFFIX,me.com,DIRECT
 DOMAIN-SUFFIX,mzstatic.com,DIRECT
 
 # Platform
-DOMAIN-KEYWORD,facebook,🧩 PLATFORM
-DOMAIN-KEYWORD,twitter,🧩 PLATFORM
-DOMAIN-KEYWORD,gmail,🧩 PLATFORM
-DOMAIN-SUFFIX,fb.com,🧩 PLATFORM
-DOMAIN-SUFFIX,meta.com,🧩 PLATFORM
-DOMAIN-SUFFIX,twimg.com,🧩 PLATFORM
-DOMAIN-SUFFIX,x.com,🧩 PLATFORM
-DOMAIN-SUFFIX,t.co,🧩 PLATFORM
-DOMAIN-SUFFIX,amazon.com,🧩 PLATFORM
-DOMAIN-SUFFIX,fb.me,🧩 PLATFORM
-DOMAIN-SUFFIX,fbcdn.net,🧩 PLATFORM
-DOMAIN-SUFFIX,ssl-images-amazon.com,🧩 PLATFORM
-DOMAIN-SUFFIX,twitter.com,🧩 PLATFORM
-DOMAIN-SUFFIX,bing.com,🧩 PLATFORM
+DOMAIN-KEYWORD,facebook,@platform
+DOMAIN-KEYWORD,twitter,@platform
+DOMAIN-KEYWORD,gmail,@platform
+DOMAIN-SUFFIX,fb.com,@platform
+DOMAIN-SUFFIX,meta.com,@platform
+DOMAIN-SUFFIX,twimg.com,@platform
+DOMAIN-SUFFIX,x.com,@platform
+DOMAIN-SUFFIX,t.co,@platform
+DOMAIN-SUFFIX,amazon.com,@platform
+DOMAIN-SUFFIX,fb.me,@platform
+DOMAIN-SUFFIX,fbcdn.net,@platform
+DOMAIN,images-cn.ssl-images-amazon.com,DIRECT
+DOMAIN-SUFFIX,ssl-images-amazon.com,@platform
+DOMAIN-SUFFIX,twitter.com,@platform
+DOMAIN-SUFFIX,bing.com,@platform
 
 # IM
-DOMAIN-SUFFIX,slack.com,💬 IM
-DOMAIN-SUFFIX,line.naver.jp,💬 IM
-DOMAIN-SUFFIX,line.me,💬 IM
-DOMAIN-SUFFIX,line-apps.com,💬 IM
-DOMAIN-SUFFIX,line-cdn.net,💬 IM
-DOMAIN-SUFFIX,line-scdn.net,💬 IM
-USER-AGENT,Line*,💬 IM
-DOMAIN-SUFFIX,whatsapp.net,💬 IM
-DOMAIN-SUFFIX,whatsapp.com,💬 IM
-DOMAIN-SUFFIX,t.me,💬 IM
-DOMAIN-SUFFIX,tdesktop.com,💬 IM
-DOMAIN-SUFFIX,telegra.ph,💬 IM
-DOMAIN-SUFFIX,telegram.me,💬 IM
-DOMAIN-SUFFIX,telegram.org,💬 IM
-DOMAIN-SUFFIX,telesco.pe,💬 IM
-IP-CIDR,91.108.4.0/22,💬 IM,no-resolve
-IP-CIDR,91.108.8.0/22,💬 IM,no-resolve
-IP-CIDR,91.108.12.0/22,💬 IM,no-resolve
-IP-CIDR,91.108.16.0/22,💬 IM,no-resolve
-IP-CIDR,91.108.56.0/22,💬 IM,no-resolve
-IP-CIDR,109.239.140.0/24,💬 IM,no-resolve
-IP-CIDR,149.154.160.0/20,💬 IM,no-resolve
-IP-CIDR,2001:B28:F23D::/48,💬 IM,no-resolve
-IP-CIDR,2001:B28:F23F::/48,💬 IM,no-resolve
-IP-CIDR,2001:67C:4E8::/48,💬 IM,no-resolve
+DOMAIN-SUFFIX,slack.com,@im
+DOMAIN-SUFFIX,line.naver.jp,@im
+DOMAIN-SUFFIX,line.me,@im
+DOMAIN-SUFFIX,line-apps.com,@im
+DOMAIN-SUFFIX,line-cdn.net,@im
+DOMAIN-SUFFIX,line-scdn.net,@im
+USER-AGENT,Line*,@im
+DOMAIN-SUFFIX,whatsapp.net,@im
+DOMAIN-SUFFIX,whatsapp.com,@im
+DOMAIN-SUFFIX,t.me,@im
+DOMAIN-SUFFIX,tdesktop.com,@im
+DOMAIN-SUFFIX,telegra.ph,@im
+DOMAIN-SUFFIX,telegram.me,@im
+DOMAIN-SUFFIX,telegram.org,@im
+DOMAIN-SUFFIX,telesco.pe,@im
+IP-CIDR,91.108.4.0/22,@im,no-resolve
+IP-CIDR,91.108.8.0/22,@im,no-resolve
+IP-CIDR,91.108.12.0/22,@im,no-resolve
+IP-CIDR,91.108.16.0/22,@im,no-resolve
+IP-CIDR,91.108.56.0/22,@im,no-resolve
+IP-CIDR,109.239.140.0/24,@im,no-resolve
+IP-CIDR,149.154.160.0/20,@im,no-resolve
+IP-CIDR6,2001:B28:F23D::/48,@im,no-resolve
+IP-CIDR6,2001:B28:F23F::/48,@im,no-resolve
+IP-CIDR6,2001:67C:4E8::/48,@im,no-resolve
 
 # Social
-DOMAIN,e122475.dscg.akamaiedge.net,🌐 SOCIAL
-DOMAIN,licdn.cn.cdn20.com,🌐 SOCIAL
-DOMAIN,linkedin.sc.omtrdc.net,🌐 SOCIAL
-DOMAIN-SUFFIX,bizographics.com,🌐 SOCIAL
-DOMAIN-SUFFIX,l-0005.dc-msedge.net,🌐 SOCIAL
-DOMAIN-SUFFIX,l-0005.l-msedge.net,🌐 SOCIAL
-DOMAIN-SUFFIX,licdn.cn,🌐 SOCIAL
-DOMAIN-SUFFIX,linkedin.com,🌐 SOCIAL
-DOMAIN-SUFFIX,licdn.com,🌐 SOCIAL
-DOMAIN-SUFFIX,linkedin.at,🌐 SOCIAL
-DOMAIN-SUFFIX,linkedin.cn,🌐 SOCIAL
-DOMAIN-SUFFIX,lnkd.in,🌐 SOCIAL
-DOMAIN-SUFFIX,instagram.com,🌐 SOCIAL
-DOMAIN-SUFFIX,cdninstagram.com,🌐 SOCIAL
-DOMAIN-KEYWORD,instagram,🌐 SOCIAL
-DOMAIN-SUFFIX,instagr.am,🌐 SOCIAL
-DOMAIN-SUFFIX,snapchat.com,🌐 SOCIAL
+DOMAIN,e122475.dscg.akamaiedge.net,@social
+DOMAIN,licdn.cn.cdn20.com,@social
+DOMAIN,linkedin.sc.omtrdc.net,@social
+DOMAIN-SUFFIX,bizographics.com,@social
+DOMAIN-SUFFIX,l-0005.dc-msedge.net,@social
+DOMAIN-SUFFIX,l-0005.l-msedge.net,@social
+DOMAIN-SUFFIX,licdn.cn,@social
+DOMAIN-SUFFIX,linkedin.com,@social
+DOMAIN-SUFFIX,licdn.com,@social
+DOMAIN-SUFFIX,linkedin.at,@social
+DOMAIN-SUFFIX,linkedin.cn,@social
+DOMAIN-SUFFIX,lnkd.in,@social
+DOMAIN-SUFFIX,instagram.com,@social
+DOMAIN-SUFFIX,cdninstagram.com,@social
+DOMAIN-KEYWORD,instagram,@social
+DOMAIN-SUFFIX,instagr.am,@social
+DOMAIN-SUFFIX,snapchat.com,@social
 
 # Media
-DOMAIN-SUFFIX,youtu.be,🎬 MEDIA
-DOMAIN-SUFFIX,yt.be,🎬 MEDIA
-DOMAIN-SUFFIX,ytimg.com,🎬 MEDIA
-DOMAIN-SUFFIX,youtube.com,🎬 MEDIA
-DOMAIN-SUFFIX,googlevideo.com,🎬 MEDIA
-DOMAIN-SUFFIX,scdn.co,🎬 MEDIA
-DOMAIN-KEYWORD,youtube,🎬 MEDIA
-DOMAIN-SUFFIX,twitch.tv,🎬 MEDIA
-DOMAIN-SUFFIX,vimeo.com,🎬 MEDIA
-DOMAIN-SUFFIX,fast.com,🎬 MEDIA
-DOMAIN-SUFFIX,nflxvideo.net,🎬 MEDIA
-DOMAIN-SUFFIX,soundcloud.com,🎬 MEDIA
-DOMAIN-SUFFIX,sndcdn.com,🎬 MEDIA
-DOMAIN-SUFFIX,video.google.com,🎬 MEDIA
+DOMAIN-SUFFIX,youtu.be,@media
+DOMAIN-SUFFIX,yt.be,@media
+DOMAIN-SUFFIX,ytimg.com,@media
+DOMAIN-SUFFIX,youtube.com,@media
+DOMAIN-SUFFIX,scdn.co,@media
+DOMAIN-KEYWORD,youtube,@media
+DOMAIN-SUFFIX,twitch.tv,@media
+DOMAIN-SUFFIX,vimeo.com,@media
+DOMAIN-SUFFIX,fast.com,@media
+DOMAIN-SUFFIX,nflxvideo.net,@media
+DOMAIN-SUFFIX,soundcloud.com,@media
+DOMAIN-SUFFIX,sndcdn.com,@media
 
-DOMAIN-SUFFIX,notion.so,📌 SG-FIXED
+DOMAIN-SUFFIX,notion.so,@sg
 # Domestic service
-DOMAIN-SUFFIX,zhizhenzhihe.com,DIRECT
+@suffix:local
 
 # Block HTTP3/QUIC
 # AND,((PROTOCOL,UDP),(DEST-PORT,443)),REJECT-NO-DROP
@@ -429,7 +427,6 @@ DOMAIN,blzddist1-a.akamaihd.net,DIRECT
 DOMAIN,cdn.angruo.com,PROXY
 DOMAIN,download.jetbrains.com,DIRECT
 DOMAIN,file-igamecj.akamaized.net,DIRECT
-DOMAIN,images-cn.ssl-images-amazon.com,DIRECT
 DOMAIN,officecdn-microsoft-com.akamaized.net,DIRECT
 DOMAIN,speedtest.macpaw.com,DIRECT
 DOMAIN-SUFFIX,126.net,DIRECT
@@ -751,7 +748,6 @@ DOMAIN-SUFFIX,joinclubhouse.com,PROXY
 DOMAIN-SUFFIX,ap3.agora.io,PROXY
 
 # Other proxy services
-DOMAIN-KEYWORD,aka,PROXY
 DOMAIN-KEYWORD,pixiv,PROXY
 DOMAIN-SUFFIX,kenengba.com,PROXY
 DOMAIN-SUFFIX,akamai.net,PROXY
@@ -851,4 +847,4 @@ DOMAIN-SUFFIX,cn,DIRECT
 GEOIP,CN,DIRECT,no-resolve
 
 # Final
-FINAL,📌 SG-FIXED
+FINAL,@default

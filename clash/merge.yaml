@@ -66,64 +66,58 @@ tun:
 # =============================================================================
 
 proxy-groups:
-  - name: '🌍 GLOBAL-AUTO'
+  - name: 🌍 GLOBAL-AUTO
     type: url-test
     include-all: true
-    exclude-type: 'Direct|Reject|Compatible'
-    exclude-filter: '(?i)(剩余|到期|流量|重置|有效期|Expire|Traffic Reset|Traffic Left|[0-9] *[GMT]B *[|/])'
+    exclude-type: Direct|Reject|Compatible
     empty-fallback: REJECT
+    exclude-filter: (?i)(剩余|到期|流量|重置|有效期|Expire|Traffic Reset|Traffic Left|[0-9] *[GMT]B *[|/])
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 30
-    lazy: true
     timeout: 3000
+    lazy: true
     max-failed-times: 2
-
-  - name: '📌 SG-FIXED'
+  - name: 🇸🇬📌 SG-FIXED
     type: select
+    filter: (?i)(Singapore|新加坡|狮城|\bSG\b|🇸🇬)
     include-all: true
-    filter: '(?i)(Singapore|新加坡|狮城|\bSG\b|🇸🇬)'
-    exclude-type: 'Direct|Reject|Compatible'
+    exclude-type: Direct|Reject|Compatible
     empty-fallback: REJECT
-
-  - name: '📌 US-FIXED'
+  - name: 🇺🇸📌 US-FIXED
     type: select
+    filter: (?i)(United States|USA|美国|San Francisco|旧金山|San Jose|圣何塞|Los Angeles|洛杉矶|Seattle|西雅图|New York|纽约|Chicago|芝加哥|Dallas|达拉斯|Washington|华盛顿|\bUS\b|🇺🇸)
     include-all: true
-    filter: '(?i)(United States|USA|美国|San Francisco|旧金山|San Jose|圣何塞|Los Angeles|洛杉矶|Seattle|西雅图|New York|纽约|Chicago|芝加哥|Dallas|达拉斯|Washington|华盛顿|\bUS\b|🇺🇸)'
-    exclude-type: 'Direct|Reject|Compatible'
+    exclude-type: Direct|Reject|Compatible
     empty-fallback: REJECT
 
   # Business groups; the first proxy is the default.
-  - name: '🤖 AI'
+  - name: 🤖 AI
     type: select
     proxies:
-      - '📌 SG-FIXED'
-
-  - name: '💬 IM'
+      - 🇸🇬📌 SG-FIXED
+  - name: 💬 IM
     type: select
     proxies:
-      - '🌍 GLOBAL-AUTO'
-      - '📌 SG-FIXED'
-      - '📌 US-FIXED'
-
-  - name: '🎬 MEDIA'
+      - 🌍 GLOBAL-AUTO
+      - 🇸🇬📌 SG-FIXED
+      - 🇺🇸📌 US-FIXED
+  - name: 🎬 MEDIA
     type: select
     proxies:
-      - '🌍 GLOBAL-AUTO'
-      - '📌 SG-FIXED'
-      - '📌 US-FIXED'
-
-  - name: '🧩 PLATFORM'
+      - 🌍 GLOBAL-AUTO
+      - 🇸🇬📌 SG-FIXED
+      - 🇺🇸📌 US-FIXED
+  - name: 🧩 PLATFORM
     type: select
     proxies:
-      - '📌 US-FIXED'
-
-  - name: '🌐 SOCIAL'
+      - 🇺🇸📌 US-FIXED
+  - name: 🌐 SOCIAL
     type: select
     proxies:
-      - '🌍 GLOBAL-AUTO'
-      - '📌 SG-FIXED'
-      - '📌 US-FIXED'
+      - 🌍 GLOBAL-AUTO
+      - 🇸🇬📌 SG-FIXED
+      - 🇺🇸📌 US-FIXED
 
 # =============================================================================
 # Rule Providers
@@ -168,7 +162,6 @@ rules:
   - GEOSITE,category-ai-cn,DIRECT
   - GEOSITE,anthropic,🤖 AI
   - GEOSITE,openai,🤖 AI
-  - DOMAIN-SUFFIX,copilot.bing.com,🤖 AI
   - GEOSITE,category-ai-!cn,🤖 AI
 
   # Local and private
@@ -217,4 +210,4 @@ rules:
   - GEOIP,CN,DIRECT,no-resolve
 
   # Remaining overseas traffic -----------------------------------------------
-  - MATCH,📌 SG-FIXED
+  - MATCH,🇸🇬📌 SG-FIXED

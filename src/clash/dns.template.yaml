@@ -1,0 +1,60 @@
+# Clash Verge Rev DNS 覆写（Fake-IP）
+
+dns:
+  enable: true
+  listen: ':53'
+
+  enhanced-mode: 'fake-ip'
+  fake-ip-range: '198.18.0.1/16'
+  fake-ip-filter-mode: 'blacklist'
+
+  ipv6: false
+  cache-algorithm: 'arc'
+  prefer-h3: false
+  respect-rules: true
+  use-hosts: true
+  use-system-hosts: true
+
+  # Fake-IP exclusions
+  fake-ip-filter:
+    - 'geosite:cn'
+    - 'geosite:private'
+    - '*.arpa'
+    - '+.localhost'
+
+    # 时间同步
+    - 'time.*.com'
+    - 'ntp.*.com'
+    - '+.pool.ntp.org'
+
+    # macOS 网络认证和推送
+    - 'captive.apple.com'
+    - '+.push.apple.com'
+
+  # Bootstrap and proxy hostnames must work before a tunnel is established.
+  default-nameserver:
+    __BOOTSTRAP__
+
+  proxy-server-nameserver:
+    __NODES__
+
+  # Overseas queries use the fixed Singapore exit.
+  nameserver:
+    __PRIMARY__
+  fallback:
+    __FALLBACK__
+  fallback-filter:
+    domain: []
+    geoip: false
+    # Retry IPv4 sinkhole answers from the primary resolver.
+    ipcidr:
+      - '0.0.0.0/32'
+  fallback-lazy-query: true
+
+  nameserver-policy:
+    'geosite:private':
+      - 'system'
+    'geosite:cn':
+      __DIRECT__
+
+  hosts: {}

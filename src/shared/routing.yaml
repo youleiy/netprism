@@ -1,0 +1,7 @@
+default: sg
+# Each client inserts these rules at its existing priority.
+suffixes:
+  local: [zhizhenzhihe.com, DIRECT]
+  docusign: [docusign.com, platform]
+  docusign-net: [docusign.net, platform]
+  juro: [juro.com, platform]
