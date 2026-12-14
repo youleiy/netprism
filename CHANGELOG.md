@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- Replaced regional automatic groups with GLOBAL-AUTO for IM, SOCIAL and MEDIA.
+  Kept fixed US platform and fixed SG AI/default exits. Removed the redundant
+  Mac cleanup script. Mainland video routes directly.
+- Removed dedicated HMT entertainment rules, the `HMT-MEDIA` group, and the
+  `HMT` region selector on Mac and both Shadowrocket profiles. Mainland video
+  rules continue to use `CN-MEDIA`.
+- Removed the Shadowrocket source rules the build already skipped or deduplicated.
+
+- Routed overseas non-Google AI through the `AI` business group on Mac and both
+  Shadowrocket profiles, with the manual `SG-FIXED` selector as its only
+  upstream. Only Mac retains explicit mainland AI routing; Gemini and AI Studio keep their Google routing.
+
 - Mirrored the manual `SG-FIXED` exit for Claude and unmatched traffic in both
   Shadowrocket profiles, preserving other service and China/direct rules.
   Removed legacy GitHub overrides from the rich profile to use default routing.

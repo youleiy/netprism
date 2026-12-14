@@ -5,42 +5,19 @@
 # =============================================================================
 
 proxy-groups:
-  # Region groups
   - name: '🌍 GLOBAL-AUTO'
     type: url-test
     include-all: true
     exclude-type: 'Direct|Reject|Compatible'
-    exclude-filter: '(?i)(Expire Date|Traffic Reset|\d+(\.\d+)?\s*GB\s*\|\s*\d+\s*GB)'
+    exclude-filter: '(?i)(剩余|到期|流量|重置|有效期|Expire|Traffic Reset|Traffic Left|[0-9] *[GMT]B *[|/])'
     empty-fallback: REJECT
     url: https://www.gstatic.com/generate_204
-    interval: 600
-    tolerance: 100
+    interval: 300
+    tolerance: 30
     lazy: true
-    timeout: 5000
+    timeout: 3000
     max-failed-times: 2
 
-  - name: '🀄 HMT'
-    type: select
-    include-all: true
-    filter: '(?i)(Hong Kong|香港|\bHK\b|🇭🇰|Taiwan|台湾|台灣|Taipei|台北|\bTW\b|🇹🇼)'
-    exclude-type: 'Direct|Reject|Compatible'
-    empty-fallback: REJECT
-
-  - name: '🇸🇬 SG'
-    type: url-test
-    include-all: true
-    filter: '(?i)(Singapore|新加坡|狮城|\bSG\b|🇸🇬)'
-    exclude-type: 'Direct|Reject|Compatible'
-    empty-fallback: REJECT
-    url: https://www.gstatic.com/generate_204
-    interval: 600
-    tolerance: 100
-    lazy: true
-    timeout: 5000
-    max-failed-times: 2
-
-  # Claude and unmatched traffic share one manually selected concrete SG node.
-  # Do not reference the automatic SG group or add a DIRECT fallback here.
   - name: '📌 SG-FIXED'
     type: select
     include-all: true
@@ -48,95 +25,44 @@ proxy-groups:
     exclude-type: 'Direct|Reject|Compatible'
     empty-fallback: REJECT
 
-  - name: '🇯🇵 Tokyo'
-    type: url-test
-    include-all: true
-    filter: '(?i)(Tokyo|Japan|日本|东京|東京|\bJP\b|🇯🇵)'
-    exclude-type: 'Direct|Reject|Compatible'
-    empty-fallback: REJECT
-    url: https://www.gstatic.com/generate_204
-    interval: 600
-    tolerance: 100
-    lazy: true
-    timeout: 5000
-    max-failed-times: 2
-
-  - name: '🇺🇸 US'
-    type: url-test
+  - name: '📌 US-FIXED'
+    type: select
     include-all: true
     filter: '(?i)(United States|USA|美国|San Francisco|旧金山|San Jose|圣何塞|Los Angeles|洛杉矶|Seattle|西雅图|New York|纽约|Chicago|芝加哥|Dallas|达拉斯|Washington|华盛顿|\bUS\b|🇺🇸)'
     exclude-type: 'Direct|Reject|Compatible'
     empty-fallback: REJECT
-    url: https://www.gstatic.com/generate_204
-    interval: 600
-    tolerance: 100
-    lazy: true
-    timeout: 5000
-    max-failed-times: 2
 
   # Business groups; the first proxy is the default.
   - name: '🤖 AI'
-    type: fallback
-    proxies:
-      - '🇸🇬 SG'
-    url: https://www.gstatic.com/generate_204
-    interval: 600
-    lazy: true
-    timeout: 5000
-    max-failed-times: 3
-
-  - name: '📺 HMT-MEDIA'
     type: select
     proxies:
-      - '🀄 HMT'
-      - DIRECT
-
-  - name: '📺 CN-MEDIA'
-    type: select
-    proxies:
-      - DIRECT
-      - '🌍 GLOBAL-AUTO'
+      - '📌 SG-FIXED'
 
   - name: '💬 IM'
     type: select
     proxies:
-      - '🇸🇬 SG'
-      - '🇺🇸 US'
-      - '🇯🇵 Tokyo'
-      - '🀄 HMT'
       - '🌍 GLOBAL-AUTO'
-      - DIRECT
+      - '📌 SG-FIXED'
+      - '📌 US-FIXED'
 
   - name: '🎬 MEDIA'
     type: select
     proxies:
-      - '🇺🇸 US'
-      - '🇸🇬 SG'
-      - '🀄 HMT'
-      - '🇯🇵 Tokyo'
       - '🌍 GLOBAL-AUTO'
-      - DIRECT
+      - '📌 SG-FIXED'
+      - '📌 US-FIXED'
 
   - name: '🧩 PLATFORM'
-    type: fallback
+    type: select
     proxies:
-      - '🇺🇸 US'
-      - '🇸🇬 SG'
-    url: https://www.gstatic.com/generate_204
-    interval: 600
-    lazy: true
-    timeout: 5000
-    max-failed-times: 3
+      - '📌 US-FIXED'
 
   - name: '🌐 SOCIAL'
     type: select
     proxies:
-      - '🇸🇬 SG'
-      - '🇺🇸 US'
-      - '🇯🇵 Tokyo'
-      - '🀄 HMT'
       - '🌍 GLOBAL-AUTO'
-      - DIRECT
+      - '📌 SG-FIXED'
+      - '📌 US-FIXED'
 
 # =============================================================================
 # Rule Providers
@@ -144,13 +70,6 @@ proxy-groups:
 # Providers without an equivalent GEOSITE category.
 
 rule-providers:
-  bilibili-hmt:
-    type: http
-    behavior: classical
-    url: 'https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/BilibiliHMT.yaml'
-    path: ./ruleset/bilibili-hmt.yaml
-    interval: 86400
-
   china-media:
     type: http
     behavior: classical
@@ -178,68 +97,49 @@ rule-providers:
 # Rules are evaluated top-to-bottom.
 
 rules:
-  # Mainland media first; shared domains stay domestic.
-  - RULE-SET,china-media,📺 CN-MEDIA
+  # Mainland video
+  - RULE-SET,china-media,DIRECT
 
-  # HMT entertainment
-  - RULE-SET,bilibili-hmt,📺 HMT-MEDIA
-  - GEOSITE,biliintl,📺 HMT-MEDIA
-  - GEOSITE,bahamut,📺 HMT-MEDIA
-  - GEOSITE,catchplay,📺 HMT-MEDIA
-  - GEOSITE,hamivideo,📺 HMT-MEDIA
-  - GEOSITE,kktv,📺 HMT-MEDIA
-  - GEOSITE,litv,📺 HMT-MEDIA
-  - GEOSITE,mytvsuper,📺 HMT-MEDIA
-  - GEOSITE,now,📺 HMT-MEDIA
-  - GEOSITE,tvb,📺 HMT-MEDIA
-  - GEOSITE,viu,📺 HMT-MEDIA
-
-  # Global services with .cn endpoints must precede the broad China category.
-  - GEOSITE,linkedin,🌐 SOCIAL
+  # Google
   - GEOSITE,google,🧩 PLATFORM
 
-  # Local/private/China -------------------------------------------------------
+  # AI
+  - GEOSITE,category-ai-cn,DIRECT
+  - GEOSITE,anthropic,🤖 AI
+  - GEOSITE,openai,🤖 AI
+  - DOMAIN-SUFFIX,copilot.bing.com,🤖 AI
+  - GEOSITE,category-ai-!cn,🤖 AI
+
+  # Local and private
   - RULE-SET,applications,DIRECT
   - GEOSITE,private,DIRECT
   - GEOIP,LAN,DIRECT,no-resolve
-  - GEOSITE,cn,DIRECT
-  - GEOIP,CN,DIRECT,no-resolve
-
-  # Explicit local exceptions ------------------------------------------------
   - DOMAIN-SUFFIX,zhizhenzhihe.com,DIRECT
 
-  # Apple before broad service categories.
+  # Apple
   - GEOSITE,apple,DIRECT
 
-  # Account services: US exit
+  # Platform
   - GEOSITE,facebook,🧩 PLATFORM
   - GEOSITE,microsoft,🧩 PLATFORM
   - GEOSITE,twitter,🧩 PLATFORM
   - GEOSITE,paypal,🧩 PLATFORM
   - GEOSITE,amazon,🧩 PLATFORM
   - GEOSITE,steam,🧩 PLATFORM
-
-  # Business and contract tools
   - GEOSITE,adobe,🧩 PLATFORM
   - DOMAIN-SUFFIX,docusign.com,🧩 PLATFORM
   - DOMAIN-SUFFIX,docusign.net,🧩 PLATFORM
   - DOMAIN-SUFFIX,juro.com,🧩 PLATFORM
 
-  # Claude shares the manually selected default exit; other AI keeps its policy.
-  - GEOSITE,anthropic,📌 SG-FIXED
-
-  # Other AI services: automatic Singapore exit
-  - GEOSITE,openai,🤖 AI
-  - GEOSITE,category-ai-!cn,🤖 AI
-
-  # Instant messaging
+  # IM
   - GEOSITE,category-communication,💬 IM
   - GEOIP,telegram,💬 IM,no-resolve
 
-  # Social media
+  # Social
+  - GEOSITE,linkedin,🌐 SOCIAL
   - GEOSITE,category-social-media-!cn,🌐 SOCIAL
 
-  # Video and music
+  # Media
   - GEOSITE,youtube,🎬 MEDIA
   - GEOSITE,netflix,🎬 MEDIA
   - GEOSITE,disney,🎬 MEDIA
@@ -250,6 +150,10 @@ rules:
 
   # Remaining direct domains ---------------------------------------------------
   - RULE-SET,direct,DIRECT
+
+  # Mainland China
+  - GEOSITE,cn,DIRECT
+  - GEOIP,CN,DIRECT,no-resolve
 
   # Remaining overseas traffic -----------------------------------------------
   - MATCH,📌 SG-FIXED

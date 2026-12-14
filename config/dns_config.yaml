@@ -19,13 +19,7 @@ dns:
   fake-ip-filter:
     - 'geosite:cn'
     - 'geosite:private'
-    - '*.lan'
-    - '*.local'
     - '*.arpa'
-    - '*.internal'
-    - '*.localdomain'
-    - '*.home.arpa'
-    - 'localhost'
     - '+.localhost'
 
     # 时间同步
@@ -33,100 +27,37 @@ dns:
     - 'ntp.*.com'
     - '+.pool.ntp.org'
 
-    # Windows 网络检测
-    - '*.msftncsi.com'
-    - 'www.msftconnecttest.com'
-    - 'dns.msftncsi.com'
-
-    # Apple / macOS
+    # macOS 网络认证和推送
     - 'captive.apple.com'
     - '+.push.apple.com'
-    - '+.apple-dns.net'
-    - '*.icloud.com'
 
-    # STUN / 游戏 / 局域网服务
-    - '*.srv.nintendo.net'
-    - '*.stun.*'
-    - 'stun.*'
-
-    # 常见国内服务
-    - '+.market.xiaomi.com'
-    - 'localhost.ptlogin2.qq.com'
-
-  # Bootstrap DNS
+  # Bootstrap and proxy hostnames must work before a tunnel is established.
   default-nameserver:
-    - '223.5.5.5'
-    - '119.29.29.29'
+    - 'https://223.5.5.5/dns-query'
+    - 'https://223.6.6.6/dns-query'
 
-  # Default DNS
+  proxy-server-nameserver:
+    - 'https://223.5.5.5/dns-query#DIRECT'
+    - 'https://223.6.6.6/dns-query#DIRECT'
+
+  # Overseas queries use the fixed Singapore exit.
   nameserver:
-    - 'https://dns.alidns.com/dns-query'
-    - 'https://doh.pub/dns-query'
+    - 'https://1.1.1.1/dns-query#📌 SG-FIXED'
+  fallback:
+    - 'https://8.8.8.8/dns-query#📌 SG-FIXED'
+  fallback-filter:
+    domain: []
+    geoip: false
+    # Retry IPv4 sinkhole answers from the primary resolver.
+    ipcidr:
+      - '0.0.0.0/32'
+  fallback-lazy-query: true
 
-  # DNS policy
   nameserver-policy:
-    # Keep Google .cn endpoints on the same overseas DNS path as other Google
-    # services. This entry must remain before geosite:cn.
-    'geosite:google':
-      - 'https://1.1.1.1/dns-query#🧩 PLATFORM'
-      - 'https://8.8.8.8/dns-query#🧩 PLATFORM'
-
-    'geosite:cn':
-      - 'https://dns.alidns.com/dns-query'
-      - 'https://doh.pub/dns-query'
-
     'geosite:private':
       - 'system'
-
-  direct-nameserver-follow-policy: true
-
-  # DIRECT DNS
-  direct-nameserver:
-    - 'https://dns.alidns.com/dns-query'
-    - 'https://doh.pub/dns-query'
-
-  # Proxy-node DNS
-  proxy-server-nameserver:
-    - 'https://dns.alidns.com/dns-query'
-    - 'https://doh.pub/dns-query'
-    - 'tls://223.5.5.5'
-
-  # Fallback DNS
-  fallback:
-    - 'https://1.1.1.1/dns-query'
-    - 'https://8.8.8.8/dns-query'
-
-  # Fallback policy
-  fallback-filter:
-    geoip: true
-    geoip-code: 'CN'
-
-    ipcidr:
-      - '240.0.0.0/4'
-      - '0.0.0.0/32'
-
-    domain:
-      - '+.google.com'
-      - '+.googleapis.com'
-      - '+.gstatic.com'
-      - '+.youtube.com'
-      - '+.ytimg.com'
-
-      - '+.facebook.com'
-      - '+.fbcdn.net'
-
-      - '+.github.com'
-      - '+.githubusercontent.com'
-      - '+.githubassets.com'
-
-      - '+.openai.com'
-      - '+.chatgpt.com'
-      - '+.oaistatic.com'
-      - '+.oaiusercontent.com'
-
-      - '+.anthropic.com'
-      - '+.claude.ai'
-
-      - '+.cloudflare.com'
+    'geosite:cn':
+      - 'https://223.5.5.5/dns-query#DIRECT'
+      - 'https://doh.pub/dns-query#DIRECT'
 
   hosts: {}

@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Build the Mac Merge, cleanup script and iPhone Shadowrocket profiles.
+"""Build the Mac Merge and iPhone Shadowrocket profiles.
 
 Mac runtime settings and routing policy are maintained separately, then merged
 into ``mac/merge.yaml``. DNS remains a separate per-subscription Clash Verge
-override. The generated Mac JavaScript is intentionally tiny and only removes
-subscription-provided proxy groups. The iPhone profile remains self-contained
+override. The iPhone profile remains self-contained
 and is built from ``rules/managed.rules``. A second compact iPhone profile
 delegates service matching to remote Shadowrocket Rule-Sets.
 """
@@ -19,11 +18,9 @@ ROOT = Path(__file__).resolve().parent
 IPHONE_RULES_FILE = ROOT / "rules" / "managed.rules"
 MAC_RUNTIME = ROOT / "config" / "runtime_config.yaml"
 MAC_POLICY = ROOT / "src" / "merge-policy.yaml"
-MAC_TEMPLATE = ROOT / "src" / "auto-proxy-v3.template.js"
 IPHONE_TEMPLATE = ROOT / "src" / "shadowrocket.template.conf"
 IPHONE_RULESET_TEMPLATE = ROOT / "src" / "shadowrocket-ruleset.template.conf"
 MAC_MERGE_OUTPUT = ROOT / "mac" / "merge.yaml"
-MAC_OUTPUT = ROOT / "mac" / "auto-proxy-v3.js"
 IPHONE_OUTPUT = ROOT / "iphone" / "shadowrocket.conf"
 IPHONE_RULESET_OUTPUT = ROOT / "iphone" / "shadowrocket-ruleset.conf"
 RULE_LINE = re.compile(r"^([A-Z][A-Z0-9-]*),(.*)$")
@@ -48,7 +45,7 @@ def source_entries(path: Path) -> list[str]:
         match = RULE_LINE.match(line)
         if not match:
             raise ValueError(f"{path}:{line_number}: invalid rule: {line}")
-        entries.append(line.replace("FINAL,PROXY", "FINAL,GLOBAL-AUTO"))
+        entries.append(line.replace("FINAL,PROXY", "FINAL,📌 SG-FIXED"))
     if not any(entry and not entry.startswith("#") for entry in entries):
         raise ValueError(f"{path}: no rules found")
     return entries
@@ -57,8 +54,7 @@ def source_entries(path: Path) -> list[str]:
 def rule_key(rule: str) -> str:
     """Identify a routing rule by matcher type and matcher value.
 
-    The first occurrence wins. This is important because the curated AI and
-    Google overrides appear before the bundled default sections.
+    The first occurrence wins, keeping the same priority as Shadowrocket.
     """
     parts = rule.split(",")
     if len(parts) < 2:
@@ -67,34 +63,11 @@ def rule_key(rule: str) -> str:
 
 
 def unique_entries(entries: list[str]) -> list[str]:
-    """Remove duplicate matchers and redundant bundled sections.
-
-    The source profile intentionally keeps the original Shadowrocket sections
-    for reference.  The curated Google and ChatGPT blocks near the top are
-    authoritative, so the later bundled sections with the same headings are
-    omitted from generated outputs.  This prevents iPhone from receiving a
-    second copy of the same large rule blocks.
-    """
+    """Remove later rules that repeat an earlier matcher."""
     result: list[str] = []
     seen: set[str] = set()
     duplicate_count = 0
-    skipped_sections: list[str] = []
-    skip_section = False
     for entry in entries:
-        # The bundled profile has full Google and ChatGPT sections later in
-        # the file. Their rules are already covered by the curated sections
-        # at the top. Skip the entire section, not only its heading; this is
-        # especially important for the iPhone output where all rules remain
-        # client-valid.
-        if entry in {"# Google", "# ChatGPT"}:
-            skip_section = True
-            skipped_sections.append(entry[2:])
-            continue
-        if skip_section:
-            if entry.startswith("#"):
-                skip_section = False
-            else:
-                continue
         if not entry or entry.startswith("#"):
             result.append(entry)
             continue
@@ -108,13 +81,36 @@ def unique_entries(entries: list[str]) -> list[str]:
         result.pop()
     if duplicate_count:
         print(f"Removed {duplicate_count} duplicate matchers")
-    if skipped_sections:
-        print("Skipped redundant bundled sections: " + ", ".join(skipped_sections))
     return result
 
 
+def mobile_dns() -> str:
+    """Share direct and node resolvers. Proxied requests use remote DNS."""
+    source = (ROOT / "config/dns_config.yaml").read_text(encoding="utf-8")
+
+    def direct_servers(key: str) -> list[str]:
+        match = re.search(
+            rf"^ +{re.escape(key)}:\n((?: +-[ ]'https://[^'\n]+#DIRECT'\n)+)",
+            source, re.MULTILINE,
+        )
+        if not match:
+            raise ValueError(f"Missing direct DoH servers for {key}")
+        return re.findall(r"'(https://[^']+)#DIRECT'", match[1])
+
+    primary, fallback = direct_servers("'geosite:cn'")
+    nodes = direct_servers("proxy-server-nameserver")
+    return "\n".join([
+        "dns-server = " + primary,
+        "fallback-dns-server = " + fallback,
+        "proxy-dns-server = " + ",".join(nodes),
+    ])
+
+
 def render_template(template_path: Path) -> str:
-    return template_path.read_text(encoding="utf-8").rstrip() + "\n"
+    text = template_path.read_text(encoding="utf-8").rstrip() + "\n"
+    if template_path in (IPHONE_TEMPLATE, IPHONE_RULESET_TEMPLATE):
+        return text.replace("__MOBILE_DNS__", mobile_dns())
+    return text
 
 
 def validate_shadowrocket_ruleset(path: Path) -> int:
@@ -222,7 +218,6 @@ def build() -> None:
     ruleset_count = validate_shadowrocket_ruleset(IPHONE_RULESET_TEMPLATE)
 
     MAC_MERGE_OUTPUT.write_text(build_mac_merge(), encoding="utf-8")
-    MAC_OUTPUT.write_text(render_template(MAC_TEMPLATE), encoding="utf-8")
     IPHONE_OUTPUT.write_text(
         render_template(IPHONE_TEMPLATE).replace(
             "__MANAGED_RULES__", iphone_text
@@ -232,7 +227,6 @@ def build() -> None:
     IPHONE_RULESET_OUTPUT.write_text(iphone_ruleset_text, encoding="utf-8")
 
     print(f"Built Mac Merge: {MAC_MERGE_OUTPUT}")
-    print(f"Built Mac cleanup script: {MAC_OUTPUT}")
     print(f"Built iPhone: {IPHONE_OUTPUT} ({len(iphone)} rules)")
     print(
         f"Built iPhone Rule-Set: {IPHONE_RULESET_OUTPUT} "
