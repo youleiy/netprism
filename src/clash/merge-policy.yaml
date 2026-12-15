@@ -73,23 +73,6 @@ rules:
   - @suffix:docusign-net
   - @suffix:juro
 
-  # IM
-  - GEOSITE,category-communication,@im
-  - GEOIP,telegram,@im,no-resolve
-
-  # Social
-  - GEOSITE,linkedin,@social
-  - GEOSITE,category-social-media-!cn,@social
-
-  # Media
-  - GEOSITE,youtube,@media
-  - GEOSITE,netflix,@media
-  - GEOSITE,disney,@media
-  - GEOSITE,hbo,@media
-  - GEOSITE,primevideo,@media
-  - GEOSITE,spotify,@media
-  - GEOSITE,category-entertainment,@media
-
   # Remaining direct domains ---------------------------------------------------
   - RULE-SET,direct,DIRECT
 

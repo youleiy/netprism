@@ -15,24 +15,23 @@ client profiles.
 Update raw URLs and local paths from `iphone/` to `shadowrocket/`, from
 `mac/` to `clash/`, and from `config/dns_config.yaml` to `clash/dns_config.yaml`.
 
-The explicit Mac groups remain available:
+Both clients share six groups.
 
-- `🇸🇬📌 SG-FIXED`: manually selected Singapore node for overseas non-Google AI and unmatched traffic
-- `🛟 FALLBACK` handles unmatched traffic through `🇸🇬📌 SG-FIXED`. It is a manual selector with one upstream.
+- `🇸🇬📌 SG-FIXED`: manually selected Singapore node for overseas non-Google AI and, by default, unmatched traffic
+- `🛟 FALLBACK` handles unmatched traffic through `🇸🇬📌 SG-FIXED` by default. Select `🌍 GLOBAL-AUTO` or `🇺🇸📌 US-FIXED` manually to change that exit.
 - `🤖 AI`: business policy for overseas non-Google AI with `🇸🇬📌 SG-FIXED` as its only upstream
 - `🧩 PLATFORM`: Google (including Gemini), Meta, Microsoft and X platform services, through `🇺🇸📌 US-FIXED`
-- IM, SOCIAL and MEDIA default to GLOBAL-AUTO with SG-FIXED and US-FIXED as manual alternatives.
 - GLOBAL-AUTO tests eligible nodes every 300 seconds when in use, with 30 ms tolerance and a 3-second timeout.
 - `🇺🇸📌 US-FIXED`: manually selected United States node for platform accounts
 - Mainland-China video routes directly without an extra selector.
-- iPhone retains `PROXY = select,🇸🇬📌 SG-FIXED` for legacy rules.
+- The offline Shadowrocket profile retains `PROXY = select,🇸🇬📌 SG-FIXED` for legacy rules.
 
 Mac resolves private names locally and mainland domains through AliDNS and
 DNSPod directly. Other queries use Cloudflare with Google DNS fallback via SG-FIXED.
 Both mobile profiles use AliDNS with DNSPod fallback for local lookups and
 delegate proxied names to the selected node. Local IP rules use `no-resolve` so LAN and
 China IP checks do not force a DNS query for a hostname. A mainland domain
-missing from the direct lists may fall through to SG-FIXED, especially in
+missing from the direct lists may fall through to FALLBACK, especially in
 the offline profile. Both platforms use the two AliDNS
 IP endpoints for node hostnames. LAN suffixes use system DNS.
 
@@ -75,13 +74,12 @@ Merge supplies the complete proxy group list. Leave the default script in place.
    Rule Providers, and Mac rules; it intentionally does not contain `dns:`.
 5. Activate the profile with the default global script.
 6. In `🇸🇬📌 SG-FIXED`, manually select a concrete Singapore node. Overseas
-   non-Google AI and unmatched traffic share this selection, saved by
+   non-Google AI and, by default, unmatched traffic share this selection, saved by
    `profile.store-selected`.
    This group does not automatically switch on latency or failure; change it
    manually when needed. A provider can still change a node's public exit IP.
 7. In `🇺🇸📌 US-FIXED`, manually select a concrete US node on each device.
-   Platform traffic does not automatically fail over to Singapore; media keeps
-   GLOBAL-AUTO. Reapply/import the generated profiles after updates.
+   Changing FALLBACK does not change AI or PLATFORM. Reapply the generated profiles after updates.
 8. Confirm that Google (including Gemini) uses `🧩 PLATFORM`, mainland AI
    uses `DIRECT`, overseas non-Google AI uses `🤖 AI`, and `MATCH` uses
    `🛟 FALLBACK`.
@@ -130,16 +128,16 @@ Defining a suffix alone does not add it to every client.
 
 Edit `src/clash/runtime.yaml` for runtime settings, `src/clash/dns.template.yaml`
 for Fake-IP and `src/clash/merge-policy.yaml` for providers and routing.
-Rules are evaluated from top to bottom. Google takes priority over MEDIA for shared
-YouTube domains such as googlevideo.com when matched by the Google rules. Keep AI, Google, social and media rules
-above the broad direct Rule-Set. Broad advertising reject lists are
-intentionally omitted because they can block legitimate business and
-email-tracking links. The Mac final rule is `MATCH,🛟 FALLBACK`, so unmatched
-traffic shares the manually selected Singapore node. After Google, Mac matches
+Rules are evaluated from top to bottom. Messaging, social and streaming
+requests follow existing platform and direct rules before reaching FALLBACK.
+For example, Google rules can still match googlevideo.com. Mainland video
+retains its explicit direct rule.
+The Mac final rule is `MATCH,🛟 FALLBACK`, so unmatched
+traffic uses Singapore by default. After Google, Mac matches
 `category-ai-cn` to `DIRECT` before the overseas AI rules. Both iPhone
 profiles rely on general China rules for mainland AI.
-Both mobile profiles use `FINAL,🛟 FALLBACK`. To change the unmatched
-traffic exit independently of AI, edit `business.fallback.members` in
+Both mobile profiles use `FINAL,🛟 FALLBACK`. To change the available exits or their
+default order, edit `business.fallback.members` in
 `src/shared/proxy-groups.yaml` and rebuild.
 The rich profile removes its legacy GitHub domain overrides so those requests
 can use the default exit. Other service rules and China/direct routing remain
@@ -164,3 +162,52 @@ identical local rules, rejects conflicting duplicates and warns when a domain
 is shadowed by an earlier suffix or keyword with another policy. CI treats
 warnings as errors and checks generated files without rewriting them.
 Remote URL checks are syntactic and do not fetch lists.
+
+## Optional macOS deployment
+
+The per-user LaunchAgent checks GitHub every five minutes while logged in.
+It requires the GitHub CLI authenticated to github.com, a working Python
+environment with PyYAML, Clash Verge Rev in service mode and a local
+Shadowrocket iCloud folder. No Git checkout, credentials or executable
+updates are downloaded by the agent. It fetches only the three generated
+files for the exact main SHA after its validate.yml push run succeeds.
+
+Before installing, verify the paths in `automation/deploy.yaml`. The first
+installation adopts existing profiles only if Merge, the managed DNS values
+and the highest SR-vN.conf match the checkout. Deployment stays pending until
+main matches this baseline. The offline Shadowrocket file is not deployed.
+
+```bash
+python deploy.py --install
+python deploy.py --status
+python deploy.py --check
+python deploy.py --dry-run --target clash
+python deploy.py --target shadowrocket
+python deploy.py --rollback --target clash
+python deploy.py --resume --target clash
+python deploy.py --uninstall
+```
+
+Run without options to sync both clients once. Rollback restores the last
+successful deployment's predecessor and pauses that client until --resume.
+For Shadowrocket this publishes a new numbered copy of the old profile.
+Import and select it on the phone. Existing iCloud files and databases are
+never overwritten. Keep the latest numbered .conf available locally.
+
+Clash restarts only on a content change, which briefly interrupts connections.
+If closed, it waits for a future poll after launch. The local adapter preserves
+Verge fields, uses its top-level hosts map and leaves cache-algorithm and
+fallback-lazy-query to the app because this version does not persist them.
+A Mihomo preflight checks the candidate. Failed restarts trigger restoration
+of the previous overlays. The agent verifies rules, groups, resolvers, mode,
+TUN and existing selector choices where the selected node remains available.
+Local drift blocks updates. Compare files with the last deployed version and
+restore the intended baseline before retrying. Do not edit app databases.
+
+Settings, state, a private snapshot of the deployment program, logs and ten
+completed backups per client live in
+`~/Library/Application Support/ThunderClashPack/`. Edit the local deploy.yaml
+to change settings. Reinstall for interval or program changes. Uninstall
+removes the job and retains data. macOS may request permission for iCloud,
+notifications or automation of Clash Verge. Check --status and agent-error.log
+if access is denied. Notifications are best effort on changes or new failures.

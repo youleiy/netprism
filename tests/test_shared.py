@@ -31,7 +31,7 @@ class SharedTests(unittest.TestCase):
     def test_groups_and_timeout_units(self):
         self.shared.auto["timeout-seconds"] = 7
         self.shared.regions["sg"]["filter"] = "ExampleRegion"
-        self.shared.business["media"]["members"] = ["us", "sg"]
+        self.shared.business["fallback"]["members"] = ["us", "sg"]
         outputs = clash.outputs(self.shared)
         groups = yaml.safe_load(outputs[clash.CLASH_MERGE_OUTPUT])["proxy-groups"]
         for profile in self.profiles():
@@ -45,27 +45,28 @@ class SharedTests(unittest.TestCase):
         self.assertEqual(groups[1]["filter"], "ExampleRegion")
 
     def test_unmatched_traffic_uses_independent_selector(self):
-        for region in ("sg", "us"):
-            with self.subTest(region=region):
-                if region == "us":
-                    self.shared.business["fallback"]["members"] = ["us"]
-                upstream = self.shared.policy(region)
-                merge = yaml.safe_load(clash.outputs(self.shared)[clash.CLASH_MERGE_OUTPUT])
-                groups = {g["name"]: g for g in merge["proxy-groups"]}
-                self.assertEqual(merge["rules"][-1], "MATCH,🛟 FALLBACK")
-                self.assertEqual(groups["🛟 FALLBACK"]["type"], "select")
-                self.assertEqual(groups["🛟 FALLBACK"]["proxies"], [upstream])
-                self.assertEqual(groups["🤖 AI"]["proxies"], [self.shared.policy("sg")])
-                for profile in self.profiles():
-                    self.assertIn(f"🛟 FALLBACK = select,{upstream}\n", profile)
-                    self.assertIn("FINAL,🛟 FALLBACK\n", profile)
+        sg, auto, us = "🇸🇬📌 SG-FIXED", "🌍 GLOBAL-AUTO", "🇺🇸📌 US-FIXED"
+        choices = [sg, auto, us]
+        merge = yaml.safe_load(clash.outputs(self.shared)[clash.CLASH_MERGE_OUTPUT])
+        groups = {g["name"]: g for g in merge["proxy-groups"]}
+        self.assertEqual(set(groups), {auto, sg, us, "🤖 AI", "🧩 PLATFORM", "🛟 FALLBACK"})
+        self.assertEqual(merge["rules"][-1], "MATCH,🛟 FALLBACK")
+        self.assertEqual(groups["🛟 FALLBACK"]["type"], "select")
+        self.assertEqual(groups["🛟 FALLBACK"]["proxies"], choices)
+        self.assertEqual(groups["🤖 AI"]["proxies"], [sg])
+        self.assertEqual(groups["🧩 PLATFORM"]["proxies"], [us])
+        for profile in self.profiles():
+            self.assertIn("🛟 FALLBACK = select," + ",".join(choices) + "\n", profile)
+            self.assertIn("FINAL,🛟 FALLBACK\n", profile)
+            self.assertIn(f"🤖 AI = select,{sg}\n", profile)
+            self.assertIn(f"🧩 PLATFORM = select,{us}\n", profile)
 
     def test_suffix_scope_and_fallback(self):
-        self.shared.suffixes["docusign"] = ["test.example", "media"]
+        self.shared.suffixes["docusign"] = ["test.example", "ai"]
         self.shared.names["default"] = self.shared.policy("us")
         merge = clash.outputs(self.shared)[clash.CLASH_MERGE_OUTPUT]
         offline, compact = self.profiles()
-        rule = "DOMAIN-SUFFIX,test.example,🎬 MEDIA"
+        rule = "DOMAIN-SUFFIX,test.example,🤖 AI"
         self.assertIn(rule, merge)
         self.assertNotIn(rule, offline)
         self.assertIn(rule, compact)

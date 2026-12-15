@@ -345,66 +345,6 @@ DOMAIN-SUFFIX,ssl-images-amazon.com,@platform
 DOMAIN-SUFFIX,twitter.com,@platform
 DOMAIN-SUFFIX,bing.com,@platform
 
-# IM
-DOMAIN-SUFFIX,slack.com,@im
-DOMAIN-SUFFIX,line.naver.jp,@im
-DOMAIN-SUFFIX,line.me,@im
-DOMAIN-SUFFIX,line-apps.com,@im
-DOMAIN-SUFFIX,line-cdn.net,@im
-DOMAIN-SUFFIX,line-scdn.net,@im
-USER-AGENT,Line*,@im
-DOMAIN-SUFFIX,whatsapp.net,@im
-DOMAIN-SUFFIX,whatsapp.com,@im
-DOMAIN-SUFFIX,t.me,@im
-DOMAIN-SUFFIX,tdesktop.com,@im
-DOMAIN-SUFFIX,telegra.ph,@im
-DOMAIN-SUFFIX,telegram.me,@im
-DOMAIN-SUFFIX,telegram.org,@im
-DOMAIN-SUFFIX,telesco.pe,@im
-IP-CIDR,91.108.4.0/22,@im,no-resolve
-IP-CIDR,91.108.8.0/22,@im,no-resolve
-IP-CIDR,91.108.12.0/22,@im,no-resolve
-IP-CIDR,91.108.16.0/22,@im,no-resolve
-IP-CIDR,91.108.56.0/22,@im,no-resolve
-IP-CIDR,109.239.140.0/24,@im,no-resolve
-IP-CIDR,149.154.160.0/20,@im,no-resolve
-IP-CIDR6,2001:B28:F23D::/48,@im,no-resolve
-IP-CIDR6,2001:B28:F23F::/48,@im,no-resolve
-IP-CIDR6,2001:67C:4E8::/48,@im,no-resolve
-
-# Social
-DOMAIN,e122475.dscg.akamaiedge.net,@social
-DOMAIN,licdn.cn.cdn20.com,@social
-DOMAIN,linkedin.sc.omtrdc.net,@social
-DOMAIN-SUFFIX,bizographics.com,@social
-DOMAIN-SUFFIX,l-0005.dc-msedge.net,@social
-DOMAIN-SUFFIX,l-0005.l-msedge.net,@social
-DOMAIN-SUFFIX,licdn.cn,@social
-DOMAIN-SUFFIX,linkedin.com,@social
-DOMAIN-SUFFIX,licdn.com,@social
-DOMAIN-SUFFIX,linkedin.at,@social
-DOMAIN-SUFFIX,linkedin.cn,@social
-DOMAIN-SUFFIX,lnkd.in,@social
-DOMAIN-SUFFIX,instagram.com,@social
-DOMAIN-SUFFIX,cdninstagram.com,@social
-DOMAIN-KEYWORD,instagram,@social
-DOMAIN-SUFFIX,instagr.am,@social
-DOMAIN-SUFFIX,snapchat.com,@social
-
-# Media
-DOMAIN-SUFFIX,youtu.be,@media
-DOMAIN-SUFFIX,yt.be,@media
-DOMAIN-SUFFIX,ytimg.com,@media
-DOMAIN-SUFFIX,youtube.com,@media
-DOMAIN-SUFFIX,scdn.co,@media
-DOMAIN-KEYWORD,youtube,@media
-DOMAIN-SUFFIX,twitch.tv,@media
-DOMAIN-SUFFIX,vimeo.com,@media
-DOMAIN-SUFFIX,fast.com,@media
-DOMAIN-SUFFIX,nflxvideo.net,@media
-DOMAIN-SUFFIX,soundcloud.com,@media
-DOMAIN-SUFFIX,sndcdn.com,@media
-
 DOMAIN-SUFFIX,notion.so,@sg
 # Domestic service
 @suffix:local

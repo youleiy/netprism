@@ -16,18 +16,9 @@ business:
   ai:
     name: '🤖 AI'
     members: [sg]
-  im:
-    name: '💬 IM'
-    members: [auto, sg, us]
-  media:
-    name: '🎬 MEDIA'
-    members: [auto, sg, us]
   platform:
     name: '🧩 PLATFORM'
     members: [us]
-  social:
-    name: '🌐 SOCIAL'
-    members: [auto, sg, us]
   fallback:
     name: '🛟 FALLBACK'
-    members: [sg]
+    members: [sg, auto, us]
