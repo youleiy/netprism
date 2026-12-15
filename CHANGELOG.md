@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-- Route unmatched traffic through 🛟 FALLBACK on both clients, keeping SG as its sole upstream.
+- Add optional CI-gated macOS deployment with Clash verification, versioned
+  Shadowrocket iCloud exports, local drift protection and rollback.
+
+- Remove the IM, MEDIA and SOCIAL groups and their dedicated rules. Unmatched
+  traffic uses 🛟 FALLBACK with SG as default and GLOBAL-AUTO and US as
+  manual alternatives. AI and PLATFORM keep their fixed upstreams.
 
 - Align group order across clients and keep the offline PROXY group on SG
   independently of the default exit. Move client settings into YAML.

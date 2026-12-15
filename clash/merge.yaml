@@ -96,32 +96,16 @@ proxy-groups:
     type: select
     proxies:
       - 🇸🇬📌 SG-FIXED
-  - name: 💬 IM
-    type: select
-    proxies:
-      - 🌍 GLOBAL-AUTO
-      - 🇸🇬📌 SG-FIXED
-      - 🇺🇸📌 US-FIXED
-  - name: 🎬 MEDIA
-    type: select
-    proxies:
-      - 🌍 GLOBAL-AUTO
-      - 🇸🇬📌 SG-FIXED
-      - 🇺🇸📌 US-FIXED
   - name: 🧩 PLATFORM
     type: select
     proxies:
-      - 🇺🇸📌 US-FIXED
-  - name: 🌐 SOCIAL
-    type: select
-    proxies:
-      - 🌍 GLOBAL-AUTO
-      - 🇸🇬📌 SG-FIXED
       - 🇺🇸📌 US-FIXED
   - name: 🛟 FALLBACK
     type: select
     proxies:
       - 🇸🇬📌 SG-FIXED
+      - 🌍 GLOBAL-AUTO
+      - 🇺🇸📌 US-FIXED
 
 # =============================================================================
 # Rule Providers
@@ -188,23 +172,6 @@ rules:
   - DOMAIN-SUFFIX,docusign.com,🧩 PLATFORM
   - DOMAIN-SUFFIX,docusign.net,🧩 PLATFORM
   - DOMAIN-SUFFIX,juro.com,🧩 PLATFORM
-
-  # IM
-  - GEOSITE,category-communication,💬 IM
-  - GEOIP,telegram,💬 IM,no-resolve
-
-  # Social
-  - GEOSITE,linkedin,🌐 SOCIAL
-  - GEOSITE,category-social-media-!cn,🌐 SOCIAL
-
-  # Media
-  - GEOSITE,youtube,🎬 MEDIA
-  - GEOSITE,netflix,🎬 MEDIA
-  - GEOSITE,disney,🎬 MEDIA
-  - GEOSITE,hbo,🎬 MEDIA
-  - GEOSITE,primevideo,🎬 MEDIA
-  - GEOSITE,spotify,🎬 MEDIA
-  - GEOSITE,category-entertainment,🎬 MEDIA
 
   # Remaining direct domains ---------------------------------------------------
   - RULE-SET,direct,DIRECT

@@ -1,0 +1,6 @@
+repository: youleiy/thunder-clash-pack
+interval: 300
+keep: 10
+clash: ~/Library/Application Support/io.github.clash-verge-rev.clash-verge-rev
+shadowrocket: ~/Library/Mobile Documents/iCloud~com~liguangming~Shadowrocket/Documents
+app: /Applications/Clash Verge.app
