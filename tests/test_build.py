@@ -16,8 +16,11 @@ class ProfileTests(unittest.TestCase):
         profile = shadowrocket.SHADOWROCKET_RULESET_OUTPUT.read_text()
         rules = profile.split("[Rule]")[1].split("[Host]")[0].splitlines()
         first_remote = next(i for i, line in enumerate(rules) if line.startswith("RULE-SET,"))
+        self.assertEqual(rules[first_remote],
+                         "RULE-SET,https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/"
+                         "geo/geosite/classical/private.list,DIRECT")
         for suffix in ("localhost", "local", "lan", "home.arpa"):
-            self.assertIn(f"DOMAIN-SUFFIX,{suffix},DIRECT", rules[:first_remote])
+            self.assertNotIn(f"DOMAIN-SUFFIX,{suffix},DIRECT", rules)
         self.assertIn("IP-CIDR,169.254.0.0/16,DIRECT,no-resolve", rules[:first_remote])
         self.assertNotIn("OpenAI.list", profile)
         self.assertIn("/YouTube/YouTube.list,🧩 PLATFORM", profile)
