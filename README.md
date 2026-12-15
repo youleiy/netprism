@@ -18,6 +18,7 @@ Update raw URLs and local paths from `iphone/` to `shadowrocket/`, from
 The explicit Mac groups remain available:
 
 - `🇸🇬📌 SG-FIXED`: manually selected Singapore node for overseas non-Google AI and unmatched traffic
+- `🛟 FALLBACK` handles unmatched traffic through `🇸🇬📌 SG-FIXED`. It is a manual selector with one upstream.
 - `🤖 AI`: business policy for overseas non-Google AI with `🇸🇬📌 SG-FIXED` as its only upstream
 - `🧩 PLATFORM`: Google (including Gemini), Meta, Microsoft and X platform services, through `🇺🇸📌 US-FIXED`
 - IM, SOCIAL and MEDIA default to GLOBAL-AUTO with SG-FIXED and US-FIXED as manual alternatives.
@@ -83,7 +84,7 @@ Merge supplies the complete proxy group list. Leave the default script in place.
    GLOBAL-AUTO. Reapply/import the generated profiles after updates.
 8. Confirm that Google (including Gemini) uses `🧩 PLATFORM`, mainland AI
    uses `DIRECT`, overseas non-Google AI uses `🤖 AI`, and `MATCH` uses
-   `🇸🇬📌 SG-FIXED`.
+   `🛟 FALLBACK`.
 
 
 ## Maintaining the builder
@@ -133,12 +134,13 @@ Rules are evaluated from top to bottom. Google takes priority over MEDIA for sha
 YouTube domains such as googlevideo.com when matched by the Google rules. Keep AI, Google, social and media rules
 above the broad direct Rule-Set. Broad advertising reject lists are
 intentionally omitted because they can block legitimate business and
-email-tracking links. The Mac final rule is `MATCH,🇸🇬📌 SG-FIXED`, so unmatched
+email-tracking links. The Mac final rule is `MATCH,🛟 FALLBACK`, so unmatched
 traffic shares the manually selected Singapore node. After Google, Mac matches
 `category-ai-cn` to `DIRECT` before the overseas AI rules. Both iPhone
-profiles rely on general China rules for mainland AI. Unmatched requests
-use SG-FIXED. Both profiles use `🤖 AI` for overseas non-Google AI, and keep
-`🇸🇬📌 SG-FIXED` for `FINAL`.
+profiles rely on general China rules for mainland AI.
+Both mobile profiles use `FINAL,🛟 FALLBACK`. To change the unmatched
+traffic exit independently of AI, edit `business.fallback.members` in
+`src/shared/proxy-groups.yaml` and rebuild.
 The rich profile removes its legacy GitHub domain overrides so those requests
 can use the default exit. Other service rules and China/direct routing remain
 unchanged. After importing either mobile profile, select a concrete Singapore

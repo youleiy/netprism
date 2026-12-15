@@ -44,6 +44,22 @@ class SharedTests(unittest.TestCase):
         self.assertEqual(groups[0]["timeout"], 7000)
         self.assertEqual(groups[1]["filter"], "ExampleRegion")
 
+    def test_unmatched_traffic_uses_independent_selector(self):
+        for region in ("sg", "us"):
+            with self.subTest(region=region):
+                if region == "us":
+                    self.shared.business["fallback"]["members"] = ["us"]
+                upstream = self.shared.policy(region)
+                merge = yaml.safe_load(clash.outputs(self.shared)[clash.CLASH_MERGE_OUTPUT])
+                groups = {g["name"]: g for g in merge["proxy-groups"]}
+                self.assertEqual(merge["rules"][-1], "MATCH,🛟 FALLBACK")
+                self.assertEqual(groups["🛟 FALLBACK"]["type"], "select")
+                self.assertEqual(groups["🛟 FALLBACK"]["proxies"], [upstream])
+                self.assertEqual(groups["🤖 AI"]["proxies"], [self.shared.policy("sg")])
+                for profile in self.profiles():
+                    self.assertIn(f"🛟 FALLBACK = select,{upstream}\n", profile)
+                    self.assertIn("FINAL,🛟 FALLBACK\n", profile)
+
     def test_suffix_scope_and_fallback(self):
         self.shared.suffixes["docusign"] = ["test.example", "media"]
         self.shared.names["default"] = self.shared.policy("us")

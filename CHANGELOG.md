@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Route unmatched traffic through 🛟 FALLBACK on both clients, keeping SG as its sole upstream.
+
 - Align group order across clients and keep the offline PROXY group on SG
   independently of the default exit. Move client settings into YAML.
 - Use IP-CIDR6 for six IPv6 networks in the offline Shadowrocket profile.
