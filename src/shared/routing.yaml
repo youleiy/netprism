@@ -1,4 +1,4 @@
-default: sg
+default: fallback
 # Each client inserts these rules at its existing priority.
 suffixes:
   local: [zhizhenzhihe.com, DIRECT]

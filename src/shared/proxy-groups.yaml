@@ -28,3 +28,6 @@ business:
   social:
     name: '🌐 SOCIAL'
     members: [auto, sg, us]
+  fallback:
+    name: '🛟 FALLBACK'
+    members: [sg]

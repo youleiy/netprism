@@ -118,6 +118,10 @@ proxy-groups:
       - 🌍 GLOBAL-AUTO
       - 🇸🇬📌 SG-FIXED
       - 🇺🇸📌 US-FIXED
+  - name: 🛟 FALLBACK
+    type: select
+    proxies:
+      - 🇸🇬📌 SG-FIXED
 
 # =============================================================================
 # Rule Providers
@@ -210,4 +214,4 @@ rules:
   - GEOIP,CN,DIRECT,no-resolve
 
   # Remaining overseas traffic -----------------------------------------------
-  - MATCH,🇸🇬📌 SG-FIXED
+  - MATCH,🛟 FALLBACK
