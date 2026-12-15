@@ -25,10 +25,15 @@ def fetch(repo, endpoint, raw=False):
     return result.stdout if raw else json.loads(result.stdout)
 
 
-def approved(repo):
+def head(repo):
     sha = fetch(repo, "commits/main")["sha"]
     if not re.fullmatch("[a-f0-9]{40}", sha):
         raise ValueError("Invalid main SHA")
+    return sha
+
+
+def approved(repo, sha=None):
+    sha = sha or head(repo)
     query = f"actions/workflows/validate.yml/runs?event=push&branch=main&head_sha={sha}&per_page=1"
     runs = fetch(repo, query)["workflow_runs"]
     if not runs or runs[0]["status"] != "completed":

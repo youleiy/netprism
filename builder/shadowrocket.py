@@ -1,13 +1,13 @@
-"""Shadowrocket offline and remote Rule-Set profiles."""
+"""Shadowrocket Rule-Set profile."""
 
 from pathlib import Path
+import re
 
-from .config import ROOT, Shared, fields, fill, load_config, text
-from .validation import MOBILE_TYPES, duplicate_rule, parse_rule, validate_url
+from .config import ROOT, Shared, fill
+from .validation import MOBILE_TYPES, duplicate_rule, parse_rule, validate_graph, validate_url
 
 MOBILE = ROOT / "src/shadowrocket"
 SHADOWROCKET_TEMPLATE = MOBILE / "profile.template.conf"
-SHADOWROCKET_OUTPUT = ROOT / "shadowrocket/shadowrocket.conf"
 SHADOWROCKET_RULESET_OUTPUT = ROOT / "shadowrocket/shadowrocket-ruleset.conf"
 
 
@@ -20,7 +20,7 @@ def mobile_dns(shared):
     return "\n".join(lines)
 
 
-def mobile_groups(shared, compact):
+def mobile_groups(shared):
     lines = []
     auto = shared.auto
     lines.append(
@@ -34,22 +34,15 @@ def mobile_groups(shared, compact):
     for group in shared.business.values():
         members = ",".join(shared.policy(k) for k in group["members"])
         lines.append(f"{group['name']} = select,{members}")
-    if not compact:
-        settings = load_config(MOBILE / "settings.yaml")
-        fields(settings, {"legacy-proxy"}, "shadowrocket")
-        legacy = settings["legacy-proxy"]
-        text(legacy, "legacy-proxy")
-        if legacy not in shared.regions:
-            raise ValueError(f"Unknown legacy-proxy region: {legacy}")
-        lines.append(f"PROXY = select,{shared.policy(legacy)}")
     return "\n".join(lines)
 
 
-def validate_profile(text: str, source: Path, compact: bool) -> str:
+def validate_profile(text: str, source: Path, expected_default=None) -> str:
     """Validate rendered rules, retaining original rule-file line numbers."""
     section = ""
     policies = {"DIRECT", "REJECT", "REJECT-DROP"}
-    references = set()
+    builtins = policies.copy()
+    graph = {}
     seen = {}
     keywords = {}
     result = []
@@ -66,10 +59,21 @@ def validate_profile(text: str, source: Path, compact: bool) -> str:
             name, _, definition = raw.partition("=")
             if not name.strip() or not definition.strip() or name.strip() in policies:
                 raise ValueError(f"Invalid or duplicate group: {line}")
-            policies.add(name.strip())
-            for member in definition.split(",")[1:]:
-                if "=" not in member:
-                    references.add(member.strip())
+            name = name.strip()
+            policies.add(name)
+            kind, *options = [v.strip() for v in definition.split(",")]
+            members = [v for v in options if "=" not in v]
+            filters = [v.partition("=")[2] for v in options if v.startswith("policy-regex-filter=")]
+            if kind not in {"select", "url-test"} or not (members or filters):
+                raise ValueError(f"Invalid or empty group: {name}")
+            for pattern in filters:
+                if not pattern:
+                    raise ValueError(f"Empty filter: {name}")
+                try:
+                    re.compile(pattern)
+                except re.error as exc:
+                    raise ValueError(f"Invalid filter: {name}") from exc
+            graph[name] = members
         elif raw and not raw.startswith("#") and section == "[Rule]":
             loc = f"{source}:{rule_line}"
             if final:
@@ -81,11 +85,13 @@ def validate_profile(text: str, source: Path, compact: bool) -> str:
                 if len(parts) != 2:
                     raise ValueError(f"{loc}: invalid final rule")
                 target = parts[1]
+                if expected_default is not None and target != expected_default:
+                    raise ValueError(f"{loc}: expected default {expected_default}")
             else:
                 kind, value, action = parse_rule(raw, MOBILE_TYPES, loc)
                 target = action[0]
                 if kind == "RULE-SET":
-                    if not compact or len(action) != 1:
+                    if len(action) != 1:
                         raise ValueError(f"{loc}: unexpected RULE-SET")
                     validate_url(value, loc)
                     remote += 1
@@ -94,29 +100,23 @@ def validate_profile(text: str, source: Path, compact: bool) -> str:
             if target not in policies:
                 raise ValueError(f"{loc}: unknown policy {target}")
         result.append(line)
-    if references - policies:
-        raise ValueError(f"Unknown group members: {sorted(references - policies)}")
-    if not final or (compact and not remote):
+    validate_graph(graph, builtins)
+    if not final or not remote:
         raise ValueError(f"{source}: missing FINAL/MATCH or required remote sets")
     return "\n".join(result) + "\n"
 
 
-def render_profile(template: str, shared: Shared, compact: bool) -> str:
-    source = MOBILE / ("ruleset.rules" if compact else "managed.rules")
+def render_profile(template: str, shared: Shared) -> str:
+    source = MOBILE / "ruleset.rules"
     text = fill(
         template,
-        DESCRIPTION=("Compact Shadowrocket profile using remote Rule-Sets."
-                     if compact else "Self-contained Shadowrocket profile generated by build.py."),
-        GROUPS=mobile_groups(shared, compact),
+        GROUPS=mobile_groups(shared),
         MOBILE_DNS=mobile_dns(shared),
-        MANAGED_RULES=shared.rules(source.read_text(encoding="utf-8-sig").rstrip()),
+        RULES=shared.rules(source.read_text(encoding="utf-8-sig").rstrip()),
     )
-    return validate_profile(text, source, compact)
+    return validate_profile(text, source, shared.policy("default"))
 
 
 def outputs(shared):
     template = SHADOWROCKET_TEMPLATE.read_text(encoding="utf-8")
-    return {
-        SHADOWROCKET_OUTPUT: render_profile(template, shared, False),
-        SHADOWROCKET_RULESET_OUTPUT: render_profile(template, shared, True),
-    }
+    return {SHADOWROCKET_RULESET_OUTPUT: render_profile(template, shared)}

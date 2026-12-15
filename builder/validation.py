@@ -1,5 +1,6 @@
 """Validation for the rule syntax supported by this project."""
 
+from graphlib import CycleError, TopologicalSorter
 import ipaddress
 import warnings
 from urllib.parse import urlsplit
@@ -66,7 +67,28 @@ def duplicate_rule(kind, value, action, loc, seen, keywords) -> bool:
     return False
 
 
+def validate_graph(graph, builtins):
+    for name, members in graph.items():
+        for member in members:
+            if member not in graph and member not in builtins:
+                raise ValueError(f"{name}: unknown group member {member}")
+    try:
+        TopologicalSorter(graph).prepare()
+    except CycleError as exc:
+        raise ValueError("Cyclic proxy groups: " + " -> ".join(exc.args[1])) from exc
+
+
 def validate_clash(config, dns, default):
+    graph = {}
+    for group in config["proxy-groups"]:
+        name = group["name"]
+        if name in graph or name in {"DIRECT", "REJECT"}:
+            raise ValueError(f"Duplicate or reserved group: {name}")
+        members = group.get("proxies", [])
+        if not members and not (group.get("include-all") or group.get("use")):
+            raise ValueError(f"No candidates for {name}")
+        graph[name] = members
+    validate_graph(graph, {"DIRECT", "REJECT"})
     targets = {g["name"] for g in config["proxy-groups"]} | {"DIRECT", "REJECT"}
     resolvers = dns["dns"]
     lists = [resolvers[key] for key in ("nameserver", "fallback", "proxy-server-nameserver")]

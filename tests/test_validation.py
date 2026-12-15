@@ -47,7 +47,7 @@ class RuleValidationTests(unittest.TestCase):
     def test_shadowrocket_type_and_family(self):
         for rule in ["DOMIAN,x,DIRECT", "IP-CIDR6,10.0.0.0/8,DIRECT", "IP-CIDR,::1/128,DIRECT"]:
             with self.subTest(rule=rule), self.assertRaises(ValueError):
-                shadowrocket.validate_profile(f"[Rule]\n{rule}\nFINAL,DIRECT", Path("test"), False)
+                shadowrocket.validate_profile(f"[Rule]\n{rule}\nFINAL,DIRECT", Path("test"))
 
 
 class SettingsTests(unittest.TestCase):
@@ -92,9 +92,6 @@ class SettingsTests(unittest.TestCase):
             settings["url-test"]["lazy"] = "yes"
             with self.assertRaises(ValueError):
                 clash.group_settings()
-        with patch.object(shadowrocket, "load_config", return_value={"legacy-proxy": "bad"}):
-            with self.assertRaises(ValueError):
-                shadowrocket.mobile_groups(shared, False)
 
     def test_shared_order(self):
         shared = config.load_shared()
@@ -104,7 +101,6 @@ class SettingsTests(unittest.TestCase):
             group["name"] for group in [*shared.regions.values(), *shared.business.values()]
         ]
         self.assertEqual([g["name"] for g in yaml.safe_load(clash.clash_groups(shared))], expected)
-        for compact in (True, False):
-            groups = shadowrocket.mobile_groups(shared, compact)
-            names = [line.split(" = ")[0] for line in groups.splitlines() if line]
-            self.assertEqual(names, expected if compact else expected + ["PROXY"])
+        groups = shadowrocket.mobile_groups(shared)
+        names = [line.split(" = ")[0] for line in groups.splitlines() if line]
+        self.assertEqual(names, expected)

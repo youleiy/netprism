@@ -118,3 +118,68 @@ class DeploymentTests(unittest.TestCase):
                 github.approved("owner/project")
         self.fetch.side_effect = [{"sha": SHA}, {"workflow_runs": []}]
         self.assertIsNone(github.approved("owner/project"))
+
+    def test_rejected_release_blocked_until_retry_or_new_sha(self):
+        from deployer.clash import RejectedRelease
+        from deployer.storage import load
+
+        src = {k: (ROOT / k).read_bytes() for k in github.FILES["clash"]}
+        self.download.return_value = src
+        sync.deploy(self.root, self.cfg, "clash", SHA)
+        src["clash/merge.yaml"] += b"\n# change"
+        bad = "b" * 40
+        self.fetch.return_value = {"sha": bad}
+        with patch.object(Clash, "apply", side_effect=RejectedRelease("rolled back")) as apply:
+            with self.assertRaises(RejectedRelease):
+                sync.deploy(self.root, self.cfg, "clash", bad)
+            self.assertIn("blocked", sync.deploy(self.root, self.cfg, "clash", bad))
+            self.assertEqual(apply.call_count, 1)
+            with self.assertRaises(RejectedRelease):
+                sync.deploy(self.root, self.cfg, "clash", bad, resume=True)
+            self.assertEqual(load(self.root / "state.json")["clash"]["failure_count"], 2)
+            self.fetch.return_value = {"sha": "c" * 40}
+            with self.assertRaises(RejectedRelease):
+                sync.deploy(self.root, self.cfg, "clash", "c" * 40)
+            self.assertEqual(apply.call_count, 3)
+
+    def test_unchanged_head_still_checks_drift(self):
+        self.deploy()
+        self.fetch.reset_mock()
+        with patch.object(sync, "settings", return_value=self.cfg):
+            self.assertEqual(sync.sync(self.root, ["shadowrocket"]), ["shadowrocket: unchanged"])
+            self.fetch.assert_called_once_with("owner/project", "commits/main")
+            self.path.write_text("changed")
+            with self.assertRaisesRegex(RuntimeError, "local changes"):
+                sync.sync(self.root, ["shadowrocket"])
+
+    def test_dns_three_way(self):
+        from deployer.clash import managed_dns
+        old = managed_dns({"dns": {"port": 53, "hosts": {"old": "a"}, "nested": {"remove": 1}}})
+        local = {"dns": {"port": 54, "nested": {"remove": 1, "native": True}},
+                 "hosts": {"local": "ok", "old": "a"}}
+        new = {"dns": {"port": 53, "hosts": {}, "nested": {"added": 2}}}
+        self.assertEqual(adapt_dns(local, new, old),
+                         {"dns": {"port": 54, "nested": {"native": True, "added": 2}},
+                          "hosts": {"local": "ok"}})
+        new["dns"]["port"] = 55
+        with self.assertRaisesRegex(RuntimeError, "DNS conflict"):
+            adapt_dns(local, new, old)
+
+    def test_v1_dns_migration_checks_hash(self):
+        from deployer.storage import digest
+        key = "clash/dns_config.yaml"
+        old = {"source": {key: digest(b"dns: {}")}, "sha": SHA}
+        self.fetch.return_value = b"dns: {}"
+        self.assertEqual(sync.previous_dns("o/r", old, {key: b"new"}), {"dns": {}, "hosts": {}})
+        self.fetch.return_value = b"wrong"
+        with self.assertRaisesRegex(RuntimeError, "baseline"):
+            sync.previous_dns("o/r", old, {key: b"new"})
+
+    def test_exclusive_publish(self):
+        from deployer.shadowrocket import publish_exclusive
+        temp = self.sr / "stage"
+        temp.write_text("new")
+        before = self.path.read_bytes()
+        with self.assertRaises(FileExistsError):
+            publish_exclusive(temp, self.path)
+        self.assertEqual(self.path.read_bytes(), before)

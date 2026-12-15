@@ -145,6 +145,7 @@ rules:
 
   # Google
   - GEOSITE,google,🧩 PLATFORM
+  - GEOSITE,youtube,🧩 PLATFORM
 
   # AI
   - GEOSITE,category-ai-cn,DIRECT

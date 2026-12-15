@@ -96,6 +96,10 @@ def validate_groups(groups):
             names[key] = group["name"]
             if section == "regions":
                 text(group["filter"], f"{key}.filter")
+                try:
+                    re.compile(group["filter"])
+                except re.error as exc:
+                    raise ValueError(f"{key}: invalid region filter") from exc
             else:
                 members = group["members"]
                 if (not isinstance(members, list) or not members
