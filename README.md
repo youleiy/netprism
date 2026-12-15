@@ -133,8 +133,9 @@ the choices or default order. Select the same Singapore and US nodes on
 both devices if you want matching exits. Selections are local to each device.
 
 Edit `src/shadowrocket/profile.template.conf` and `src/shadowrocket/ruleset.rules`
-for Shadowrocket. Keep LAN rules, including home.arpa and IPv4 link-local
-addresses, before remote Rule-Sets. The builder checks URLs and group references,
+for Shadowrocket. Keep local IP ranges and custom direct
+domains before the first remote Rule-Set. MetaCubeX `private.list` routes
+`localhost`, `.local`, `.lan`, `.home.arpa` and other private domains directly. The builder checks URLs and group references,
 removes identical local rules, rejects conflicting duplicates and warns when a domain
 is shadowed by an earlier suffix or keyword with another policy. CI treats
 warnings as errors and checks generated files without rewriting them.

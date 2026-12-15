@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Route Shadowrocket LAN domains through MetaCubeX `private.list` and check all four previous suffixes weekly.
+
 - Add agent 1.1.0 with manual upgrades, diagnostics, failed commit protection,
   three-way DNS merging, fewer GitHub requests and bounded release/log storage.
 - Publish iCloud profiles atomically, reject invalid policy groups and FINAL
