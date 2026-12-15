@@ -45,6 +45,7 @@ rules:
 
   # Google
   - GEOSITE,google,@platform
+  - GEOSITE,youtube,@platform
 
   # AI
   - GEOSITE,category-ai-cn,DIRECT

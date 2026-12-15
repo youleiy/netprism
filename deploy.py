@@ -11,33 +11,35 @@ import sys
 if sys.flags.isolated:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from deployer import agent
-from deployer.storage import HOME, history, load, lock, save
+from deployer import VERSION, agent, diagnostics
+from deployer.storage import HOME, load, lock, maintain_logs, save
 from deployer.sync import CLIENTS, notify, sync
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group()
-    for flag in ("install", "uninstall", "status", "rollback", "resume", "scheduled"):
+    for flag in ("install", "upgrade", "uninstall", "doctor", "status", "retry", "rollback", "resume", "scheduled"):
         group.add_argument("--" + flag, action="store_true")
     group.add_argument("--check", "--dry-run", dest="dry", action="store_true")
     parser.add_argument("--target", choices=CLIENTS)
-    parser.add_argument("--version", action="version", version="Thunder Clash Pack sync 1")
+    parser.add_argument("--version", action="version", version=f"Thunder Clash Pack sync {VERSION}")
     args = parser.parse_args()
     if args.rollback and not args.target:
         parser.error("--rollback requires --target clash or --target shadowrocket")
     os.umask(0o077)
-    HOME.mkdir(mode=0o700, parents=True, exist_ok=True)
     if args.status:
-        print("Agent loaded:", agent.loaded())
-        print("Last run:", load(HOME / "last-run.json"))
-        for name, state in load(HOME / "state.json").items():
-            print(name, state["sha"] or "baseline pending", "paused" if state.get("paused") else "",
-                  "backups:", len(history(HOME, name)))
+        diagnostics.status(HOME)
         return 0
+    if args.doctor:
+        return int(not diagnostics.doctor(HOME))
+    if args.upgrade and not agent.PLIST.exists():
+        parser.error("Use --install for first installation")
+    if args.retry and not args.target:
+        parser.error("--retry requires --target")
+    HOME.mkdir(mode=0o700, parents=True, exist_ok=True)
     with lock(HOME, wait=args.scheduled):
-        if args.install:
+        if args.install or args.upgrade:
             agent.install(HOME, Path(__file__).resolve().parent)
             return 0
         if args.uninstall:
@@ -45,10 +47,14 @@ def main():
             return 0
         if not (HOME / "state.json").exists():
             parser.error("Install the sync agent first")
+        if args.retry and not load(HOME / "state.json")[args.target].get("failed_sha"):
+            parser.error("No failed version to retry")
+        if not args.dry:
+            maintain_logs(HOME)
         failed = False
         try:
             reports = sync(HOME, [args.target] if args.target else CLIENTS,
-                           args.dry, args.rollback, args.resume)
+                           args.dry, args.rollback, args.resume or args.retry)
             message = "; ".join(reports)
         except Exception as exc:
             failed = True

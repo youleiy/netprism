@@ -27,21 +27,51 @@ def parse(data):
     return result
 
 
-def adapt_dns(local, source):
-    """Keep app-only fields, including the IPv6 range and geoip-code."""
-    result = deepcopy(local)
+class RejectedRelease(RuntimeError):
+    """A version-specific failure that must not trigger scheduled restart loops."""
+
+
+def managed_dns(source):
     dns = deepcopy(source["dns"])
-    # Verge stores hosts separately and does not persist these two Mihomo options.
     for key in ("fallback-lazy-query", "cache-algorithm"):
         dns.pop(key, None)
-    hosts = dns.pop("hosts", {})
-    if hosts:
-        result["hosts"] = {**local.get("hosts", {}), **hosts}
-    if "fallback-filter" in dns:
-        dns["fallback-filter"] = {**local["dns"].get("fallback-filter", {}),
-                                  **dns["fallback-filter"]}
-    result["dns"].update(dns)
+    return {"hosts": dns.pop("hosts", {}), "dns": dns}
+
+
+_MISSING = object()
+
+
+def merge_fields(local, old, new, prefix=""):
+    """Apply upstream changes to unmodified leaves. Lists are indivisible."""
+    result = deepcopy(local)
+    for key in old.keys() | new.keys():
+        base = old.get(key, _MISSING)
+        ours = local.get(key, _MISSING)
+        theirs = new.get(key, _MISSING)
+        if base == theirs or ours == theirs:
+            continue
+        if all(isinstance(x, dict) or x is _MISSING for x in (base, ours, theirs)):
+            nested = merge_fields(local.get(key, {}), old.get(key, {}), new.get(key, {}),
+                                  f"{prefix}{key}.")
+            if nested or theirs is not _MISSING:
+                result[key] = nested
+            else:
+                result.pop(key, None)
+        elif ours != base:
+            raise RuntimeError(f"DNS conflict at {prefix}{key}; local value preserved")
+        elif theirs is _MISSING:
+            result.pop(key, None)
+        else:
+            result[key] = deepcopy(theirs)
     return result
+
+
+def adapt_dns(local, source, previous=None):
+    incoming = managed_dns(source)
+    if previous is None:
+        # Initial adoption requires matching values and permits app-only keys.
+        previous = {"dns": {}, "hosts": {}}
+    return merge_fields(local, previous, incoming)
 
 
 def api(runtime, path, body=None):
@@ -88,7 +118,7 @@ class Clash:
     def current(self):
         return {k: p.read_bytes() for k, p in self.paths.items()}
 
-    def prepare(self, source, current):
+    def prepare(self, source, current, previous=None):
         merge = source["clash/merge.yaml"]
         overlay = parse(merge)
         # Reject unexpected controller, listener or subscription settings.
@@ -100,7 +130,7 @@ class Clash:
         dns = parse(source["clash/dns_config.yaml"])
         validate_clash(overlay, dns, overlay["rules"][-1].split(",")[-1])
         before = parse(current[DNS])
-        after = adapt_dns(before, dns)
+        after = adapt_dns(before, dns, previous)
         return {MERGE: merge, DNS: current[DNS] if before == after else
                 yaml.safe_dump(after, allow_unicode=True, sort_keys=False).encode()}
 
@@ -122,7 +152,7 @@ class Clash:
             result = subprocess.run([kernel, "-t", "-d", self.directory, "-f", stream.name],
                                     capture_output=True, timeout=45)
             if result.returncode:
-                raise RuntimeError("Mihomo rejected candidate configuration")
+                raise RejectedRelease("Mihomo rejected candidate configuration")
         return runtime
 
     def start_verify(self, files, selected, tun, mode):
@@ -180,10 +210,14 @@ class Clash:
                 raise RuntimeError("Clash rewrote managed settings")
         except Exception:
             if written:
-                quit_app()
-                for k in written:
-                    atomic(self.paths[k], before[k])
-                self.start_verify(before, *args)
+                try:
+                    quit_app()
+                    for k in written:
+                        atomic(self.paths[k], before[k])
+                    self.start_verify(before, *args)
+                except Exception as exc:
+                    raise RejectedRelease("Clash rollback failed; inspect backups") from exc
+                raise RejectedRelease("Clash reload failed; restored previous overlays")
             elif not running():
                 subprocess.run(["/usr/bin/open", "-g", self.app], check=True)
             raise

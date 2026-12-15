@@ -1,11 +1,12 @@
 """Per-target state, conflict detection, rollback and deployment."""
+from datetime import datetime
 import subprocess
 import shutil
 from pathlib import Path
 import yaml
 
 from . import github
-from .clash import Clash
+from .clash import Clash, DNS, RejectedRelease, managed_dns, parse
 from .shadowrocket import Shadowrocket
 from .storage import complete, digest, history, load, save, snapshot
 
@@ -38,7 +39,23 @@ def baseline(root, cfg, checkout):
         if desired != current:
             raise RuntimeError(f"{name}: local profile differs from checkout, refusing to adopt")
         state[name] = {"local": hashes(current), "source": hashes(source), "sha": None}
+        if name == "clash":
+            state[name]["managed_dns"] = managed_dns(parse(source["clash/dns_config.yaml"]))
     save(root / "state.json", state)
+
+
+def previous_dns(repo, old, source):
+    """Upgrade hash-only v1 state using its verified immutable DNS artifact."""
+    if "managed_dns" in old:
+        return old["managed_dns"]
+    key = "clash/dns_config.yaml"
+    data = source[key]
+    if digest(data) != old["source"][key]:
+        data = github.fetch(repo, f"contents/{key}?ref={old['sha']}", True)
+    if digest(data) != old["source"][key]:
+        raise RuntimeError("Cannot verify previous DNS baseline")
+    return managed_dns(parse(data))
+
 
 
 def deploy(root, cfg, target, sha, dry=False, rollback=False, resume=False):
@@ -49,8 +66,11 @@ def deploy(root, cfg, target, sha, dry=False, rollback=False, resume=False):
     if old.get("paused") and not (resume or rollback):
         return "paused after rollback"
     current = client.current()
-    if hashes(current) != old["local"]:
+    drift = {key for key, value in hashes(current).items() if old["local"].get(key) != value}
+    if set(current) != set(old["local"]) or (drift and (rollback or drift != {DNS} or sha == old["sha"])):
         raise RuntimeError(f"{target}: local changes detected, deployment blocked")
+    if not rollback and sha == old.get("failed_sha") and not resume:
+        return f"blocked failed version {sha[:8]}; use --retry"
     if rollback:
         backups = history(root, target)
         if not backups:
@@ -68,8 +88,14 @@ def deploy(root, cfg, target, sha, dry=False, rollback=False, resume=False):
         fingerprint = hashes(source)
         if old["sha"] is None and fingerprint != old["source"]:
             return "waiting for main to match installed baseline"
-        desired = client.prepare(source, current)
-        record = {"sha": sha, "source": fingerprint, "local": hashes(desired)}
+        record = {"sha": sha, "source": fingerprint}
+        if target == "clash":
+            previous = previous_dns(cfg["repository"], old, source)
+            desired = client.prepare(source, current, previous)
+            record["managed_dns"] = managed_dns(parse(source["clash/dns_config.yaml"]))
+        else:
+            desired = client.prepare(source, current)
+        record["local"] = hashes(desired)
     if dry:
         return "would update" if desired != current else "unchanged"
     if desired == current:
@@ -78,10 +104,16 @@ def deploy(root, cfg, target, sha, dry=False, rollback=False, resume=False):
         return "unchanged"
     if not rollback and github.fetch(cfg["repository"], "commits/main")["sha"] != sha:
         raise RuntimeError("main moved; retry next poll")
-    backup = snapshot(root, target, current, old)
+    backup = snapshot(root, target, current, {**old, "local": hashes(current)})
     try:
         result = client.apply(desired, current)
-    except Exception:
+    except Exception as exc:
+        if isinstance(exc, RejectedRelease) and not rollback:
+            count = old.get("failure_count", 0) if old.get("failed_sha") == sha else 0
+            old.update(failed_sha=sha, failure_count=count + 1,
+                       failed_at=datetime.now().astimezone().isoformat(timespec="seconds"),
+                       failure_reason=str(exc))
+            save(path, state)
         if client.current() == current:
             # An unsuccessful attempt with unchanged files needs no extra snapshot.
             shutil.rmtree(backup)
@@ -106,16 +138,24 @@ def notify(message):
 def sync(root, targets, dry=False, rollback=False, resume=False):
     cfg = settings(root)
     reports, errors = [], []
-    sha = None if rollback else github.approved(cfg["repository"])
-    if not rollback and not sha:
-        return ["waiting for main CI"]
+    sha = None
+    if not rollback:
+        repo = cfg["repository"]
+        sha = github.head(repo)
+        state = load(root / "state.json")
+        needs_ci = resume or any(
+            not state[t].get("paused") and sha not in (state[t]["sha"], state[t].get("failed_sha"))
+            for t in targets
+        )
+        if needs_ci and not github.approved(repo, sha):
+            return ["waiting for main CI"]
     for target in targets:
         try:
             result = deploy(root, cfg, target, sha, dry, rollback, resume)
             reports.append(f"{target}: {result}")
         except Exception as exc:
             # Never log configuration text, credentials, or subprocess output.
-            detail = str(exc) if type(exc) is RuntimeError else type(exc).__name__
+            detail = str(exc) if type(exc) in (RuntimeError, RejectedRelease) else type(exc).__name__
             errors.append(f"{target}: {detail}")
     if errors:
         raise RuntimeError("; ".join(reports + errors))

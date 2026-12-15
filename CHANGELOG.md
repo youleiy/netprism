@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Add agent 1.1.0 with manual upgrades, diagnostics, failed commit protection,
+  three-way DNS merging, fewer GitHub requests and bounded release/log storage.
+- Publish iCloud profiles atomically, reject invalid policy groups and FINAL
+  targets, and remove the redundant exact localhost rule.
+- Check upstream Shadowrocket lists and domain coverage weekly.
+
+- Route YouTube through PLATFORM on both clients. Add home.arpa and IPv4
+  link-local direct rules to Shadowrocket and remove its separate OpenAI list.
+- Retire the manually maintained offline profile and legacy PROXY group.
+  Use `shadowrocket/shadowrocket-ruleset.conf` for Shadowrocket.
+
 - Add optional CI-gated macOS deployment with Clash verification, versioned
   Shadowrocket iCloud exports, local drift protection and rollback.
 

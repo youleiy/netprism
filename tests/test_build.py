@@ -8,41 +8,34 @@ import build
 from builder import config, shadowrocket
 
 
-def offline_route(host):
-    """Evaluate only the domain rules and fallback in the offline profile."""
-    for line in shadowrocket.SHADOWROCKET_OUTPUT.read_text().split("[Rule]\n")[1].splitlines():
-        kind, *args = line.split(",")
-        if kind == "FINAL":
-            return args[0]
-        if kind == "DOMAIN" and args[0] == host:
-            return args[1]
-        if kind == "DOMAIN-SUFFIX" and ("." + host).endswith("." + args[0]):
-            return args[1]
-        if kind == "DOMAIN-KEYWORD" and args[0] in host:
-            return args[1]
+REMOTE = "RULE-SET,https://example.org/test.list,DIRECT"
 
 
 class ProfileTests(unittest.TestCase):
     def test_routes(self):
-        for policy, hosts in {
-            "DIRECT": ["images-cn.ssl-images-amazon.com", "apple.com", "bilibili.com", "osaka.cn"],
-            "🤖 AI": ["chatgpt.com", "claude.ai", "copilot.microsoft.com", "copilot.com", "githubcopilot.com"],
-            "🧩 PLATFORM": ["gemini.google.com", "google.com", "video.google.com",
-                           "googlevideo.com", "copilot.bing.com", "other.ssl-images-amazon.com"],
-            "🛟 FALLBACK": ["unmatched.example", "telegram.org", "youtube.com", "instagram.com"],
-            "PROXY": ["cdn.akamai.net"],
-        }.items():
-            for host in hosts:
-                with self.subTest(host=host):
-                    self.assertEqual(offline_route(host), policy)
+        profile = shadowrocket.SHADOWROCKET_RULESET_OUTPUT.read_text()
+        rules = profile.split("[Rule]")[1].split("[Host]")[0].splitlines()
+        first_remote = next(i for i, line in enumerate(rules) if line.startswith("RULE-SET,"))
+        for suffix in ("localhost", "local", "lan", "home.arpa"):
+            self.assertIn(f"DOMAIN-SUFFIX,{suffix},DIRECT", rules[:first_remote])
+        self.assertIn("IP-CIDR,169.254.0.0/16,DIRECT,no-resolve", rules[:first_remote])
+        self.assertNotIn("OpenAI.list", profile)
+        self.assertIn("/YouTube/YouTube.list,🧩 PLATFORM", profile)
+        self.assertLess(profile.index("/YouTube/YouTube.list"), profile.index("category-ai-!cn.list"))
+        self.assertIn("category-ai-!cn.list,🤖 AI", profile)
+        self.assertIn("GEOSITE,youtube,🧩 PLATFORM", (config.ROOT / "clash/merge.yaml").read_text())
+
+    def test_requires_remote_rules(self):
+        with self.assertRaisesRegex(ValueError, "remote"):
+            shadowrocket.validate_profile("[Rule]\nFINAL,DIRECT", Path("test"))
 
     def test_rewrite(self):
-        for path in (shadowrocket.SHADOWROCKET_OUTPUT, shadowrocket.SHADOWROCKET_RULESET_OUTPUT):
-            patterns = [line.split()[0] for line in path.read_text().splitlines()
-                        if line.startswith("^https?")]
-            for host in ("g.cn", "www.google.cn", "gacn", "wwwXgoogle.cn"):
-                matched = any(re.match(p, f"https://{host}/test") for p in patterns)
-                self.assertEqual(matched, host in {"g.cn", "www.google.cn"})
+        path = shadowrocket.SHADOWROCKET_RULESET_OUTPUT
+        patterns = [line.split()[0] for line in path.read_text().splitlines()
+                    if line.startswith("^https?")]
+        for host in ("g.cn", "www.google.cn", "gacn", "wwwXgoogle.cn"):
+            matched = any(re.match(p, f"https://{host}/test") for p in patterns)
+            self.assertEqual(matched, host in {"g.cn", "www.google.cn"})
 
     def test_invalid_rules(self):
         for rules in ["DOMAIN,a,BAD\nFINAL,DIRECT", "DOMAIN,a,DIRECT",
@@ -50,35 +43,35 @@ class ProfileTests(unittest.TestCase):
                       "IP-CIDR,10.0.0.0/34,DIRECT\nFINAL,DIRECT",
                       "DOMAIN,a,DIRECT\nDOMAIN,A,REJECT\nFINAL,DIRECT"]:
             with self.subTest(rules=rules), self.assertRaises(ValueError):
-                shadowrocket.validate_profile("[Rule]\n" + rules, Path("test"), False)
+                shadowrocket.validate_profile(f"[Rule]\n{REMOTE}\n" + rules, Path("test"))
 
     def test_remote(self):
         for url in ["https://", "https://bad host", "ftp://host", "https://host:99999"]:
             with self.subTest(url=url), self.assertRaises(ValueError):
                 shadowrocket.validate_profile(f"[Rule]\nRULE-SET,{url},DIRECT\nFINAL,DIRECT",
-                                       Path("test"), True)
+                                       Path("test"))
 
     def test_group_reference(self):
         text = "[Proxy Group]\nAI = select,missing\n[Rule]\nFINAL,AI"
         with self.assertRaisesRegex(ValueError, "missing"):
-            shadowrocket.validate_profile(text, Path("test"), False)
+            shadowrocket.validate_profile(text, Path("test"))
 
     def test_duplicates(self):
-        result = shadowrocket.validate_profile("[Rule]\nDOMAIN,a,DIRECT\nDOMAIN,a,DIRECT\nFINAL,DIRECT",
-                                        Path("test"), False)
+        result = shadowrocket.validate_profile(f"[Rule]\nDOMAIN,a,DIRECT\nDOMAIN,a,DIRECT\n{REMOTE}\nFINAL,DIRECT",
+                                        Path("test"))
         self.assertEqual(result.count("DOMAIN,a,DIRECT"), 1)
 
     def test_shadowing(self):
         for kind in ["DOMAIN-KEYWORD", "DOMAIN-SUFFIX"]:
             with self.assertWarnsRegex(UserWarning, "test:2.*test:1"):
-                shadowrocket.validate_profile(f"[Rule]\n{kind},example,DIRECT\nDOMAIN,a.example,REJECT\nFINAL,DIRECT",
-                                       Path("test"), False)
+                shadowrocket.validate_profile(f"[Rule]\n{kind},example,DIRECT\nDOMAIN,a.example,REJECT\n{REMOTE}\nFINAL,DIRECT",
+                                       Path("test"))
 
     def test_template(self):
         template = shadowrocket.SHADOWROCKET_TEMPLATE.read_text()
         for invalid in [template + "__UNKNOWN__", template.replace("__MOBILE_DNS__", "")]:
             with self.assertRaises(ValueError):
-                shadowrocket.render_profile(invalid, config.load_shared(), False)
+                shadowrocket.render_profile(invalid, config.load_shared())
 
     def test_yaml(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -96,6 +89,6 @@ class ProfileTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "profile"
             path.write_text("old")
-            with patch.object(shadowrocket, "SHADOWROCKET_OUTPUT", path), self.assertRaises(SystemExit):
+            with patch.object(shadowrocket, "SHADOWROCKET_RULESET_OUTPUT", path), self.assertRaises(SystemExit):
                 build.build(check=True)
             self.assertEqual(path.read_text(), "old")

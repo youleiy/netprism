@@ -1,7 +1,7 @@
 # Thunder Clash Pack v3 — Cross-platform rules
 
 Edit the sources under `src/` and run `python build.py` to regenerate all
-four files. Keep subscription credentials and concrete nodes in the active
+three files. Keep subscription credentials and concrete nodes in the active
 client profiles.
 
 | Source | Purpose |
@@ -10,7 +10,7 @@ client profiles.
 | `src/shared/proxy-groups.yaml` | Region filters, group names, ordered members and automatic testing |
 | `src/shared/routing.yaml` | Default exit and named domain suffix rules |
 | `src/clash/` | Runtime, DNS template, rule providers and ordered Clash rules |
-| `src/shadowrocket/` | Common profile template, offline rules and remote Rule-Sets |
+| `src/shadowrocket/` | Profile template, local exceptions and remote Rule-Sets |
 
 Update raw URLs and local paths from `iphone/` to `shadowrocket/`, from
 `mac/` to `clash/`, and from `config/dns_config.yaml` to `clash/dns_config.yaml`.
@@ -24,15 +24,13 @@ Both clients share six groups.
 - GLOBAL-AUTO tests eligible nodes every 300 seconds when in use, with 30 ms tolerance and a 3-second timeout.
 - `🇺🇸📌 US-FIXED`: manually selected United States node for platform accounts
 - Mainland-China video routes directly without an extra selector.
-- The offline Shadowrocket profile retains `PROXY = select,🇸🇬📌 SG-FIXED` for legacy rules.
 
 Mac resolves private names locally and mainland domains through AliDNS and
 DNSPod directly. Other queries use Cloudflare with Google DNS fallback via SG-FIXED.
-Both mobile profiles use AliDNS with DNSPod fallback for local lookups and
-delegate proxied names to the selected node. Local IP rules use `no-resolve` so LAN and
+Shadowrocket uses AliDNS with DNSPod fallback for local lookups and
+delegates proxied names to the selected node. Local IP rules use `no-resolve` so LAN and
 China IP checks do not force a DNS query for a hostname. A mainland domain
-missing from the direct lists may fall through to FALLBACK, especially in
-the offline profile. Both platforms use the two AliDNS
+missing from the direct lists may fall through to FALLBACK. Both platforms use the two AliDNS
 IP endpoints for node hostnames. LAN suffixes use system DNS.
 
 ## Build
@@ -52,8 +50,6 @@ The generated files are:
 
 - `clash/dns_config.yaml` — per-subscription DNS Override
 - `clash/merge.yaml` — apply as the active Clash Verge Rev/Mihomo merge overlay
-- `shadowrocket/shadowrocket.conf` — import into Shadowrocket as a local profile or
-  use as the rule/group layer with the SSRDOG node subscription
 - `shadowrocket/shadowrocket-ruleset.conf` — compact Shadowrocket profile backed by
   maintained remote Rule-Sets, including the mainland-video aggregate (DIRECT)
 
@@ -105,9 +101,7 @@ pull requests and pushes to main.
 
 Both clients show the automatic group first, followed by regions and then
 business groups in their YAML declaration order. Change that order in
-`src/shared/proxy-groups.yaml`. The offline Shadowrocket profile appends
-the legacy `PROXY` group. Its region is set by `legacy-proxy: sg` in
-`src/shadowrocket/settings.yaml` and stays fixed when the default exit changes.
+`src/shared/proxy-groups.yaml`.
 
 Edit `src/clash/group-settings.yaml` for node inclusion, exclusion, empty
 fallback, lazy testing and failure limits. In `src/shared/dns.yaml`,
@@ -128,37 +122,20 @@ Defining a suffix alone does not add it to every client.
 
 Edit `src/clash/runtime.yaml` for runtime settings, `src/clash/dns.template.yaml`
 for Fake-IP and `src/clash/merge-policy.yaml` for providers and routing.
-Rules are evaluated from top to bottom. Messaging, social and streaming
-requests follow existing platform and direct rules before reaching FALLBACK.
-For example, Google rules can still match googlevideo.com. Mainland video
-retains its explicit direct rule.
-The Mac final rule is `MATCH,🛟 FALLBACK`, so unmatched
-traffic uses Singapore by default. After Google, Mac matches
-`category-ai-cn` to `DIRECT` before the overseas AI rules. Both iPhone
-profiles rely on general China rules for mainland AI.
-Both mobile profiles use `FINAL,🛟 FALLBACK`. To change the available exits or their
-default order, edit `business.fallback.members` in
-`src/shared/proxy-groups.yaml` and rebuild.
-The rich profile removes its legacy GitHub domain overrides so those requests
-can use the default exit. Other service rules and China/direct routing remain
-unchanged. After importing either mobile profile, select a concrete Singapore
-node in `🇸🇬📌 SG-FIXED`; select the same provider/node as Mac if you want both
-devices to share an exit. Node selections are local to each device and are not
-synchronized by these configuration files.
+Rules are evaluated from top to bottom. Both clients route Google and YouTube
+through PLATFORM before matching overseas AI. Clash uses its OpenAI GeoSite
+and AI categories. Shadowrocket uses MetaCubeX category-ai-!cn for overseas AI
+and the general China rules for mainland domains. Mainland video is direct.
 
-For iPhone, edit `src/shadowrocket/managed.rules`; it remains self-contained and is
-rendered into Shadowrocket syntax by `build.py`. The rich profile keeps its
-offline design, so the major mainland-video domain/IPv4 rules are embedded
-alongside the Gemini-to-fixed-US override.
+Unmatched traffic uses FALLBACK through MATCH on Clash and FINAL on Shadowrocket.
+Edit `business.fallback.members` in `src/shared/proxy-groups.yaml` to change
+the choices or default order. Select the same Singapore and US nodes on
+both devices if you want matching exits. Selections are local to each device.
 
-For the compact iPhone version, edit
-`src/shadowrocket/ruleset.rules`. The compact profile matches Google before the MetaCubeX overseas AI set.
-The build validates every remote
-Rule-Set URL and confirms that each referenced policy group exists before
-writing `shadowrocket/shadowrocket-ruleset.conf`.
-
-Both profiles share `src/shadowrocket/profile.template.conf`. The builder removes
-identical local rules, rejects conflicting duplicates and warns when a domain
+Edit `src/shadowrocket/profile.template.conf` and `src/shadowrocket/ruleset.rules`
+for Shadowrocket. Keep LAN rules, including home.arpa and IPv4 link-local
+addresses, before remote Rule-Sets. The builder checks URLs and group references,
+removes identical local rules, rejects conflicting duplicates and warns when a domain
 is shadowed by an earlier suffix or keyword with another policy. CI treats
 warnings as errors and checks generated files without rewriting them.
 Remote URL checks are syntactic and do not fetch lists.
@@ -175,7 +152,7 @@ files for the exact main SHA after its validate.yml push run succeeds.
 Before installing, verify the paths in `automation/deploy.yaml`. The first
 installation adopts existing profiles only if Merge, the managed DNS values
 and the highest SR-vN.conf match the checkout. Deployment stays pending until
-main matches this baseline. The offline Shadowrocket file is not deployed.
+main matches this baseline.
 
 ```bash
 python deploy.py --install
@@ -201,8 +178,11 @@ fallback-lazy-query to the app because this version does not persist them.
 A Mihomo preflight checks the candidate. Failed restarts trigger restoration
 of the previous overlays. The agent verifies rules, groups, resolvers, mode,
 TUN and existing selector choices where the selected node remains available.
-Local drift blocks updates. Compare files with the last deployed version and
-restore the intended baseline before retrying. Do not edit app databases.
+Local changes block deployment except for DNS edits on a new main commit.
+The agent compares local DNS with the previous and incoming managed fields.
+It preserves local-only keys, treats lists as a unit and stops on conflicting
+edits. For older installations it verifies the previous DNS by hash before
+using it as a baseline. Do not edit app databases.
 
 Settings, state, a private snapshot of the deployment program, logs and ten
 completed backups per client live in
@@ -211,3 +191,26 @@ to change settings. Reinstall for interval or program changes. Uninstall
 removes the job and retains data. macOS may request permission for iCloud,
 notifications or automation of Clash Verge. Check --status and agent-error.log
 if access is denied. Notifications are best effort on changes or new failures.
+
+### Agent maintenance
+
+Run `python deploy.py --status` to compare installed and checkout versions,
+deployment commits and local files. Use `python deploy.py --doctor` for
+read-only environment checks. Run `python deploy.py --upgrade` from a reviewed
+checkout to replace the installed agent while keeping settings and state.
+Profile updates never install program code. The agent retains three releases,
+30 days of deployment logs and one rotated copy of the 1 MiB error log.
+
+A rejected Clash preflight or failed restart verification blocks automatic
+retries of that commit. Fix the cause and run
+`python deploy.py --retry --target clash` or wait for a new validated commit.
+A closed app or temporary network failure can retry on the next poll.
+
+### Shadowrocket rule health
+
+The independent GitHub Actions workflow runs Mondays at 09:17 Singapore time
+and supports manual runs. Run `python rule_health.py` locally to check remote
+list availability, syntax, rule counts and sample domain matches against
+`automation/rule-health.yaml`. Review upstream changes before updating the
+expected counts or overlaps. These checks do not gate deployment or test
+routing on the phone.

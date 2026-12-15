@@ -9,6 +9,7 @@ import tempfile
 
 import yaml
 
+from . import VERSION
 from .storage import atomic
 from .sync import baseline, settings
 
@@ -49,6 +50,7 @@ def install(root, checkout):
     shutil.copyfile(checkout / "deploy.py", release / "deploy.py")
     shutil.copytree(Path(yaml.__file__).parent, release / "yaml",
                     ignore=shutil.ignore_patterns("__pycache__", "*.so"))
+    atomic(release / "VERSION", VERSION.encode())
     command = [str(python), "-I", "-B", str(release / "deploy.py")]
     subprocess.run(command + ["--version"], check=True)
     plist = {
@@ -71,10 +73,27 @@ def install(root, checkout):
         else:
             PLIST.unlink(missing_ok=True)
         raise
-    print(f"Installed {LABEL}, interval {cfg['interval']}s")
+    prune_releases(releases, release)
+    print(f"Installed {LABEL} {VERSION}, interval {cfg['interval']}s")
 
 
 def uninstall():
     unload()
     PLIST.unlink(missing_ok=True)
     print("LaunchAgent removed; local settings, state and backups retained")
+
+
+def installed_version():
+    if not PLIST.exists():
+        return None
+    command = plistlib.loads(PLIST.read_bytes())["ProgramArguments"]
+    version = Path(command[3]).parent / "VERSION"
+    return version.read_text().strip() if version.exists() else "1.0.0"
+
+
+def prune_releases(releases, active, keep=3):
+    candidates = [d for d in releases.glob("tmp*") if d != active and not d.is_symlink()
+                  and (d / "deploy.py").is_file() and (d / "deployer").is_dir()]
+    candidates.sort(key=lambda d: d.stat().st_mtime_ns, reverse=True)
+    for directory in candidates[keep - 1:]:
+        shutil.rmtree(directory)
