@@ -56,6 +56,8 @@ NetPrism 提供分流规则、策略组和 DNS 配置。你需要自备节点订
 | --- | --- |
 | `feishu.cn` 或 `zhizhenzhihe.com` | ChinaPartners → DIRECT |
 | `appsflyer.com`、`adjust.com`、`singular.net` 及其子域名 | Business → PLATFORM → US-FIXED |
+| `business.facebook.com`、`auth.meta.com`、`www.instagram.com` | Meta → PLATFORM → US-FIXED |
+| `applovin.com`、`axon.ai`、`unity.com`、`unity3d.com` 及其子域名 | Business → PLATFORM → US-FIXED |
 | `juro.com` 或 `docusign.com` | Business → PLATFORM → US-FIXED |
 | `chatgpt.com` 或 `claude.ai` | AI → SG-FIXED |
 | `www.google.com` 或 `www.youtube.com` | PLATFORM → US-FIXED |

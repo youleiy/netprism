@@ -98,13 +98,24 @@ class SharedTests(unittest.TestCase):
         from rule_health import parse_list
 
         content = (config.ROOT / "rules/Business.list").read_text()
-        index, _ = parse_list(content, 10)
+        baseline = config.load_config(config.ROOT / "automation/rule-health.yaml")["counts"]["Business.list"]
+        index, _ = parse_list(content, baseline)
         for domain in ("appsflyer.com", "adjust.com", "singular.net"):
             self.assertTrue(index.matches(domain))
             self.assertTrue(index.matches("app." + domain))
             self.assertFalse(index.matches("other" + domain))
         for host in ("test.onelink.me", "test.sng.link"):
             self.assertFalse(index.matches(host))
+
+    def test_meta_and_ad_platforms(self):
+        merge = yaml.safe_load(clash.outputs(self.shared)[clash.CLASH_MERGE_OUTPUT])
+        rules = merge["rules"]
+        self.assertLess(rules.index("GEOSITE,category-ai-!cn,🤖 AI"),
+                        rules.index("GEOSITE,meta,🧩 PLATFORM"))
+        self.assertIn("/classical/meta.list,🧩 PLATFORM", self.profile())
+        entries = (config.ROOT / "rules/Business.list").read_text().splitlines()
+        for domain in ("applovin.com", "axon.ai", "unity.com", "unity3d.com"):
+            self.assertIn(f"DOMAIN-SUFFIX,{domain}", entries)
 
     def test_partner_priority(self):
         merge = yaml.safe_load(clash.outputs(self.shared)[clash.CLASH_MERGE_OUTPUT])

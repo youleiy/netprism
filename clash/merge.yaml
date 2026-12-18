@@ -179,7 +179,7 @@ rules:
   - GEOSITE,apple,DIRECT
 
   # Platform
-  - GEOSITE,facebook,🧩 PLATFORM
+  - GEOSITE,meta,🧩 PLATFORM
   - GEOSITE,tiktok,🧩 PLATFORM
   - GEOSITE,microsoft,🧩 PLATFORM
   - GEOSITE,linkedin,🧩 PLATFORM

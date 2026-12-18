@@ -79,7 +79,7 @@ rules:
   - GEOSITE,apple,DIRECT
 
   # Platform
-  - GEOSITE,facebook,@platform
+  - GEOSITE,meta,@platform
   - GEOSITE,tiktok,@platform
   - GEOSITE,microsoft,@platform
   - GEOSITE,linkedin,@platform

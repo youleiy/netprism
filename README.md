@@ -11,7 +11,7 @@ client profiles.
 | `src/shared/dns.yaml` | Direct and node resolvers for both clients, overseas resolvers for Clash |
 | `src/shared/proxy-groups.yaml` | Region filters, group names, ordered members and automatic testing |
 | `rules/ChinaPartners.list` | Chinese partner domains routed DIRECT on both clients |
-| `rules/Business.list` | E-signature services and MMP platforms routed through PLATFORM on both clients |
+| `rules/Business.list` | E-signature services, MMP platforms, AppLovin and Unity Ads routed through PLATFORM on both clients |
 | `src/shared/routing.yaml` | Default exit and named domain suffix rules |
 | `src/clash/` | Runtime, DNS template, rule providers and ordered Clash rules |
 | `src/shadowrocket/` | Profile template, local exceptions and remote Rule-Sets |
