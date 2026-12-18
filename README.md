@@ -11,13 +11,14 @@ client profiles.
 | `src/shared/dns.yaml` | Direct and node resolvers for both clients, overseas resolvers for Clash |
 | `src/shared/proxy-groups.yaml` | Region filters, group names, ordered members and automatic testing |
 | `rules/ChinaPartners.list` | Chinese partner domains routed DIRECT on both clients |
-| `rules/Business.list` | Electronic signature services routed through PLATFORM on both clients |
+| `rules/Business.list` | E-signature services and MMP platforms routed through PLATFORM on both clients |
 | `src/shared/routing.yaml` | Default exit and named domain suffix rules |
 | `src/clash/` | Runtime, DNS template, rule providers and ordered Clash rules |
 | `src/shadowrocket/` | Profile template, local exceptions and remote Rule-Sets |
 
-Both clients load the two lists directly from GitHub Raw. Add one
-`DOMAIN-SUFFIX,example.com` per line to the appropriate list and merge to
+Both clients load the two lists directly from GitHub Raw. Use
+`DOMAIN-SUFFIX,example.com` for a domain and its subdomains or
+`DOMAIN,host.example.com` for a single host. Merge changes to
 `main`. Clash refreshes both providers daily. Shadowrocket uses the same URLs
 as RULE-SETs. ChinaPartners takes priority over Business.
 
@@ -29,7 +30,7 @@ Both clients share six groups.
 - `🇸🇬📌 SG-FIXED`: manually selected Singapore node for overseas non-Google AI and, by default, unmatched traffic
 - `🛟 FALLBACK` handles unmatched traffic through `🇸🇬📌 SG-FIXED` by default. Select `🌍 GLOBAL-AUTO` or `🇺🇸📌 US-FIXED` manually to change that exit.
 - `🤖 AI`: business policy for overseas non-Google AI with `🇸🇬📌 SG-FIXED` as its only upstream
-- `🧩 PLATFORM`: Google (including Gemini), Meta, Microsoft and X platform services, through `🇺🇸📌 US-FIXED`
+- `🧩 PLATFORM`: Google (including Gemini), Meta, TikTok, LinkedIn, Microsoft and X platform services, through `🇺🇸📌 US-FIXED`
 - GLOBAL-AUTO tests eligible nodes every 300 seconds when in use, with 30 ms tolerance and a 3-second timeout.
 - `🇺🇸📌 US-FIXED`: manually selected United States node for platform accounts
 - Mainland-China video routes directly without an extra selector.
