@@ -110,8 +110,11 @@ class SharedTests(unittest.TestCase):
     def test_meta_and_ad_platforms(self):
         merge = yaml.safe_load(clash.outputs(self.shared)[clash.CLASH_MERGE_OUTPUT])
         rules = merge["rules"]
-        self.assertLess(rules.index("GEOSITE,category-ai-!cn,🤖 AI"),
-                        rules.index("GEOSITE,meta,🧩 PLATFORM"))
+        self.assertIn("GEOSITE,meta,🧩 PLATFORM", rules)
+        for lines in (rules, self.profile().splitlines()):
+            platform = [i for i, r in enumerate(lines) if r.endswith(",🧩 PLATFORM")]
+            ai = [i for i, r in enumerate(lines) if r.endswith(",🤖 AI")]
+            self.assertLess(max(platform), min(ai))
         self.assertIn("/classical/meta.list,🧩 PLATFORM", self.profile())
         entries = (config.ROOT / "rules/Business.list").read_text().splitlines()
         for domain in ("applovin.com", "axon.ai", "unity.com", "unity3d.com"):

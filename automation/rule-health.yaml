@@ -22,7 +22,7 @@ counts:
 domains:
   platform: [google.com, gemini.google.com, youtube.com, youtu.be, ytimg.com,
              googlevideo.com, youtubei.googleapis.com, instagram.com,
-             business.facebook.com, adsmanager.facebook.com, auth.meta.com, business.meta.com,
+             business.facebook.com, adsmanager.facebook.com, auth.meta.com, meta.ai, copilot.microsoft.com, business.meta.com,
              graph.instagram.com, scontent.cdninstagram.com, threads.net,
              dash.applovin.com, ads.axon.ai, cloud.unity.com, dashboard.unity3d.com, unityads.unity3d.com,
              www.tiktok.com, ads.tiktok.com, business.tiktok.com, business-api.tiktok.com,
@@ -30,7 +30,7 @@ domains:
              whatsapp.com, microsoft.com, x.com, docusign.com, juro.com,
              appsflyer.com, adjust.com, singular.net, app.appsflyer.com, app.adjust.com,
              hq1.appsflyer.com, suite.adjust.com, app.singular.net]
-  ai: [meta.ai, chatgpt.com, api.openai.com, auth.openai.com, oaistatic.com,
+  ai: [chatgpt.com, api.openai.com, auth.openai.com, oaistatic.com,
        oaiusercontent.com, claude.ai, anthropic.com]
   DIRECT: [zhizhenzhihe.com, feishu.cn, feishucdn.com, doubao.com, doubaocdn.com,
            workbuddy.cn, codebuddy.cn, copilot.tencent.com, copilot-invite.tencent.com,
@@ -42,6 +42,7 @@ domains:
 # Intentional matches by later sets with a different target.
 overlaps:
   gemini.google.com: [ai]
-  meta.ai: [platform]
+  meta.ai: [ai]
+  copilot.microsoft.com: [ai]
   linkedin.cn: [DIRECT]
   licdn.cn: [DIRECT]

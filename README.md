@@ -27,9 +27,9 @@ Update raw URLs and local paths from `iphone/` to `shadowrocket/`, from
 
 Both clients share six groups.
 
-- `🇸🇬📌 SG-FIXED`: manually selected Singapore node for overseas non-Google AI and, by default, unmatched traffic
+- `🇸🇬📌 SG-FIXED`: manually selected Singapore node for overseas AI outside PLATFORM and, by default, unmatched traffic
 - `🛟 FALLBACK` handles unmatched traffic through `🇸🇬📌 SG-FIXED` by default. Select `🌍 GLOBAL-AUTO` or `🇺🇸📌 US-FIXED` manually to change that exit.
-- `🤖 AI`: business policy for overseas non-Google AI with `🇸🇬📌 SG-FIXED` as its only upstream
+- `🤖 AI`: business policy for overseas AI outside PLATFORM with `🇸🇬📌 SG-FIXED` as its only upstream
 - `🧩 PLATFORM`: Google (including Gemini), Meta, TikTok, LinkedIn, Microsoft and X platform services, through `🇺🇸📌 US-FIXED`
 - GLOBAL-AUTO tests eligible nodes every 300 seconds when in use, with 30 ms tolerance and a 3-second timeout.
 - `🇺🇸📌 US-FIXED`: manually selected United States node for platform accounts
@@ -80,14 +80,14 @@ Merge supplies the complete proxy group list. Leave the default script in place.
    Rule Providers, and Mac rules; it intentionally does not contain `dns:`.
 5. Activate the profile with the default global script.
 6. In `🇸🇬📌 SG-FIXED`, manually select a concrete Singapore node. Overseas
-   non-Google AI and, by default, unmatched traffic share this selection, saved by
+   AI outside PLATFORM and, by default, unmatched traffic share this selection, saved by
    `profile.store-selected`.
    This group does not automatically switch on latency or failure; change it
    manually when needed. A provider can still change a node's public exit IP.
 7. In `🇺🇸📌 US-FIXED`, manually select a concrete US node on each device.
    Changing FALLBACK does not change AI or PLATFORM. Reapply the generated profiles after updates.
 8. Confirm that Google (including Gemini) uses `🧩 PLATFORM`, mainland AI
-   uses `DIRECT`, overseas non-Google AI uses `🤖 AI`, and `MATCH` uses
+   uses `DIRECT`, overseas AI outside PLATFORM uses `🤖 AI`, and `MATCH` uses
    `🛟 FALLBACK`.
 
 
@@ -132,8 +132,8 @@ Defining a suffix alone does not add it to every client.
 
 Edit `src/clash/runtime.yaml` for runtime settings, `src/clash/dns.template.yaml`
 for Fake-IP and `src/clash/merge-policy.yaml` for providers and routing.
-Rules are evaluated from top to bottom. Both clients route Google and YouTube
-through PLATFORM before matching overseas AI. Clash uses its OpenAI GeoSite
+Rules are evaluated from top to bottom. Both clients evaluate all PLATFORM rules before AI.
+Gemini and Meta AI use PLATFORM. ChatGPT and Claude use AI. Clash uses its OpenAI GeoSite
 and AI categories. Shadowrocket uses MetaCubeX category-ai-!cn for overseas AI
 and the general China rules for mainland domains. Mainland video is direct.
 

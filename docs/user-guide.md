@@ -46,7 +46,7 @@ NetPrism 提供分流规则、策略组和 DNS 配置。你需要自备节点订
 | `FALLBACK` | 默认 `SG-FIXED`，也可选 `GLOBAL-AUTO` 或 `US-FIXED` | 未匹配其他规则的流量 |
 | `GLOBAL-AUTO` | 按需在 `FALLBACK` 中选用 | 使用时定期测速，自动选节点 |
 
-只调整 `FALLBACK` 不会改变 `AI` 和 `PLATFORM`。固定节点超时时，需在对应的固定组里手动换节点。
+两端优先匹配 `PLATFORM`，再匹配 `AI`。只调整 `FALLBACK` 不会改变 `AI` 和 `PLATFORM`。固定节点超时时，需在对应的固定组里手动换节点。
 
 ## 验证分流
 
@@ -59,6 +59,7 @@ NetPrism 提供分流规则、策略组和 DNS 配置。你需要自备节点订
 | `business.facebook.com`、`auth.meta.com`、`www.instagram.com` | Meta → PLATFORM → US-FIXED |
 | `applovin.com`、`axon.ai`、`unity.com`、`unity3d.com` 及其子域名 | Business → PLATFORM → US-FIXED |
 | `juro.com` 或 `docusign.com` | Business → PLATFORM → US-FIXED |
+| `gemini.google.com`、`meta.ai`、`copilot.microsoft.com` | PLATFORM → US-FIXED |
 | `chatgpt.com` 或 `claude.ai` | AI → SG-FIXED |
 | `www.google.com` 或 `www.youtube.com` | PLATFORM → US-FIXED |
 
