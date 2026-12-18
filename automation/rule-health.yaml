@@ -1,5 +1,6 @@
 # Baselines used to flag changes outside 50% to 200% of the reviewed size.
 counts:
+  Business.list: 7
   private.list: 133
   ChinaMedia.list: 440
   Google.list: 698

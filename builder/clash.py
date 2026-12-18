@@ -86,17 +86,6 @@ def clash_dns(shared):
 def outputs(shared):
     runtime = (CLASH / "runtime.yaml").read_text(encoding="utf-8-sig").rstrip()
     policy = (CLASH / "merge-policy.yaml").read_text(encoding="utf-8")
-    if shared.business_url:
-        provider = f"""rule-providers:
-  business:
-    type: http
-    behavior: classical
-    format: text
-    url: '{shared.business_url}'
-    path: ./ruleset/business.list
-    interval: 86400
-"""
-        policy = policy.replace("rule-providers:", provider, 1)
     merge = runtime + "\n\n" + fill_blocks(shared.rules(policy), GROUPS=clash_groups(shared))
     dns = clash_dns(shared)
     validate_clash(yaml.load(merge, Loader=ConfigLoader), yaml.load(dns, Loader=ConfigLoader),

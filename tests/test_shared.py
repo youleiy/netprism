@@ -73,25 +73,21 @@ class SharedTests(unittest.TestCase):
         self.assertIn("MATCH,🇺🇸📌 US-FIXED", merge)
         self.assertIn("FINAL,🇺🇸📌 US-FIXED", profile)
 
+    def test_business_list(self):
+        lines = (config.ROOT / "rules/Business.list").read_text().splitlines()
+        rules = [line for line in lines if line and not line.startswith("#")]
+        self.assertTrue(rules)
+        self.assertEqual(len(rules), len(set(rules)))
+        for rule in rules:
+            self.assertRegex(rule, r"^DOMAIN-SUFFIX,(?:[a-z0-9-]+\.)+[a-z]{2,}$")
+
     def test_remote_business_rules(self):
-        url = "https://raw.githubusercontent.com/example/project/main/rules/Business.list"
-        routing = config.load_config(config.SHARED / "routing.yaml")
-        routing["business_url"] = url
-        self.shared = config.Shared(config.load_config(config.SHARED / "proxy-groups.yaml"),
-                                    routing, config.load_config(config.DNS_CONFIG))
+        url = "https://raw.githubusercontent.com/youleiy/netprism/main/rules/Business.list"
         merge = yaml.safe_load(clash.outputs(self.shared)[clash.CLASH_MERGE_OUTPUT])
         provider = merge["rule-providers"]["business"]
         self.assertEqual((provider["url"], provider["behavior"], provider["format"]), (url, "classical", "text"))
         self.assertIn("RULE-SET,business,🧩 PLATFORM", merge["rules"])
         self.assertIn(f"RULE-SET,{url},🧩 PLATFORM", self.profile().splitlines())
-
-    def test_business_rules_share_platform(self):
-        self.shared.business_url = None
-        self.shared.business_rules = ["DOMAIN-SUFFIX,sign.example", "DOMAIN-SUFFIX,contract.example"]
-        for output in (clash.outputs(self.shared)[clash.CLASH_MERGE_OUTPUT], self.profile()):
-            for rule in self.shared.business_rules:
-                self.assertEqual(output.count(f"{rule},🧩 PLATFORM"), 1)
-                self.assertLess(output.index(rule), output.index("GEOIP,CN,"))
 
     def test_invalid_policy(self):
         with self.assertRaisesRegex(ValueError, "Unknown shared policy"):

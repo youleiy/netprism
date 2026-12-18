@@ -98,8 +98,6 @@ def check_domains(ordered, default, spec, policy):
 def main():
     spec = load_config(ROOT / "automation/rule-health.yaml")
     shared = load_shared()
-    if shared.business_url:
-        spec["counts"]["Business.list"] = len(shared.business_rules)
     profile = SHADOWROCKET_RULESET_OUTPUT.read_text(encoding="utf-8")
     rules = profile.split("[Rule]")[1].split("[Host]")[0]
     ordered, errors = [], []

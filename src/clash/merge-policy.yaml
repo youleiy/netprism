@@ -13,6 +13,14 @@ proxy-groups:
 # Providers without an equivalent GEOSITE category.
 
 rule-providers:
+  business:
+    type: http
+    behavior: classical
+    format: text
+    url: 'https://raw.githubusercontent.com/youleiy/netprism/main/rules/Business.list'
+    path: ./ruleset/business.list
+    interval: 86400
+
   china-media:
     type: http
     behavior: classical
@@ -70,7 +78,7 @@ rules:
   - GEOSITE,amazon,@platform
   - GEOSITE,steam,@platform
   - GEOSITE,adobe,@platform
-  - @business
+  - RULE-SET,business,@platform
 
   # Remaining direct domains ---------------------------------------------------
   - RULE-SET,direct,DIRECT

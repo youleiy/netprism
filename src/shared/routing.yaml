@@ -1,5 +1,4 @@
 default: fallback
-business_url: https://raw.githubusercontent.com/youleiy/netprism/main/rules/Business.list
 # Each client inserts these rules at its existing priority.
 suffixes:
   local: [zhizhenzhihe.com, DIRECT]

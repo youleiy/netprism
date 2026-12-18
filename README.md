@@ -16,8 +16,7 @@ client profiles.
 Both clients load [Business.list](https://raw.githubusercontent.com/youleiy/netprism/main/rules/Business.list) directly from GitHub Raw.
 Add one `DOMAIN-SUFFIX,example.com` per line in `rules/Business.list` and merge
 to `main`. Clash refreshes its classical text provider daily. Shadowrocket uses
-the same URL as a RULE-SET. To embed the list for offline use, set `business_url`
-to null in `src/shared/routing.yaml` and rebuild both profiles.
+the same URL as a RULE-SET.
 
 Update raw URLs and local paths from `iphone/` to `shadowrocket/`, from
 `mac/` to `clash/`, and from `config/dns_config.yaml` to `clash/dns_config.yaml`.
@@ -222,3 +221,10 @@ list availability, syntax, rule counts and sample domain matches against
 `automation/rule-health.yaml`. Review upstream changes before updating the
 expected counts or overlaps. These checks do not gate deployment or test
 routing on the phone.
+
+## Copyright
+
+Copyright © 2026 youleiy. All rights reserved.
+
+This notice covers original NetPrism content. Third-party projects and rule
+sets remain subject to their respective licenses.
