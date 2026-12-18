@@ -28,7 +28,7 @@ domains:
            workbuddy.cn, codebuddy.cn, copilot.tencent.com, copilot-invite.tencent.com,
            work.weixin.qq.com, meeting.tencent.com, docs.qq.com, dingtalk.com,
            router.home.arpa, printer.lan, nas.local, localhost, apple.com, bilibili.com,
-           deepseek.com, doubao.com]
+           deepseek.com]
   fallback: [telegram.org, netflix.com, spotify.com]
 
 # Intentional matches by later sets with a different target.
