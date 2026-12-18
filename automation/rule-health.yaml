@@ -1,6 +1,6 @@
 # Baselines used to flag changes outside 50% to 200% of the reviewed size.
 counts:
-  Business.list: 7
+  Business.list: 10
   ChinaPartners.list: 13
   private.list: 133
   ChinaMedia.list: 440
@@ -24,7 +24,8 @@ domains:
              googlevideo.com, youtubei.googleapis.com, instagram.com,
              www.tiktok.com, ads.tiktok.com, business.tiktok.com, business-api.tiktok.com,
              www.linkedin.com, linkedin.cn, static.licdn.com, licdn.cn, lnkd.in,
-             whatsapp.com, microsoft.com, x.com, docusign.com, juro.com]
+             whatsapp.com, microsoft.com, x.com, docusign.com, juro.com,
+             hq1.appsflyer.com, suite.adjust.com, app.singular.net]
   ai: [chatgpt.com, api.openai.com, auth.openai.com, oaistatic.com,
        oaiusercontent.com, claude.ai, anthropic.com]
   DIRECT: [zhizhenzhihe.com, feishu.cn, feishucdn.com, doubao.com, doubaocdn.com,

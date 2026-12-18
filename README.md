@@ -11,13 +11,15 @@ client profiles.
 | `src/shared/dns.yaml` | Direct and node resolvers for both clients, overseas resolvers for Clash |
 | `src/shared/proxy-groups.yaml` | Region filters, group names, ordered members and automatic testing |
 | `rules/ChinaPartners.list` | Chinese partner domains routed DIRECT on both clients |
-| `rules/Business.list` | Electronic signature services routed through PLATFORM on both clients |
+| `rules/Business.list` | E-signature services and MMP dashboards routed through PLATFORM on both clients |
 | `src/shared/routing.yaml` | Default exit and named domain suffix rules |
 | `src/clash/` | Runtime, DNS template, rule providers and ordered Clash rules |
 | `src/shadowrocket/` | Profile template, local exceptions and remote Rule-Sets |
 
-Both clients load the two lists directly from GitHub Raw. Add one
-`DOMAIN-SUFFIX,example.com` per line to the appropriate list and merge to
+Both clients load the two lists directly from GitHub Raw. Use
+`DOMAIN-SUFFIX,example.com` for a domain and its subdomains or
+`DOMAIN,host.example.com` for a single host. Keep MMP dashboard entries exact
+to avoid routing attribution links through PLATFORM. Merge changes to
 `main`. Clash refreshes both providers daily. Shadowrocket uses the same URLs
 as RULE-SETs. ChinaPartners takes priority over Business.
 

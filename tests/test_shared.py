@@ -85,7 +85,7 @@ class SharedTests(unittest.TestCase):
             rules = [line for line in lines if line and not line.startswith("#")]
             self.assertTrue(rules)
             for rule in rules:
-                self.assertRegex(rule, r"^DOMAIN-SUFFIX,(?:[a-z0-9-]+\.)+[a-z]{2,}$")
+                self.assertRegex(rule, r"^DOMAIN(?:-SUFFIX)?,(?:[a-z0-9-]+\.)+[a-z]{2,}$")
                 self.assertNotIn(rule, seen)
                 seen.add(rule)
             provider = merge["rule-providers"][key]
@@ -93,6 +93,17 @@ class SharedTests(unittest.TestCase):
                              (url, "classical", "text"))
             self.assertIn(f"RULE-SET,{key},{target}", merge["rules"])
             self.assertIn(f"RULE-SET,{url},{target}", profile)
+
+    def test_mmp_dashboard_scope(self):
+        from rule_health import parse_list
+
+        content = (config.ROOT / "rules/Business.list").read_text()
+        index, _ = parse_list(content, 10)
+        for host in ("hq1.appsflyer.com", "suite.adjust.com", "app.singular.net"):
+            self.assertIn(host, index.exact)
+            self.assertFalse(index.matches("test." + host))
+        for host in ("app.appsflyer.com", "app.adjust.com", "test.onelink.me", "test.sng.link"):
+            self.assertFalse(index.matches(host))
 
     def test_partner_priority(self):
         merge = yaml.safe_load(clash.outputs(self.shared)[clash.CLASH_MERGE_OUTPUT])

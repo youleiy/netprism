@@ -14,3 +14,8 @@ DOMAIN-SUFFIX,pandadoc.com
 # Adobe Acrobat Sign
 DOMAIN-SUFFIX,adobesign.com
 DOMAIN-SUFFIX,echosign.com
+
+# Mobile Measurement Partners (dashboard hosts only)
+DOMAIN,hq1.appsflyer.com
+DOMAIN,suite.adjust.com
+DOMAIN,app.singular.net
