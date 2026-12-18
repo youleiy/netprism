@@ -1,2 +1,22 @@
+# Business Partners
 DOMAIN-SUFFIX,zhizhenzhihe.com
+
+# ByteDance / Feishu / Doubao
 DOMAIN-SUFFIX,feishu.cn
+DOMAIN-SUFFIX,feishucdn.com
+DOMAIN-SUFFIX,doubao.com
+DOMAIN-SUFFIX,doubaocdn.com
+
+# Tencent / WorkBuddy
+DOMAIN-SUFFIX,workbuddy.cn
+DOMAIN-SUFFIX,codebuddy.cn
+DOMAIN-SUFFIX,copilot.tencent.com
+DOMAIN-SUFFIX,copilot-invite.tencent.com
+
+# Tencent / Enterprise
+DOMAIN-SUFFIX,work.weixin.qq.com
+DOMAIN-SUFFIX,meeting.tencent.com
+DOMAIN-SUFFIX,docs.qq.com
+
+# Alibaba
+DOMAIN-SUFFIX,dingtalk.com
