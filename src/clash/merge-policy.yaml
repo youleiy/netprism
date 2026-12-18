@@ -13,6 +13,22 @@ proxy-groups:
 # Providers without an equivalent GEOSITE category.
 
 rule-providers:
+  china-partners:
+    type: http
+    behavior: classical
+    format: text
+    url: 'https://raw.githubusercontent.com/youleiy/netprism/main/rules/ChinaPartners.list'
+    path: ./ruleset/china-partners.list
+    interval: 86400
+
+  business:
+    type: http
+    behavior: classical
+    format: text
+    url: 'https://raw.githubusercontent.com/youleiy/netprism/main/rules/Business.list'
+    path: ./ruleset/business.list
+    interval: 86400
+
   china-media:
     type: http
     behavior: classical
@@ -57,7 +73,7 @@ rules:
   - RULE-SET,applications,DIRECT
   - GEOSITE,private,DIRECT
   - GEOIP,LAN,DIRECT,no-resolve
-  - @suffix:local
+  - RULE-SET,china-partners,DIRECT
 
   # Apple
   - GEOSITE,apple,DIRECT
@@ -70,9 +86,7 @@ rules:
   - GEOSITE,amazon,@platform
   - GEOSITE,steam,@platform
   - GEOSITE,adobe,@platform
-  - @suffix:docusign
-  - @suffix:docusign-net
-  - @suffix:juro
+  - RULE-SET,business,@platform
 
   # Remaining direct domains ---------------------------------------------------
   - RULE-SET,direct,DIRECT

@@ -62,16 +62,44 @@ class SharedTests(unittest.TestCase):
         self.assertIn(f"🧩 PLATFORM = select,{us}\n", profile)
 
     def test_suffix_scope_and_fallback(self):
-        self.shared.suffixes["docusign"] = ["test.example", "ai"]
+        self.shared.suffixes["local"] = ["test.example", "ai"]
         self.shared.names["default"] = self.shared.policy("us")
         merge = clash.outputs(self.shared)[clash.CLASH_MERGE_OUTPUT]
         profile = self.profile()
         rule = "DOMAIN-SUFFIX,test.example,🤖 AI"
-        self.assertIn(rule, merge)
-        self.assertIn(rule, profile)
+        self.assertEqual(self.shared.rules("@suffix:local"), rule)
         self.assertNotIn("PROXY = select,", profile)
         self.assertIn("MATCH,🇺🇸📌 US-FIXED", merge)
         self.assertIn("FINAL,🇺🇸📌 US-FIXED", profile)
+
+    def test_shared_rule_lists(self):
+        merge = yaml.safe_load(clash.outputs(self.shared)[clash.CLASH_MERGE_OUTPUT])
+        profile = self.profile().splitlines()
+        seen = set()
+        for name, key, target in [
+            ("ChinaPartners", "china-partners", "DIRECT"),
+            ("Business", "business", "🧩 PLATFORM"),
+        ]:
+            url = f"https://raw.githubusercontent.com/youleiy/netprism/main/rules/{name}.list"
+            lines = (config.ROOT / "rules" / f"{name}.list").read_text().splitlines()
+            rules = [line for line in lines if line and not line.startswith("#")]
+            self.assertTrue(rules)
+            for rule in rules:
+                self.assertRegex(rule, r"^DOMAIN-SUFFIX,(?:[a-z0-9-]+\.)+[a-z]{2,}$")
+                self.assertNotIn(rule, seen)
+                seen.add(rule)
+            provider = merge["rule-providers"][key]
+            self.assertEqual((provider["url"], provider["behavior"], provider["format"]),
+                             (url, "classical", "text"))
+            self.assertIn(f"RULE-SET,{key},{target}", merge["rules"])
+            self.assertIn(f"RULE-SET,{url},{target}", profile)
+
+    def test_partner_priority(self):
+        merge = yaml.safe_load(clash.outputs(self.shared)[clash.CLASH_MERGE_OUTPUT])
+        self.assertLess(merge["rules"].index("RULE-SET,china-partners,DIRECT"),
+                        merge["rules"].index("RULE-SET,business,🧩 PLATFORM"))
+        profile = self.profile()
+        self.assertLess(profile.index("ChinaPartners.list,DIRECT"), profile.index("Business.list,"))
 
     def test_invalid_policy(self):
         with self.assertRaisesRegex(ValueError, "Unknown shared policy"):

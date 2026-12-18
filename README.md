@@ -1,6 +1,6 @@
-# Thunder Clash Pack v3 — Cross-platform rules
+# NetPrism — Cross-platform rules
 
-Edit the sources under `src/` and run `python build.py` to regenerate all
+Edit the sources under `src/` and `rules/` and run `python build.py` to regenerate all
 three files. Keep subscription credentials and concrete nodes in the active
 client profiles.
 
@@ -8,9 +8,16 @@ client profiles.
 |---|---|
 | `src/shared/dns.yaml` | Direct and node resolvers for both clients, overseas resolvers for Clash |
 | `src/shared/proxy-groups.yaml` | Region filters, group names, ordered members and automatic testing |
+| `rules/ChinaPartners.list` | Chinese partner domains routed DIRECT on both clients |
+| `rules/Business.list` | Electronic signature services routed through PLATFORM on both clients |
 | `src/shared/routing.yaml` | Default exit and named domain suffix rules |
 | `src/clash/` | Runtime, DNS template, rule providers and ordered Clash rules |
 | `src/shadowrocket/` | Profile template, local exceptions and remote Rule-Sets |
+
+Both clients load the two lists directly from GitHub Raw. Add one
+`DOMAIN-SUFFIX,example.com` per line to the appropriate list and merge to
+`main`. Clash refreshes both providers daily. Shadowrocket uses the same URLs
+as RULE-SETs. ChinaPartners takes priority over Business.
 
 Update raw URLs and local paths from `iphone/` to `shadowrocket/`, from
 `mac/` to `clash/`, and from `config/dns_config.yaml` to `clash/dns_config.yaml`.
@@ -215,3 +222,10 @@ list availability, syntax, rule counts and sample domain matches against
 `automation/rule-health.yaml`. Review upstream changes before updating the
 expected counts or overlaps. These checks do not gate deployment or test
 routing on the phone.
+
+## Copyright
+
+Copyright © 2026 youleiy. All rights reserved.
+
+This notice covers original NetPrism content. Third-party projects and rule
+sets remain subject to their respective licenses.
