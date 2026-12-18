@@ -184,7 +184,6 @@ rules:
   - GEOSITE,twitter,🧩 PLATFORM
   - GEOSITE,paypal,🧩 PLATFORM
   - GEOSITE,amazon,🧩 PLATFORM
-  - GEOSITE,steam,🧩 PLATFORM
   - GEOSITE,adobe,🧩 PLATFORM
   - RULE-SET,business,🧩 PLATFORM
 

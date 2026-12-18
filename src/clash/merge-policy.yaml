@@ -84,7 +84,6 @@ rules:
   - GEOSITE,twitter,@platform
   - GEOSITE,paypal,@platform
   - GEOSITE,amazon,@platform
-  - GEOSITE,steam,@platform
   - GEOSITE,adobe,@platform
   - RULE-SET,business,@platform
 
