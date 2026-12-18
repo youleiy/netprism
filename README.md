@@ -133,9 +133,9 @@ Defining a suffix alone does not add it to every client.
 Edit `src/clash/runtime.yaml` for runtime settings, `src/clash/dns.template.yaml`
 for Fake-IP and `src/clash/merge-policy.yaml` for providers and routing.
 Rules are evaluated from top to bottom. Both clients evaluate all PLATFORM rules before AI.
-Gemini and Meta AI use PLATFORM. ChatGPT and Claude use AI. Clash uses its OpenAI GeoSite
-and AI categories. Shadowrocket uses MetaCubeX category-ai-!cn for overseas AI
-and the general China rules for mainland domains. Mainland video is direct.
+Gemini and Meta AI use PLATFORM. ChatGPT and Claude use AI. Both clients use only
+`category-ai-!cn` for AI. Mainland services rely on ChinaPartners and the
+general direct rules. Mainland video is direct.
 
 Unmatched traffic uses FALLBACK through MATCH on Clash and FINAL on Shadowrocket.
 Edit `business.fallback.members` in `src/shared/proxy-groups.yaml` to change
@@ -222,7 +222,10 @@ A closed app or temporary network failure can retry on the next poll.
 The independent GitHub Actions workflow runs Mondays at 09:17 Singapore time
 and supports manual runs. Run `python rule_health.py` locally to check remote
 list availability, syntax, rule counts and sample domain matches against
-`automation/rule-health.yaml`. Review upstream changes before updating the
+`automation/rule-health.yaml`. The same run checks that every rule in the upstream
+`openai.list` and `anthropic.list` appears verbatim in `category-ai-!cn.list`,
+including regular expressions. Missing entries or unavailable sources fail the
+check. Review upstream changes before updating the
 expected counts or overlaps. These checks do not gate deployment or test
 routing on the phone.
 

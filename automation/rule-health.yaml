@@ -6,7 +6,7 @@ counts:
   ChinaMedia.list: 440
   Google.list: 698
   YouTube.list: 190
-  category-ai-!cn.list: 238
+  category-ai-!cn.list: 242
   apple.list: 1673
   meta.list: 557
   TikTok.list: 35
@@ -17,6 +17,11 @@ counts:
   Amazon.list: 205
   Adobe.list: 137
   cn.list: 110177
+
+# Check-only siblings of category-ai-!cn.list, never loaded by the clients.
+ai_sources:
+  openai.list: 30
+  anthropic.list: 21
 
 # Expected first match for domain requests, before any client-specific modules.
 domains:

@@ -179,9 +179,6 @@ rules:
   - RULE-SET,business,🧩 PLATFORM
 
   # AI
-  - GEOSITE,category-ai-cn,DIRECT
-  - GEOSITE,anthropic,🤖 AI
-  - GEOSITE,openai,🤖 AI
   - GEOSITE,category-ai-!cn,🤖 AI
 
   # Apple

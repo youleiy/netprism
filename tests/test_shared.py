@@ -114,6 +114,8 @@ class SharedTests(unittest.TestCase):
         for lines in (rules, self.profile().splitlines()):
             platform = [i for i, r in enumerate(lines) if r.endswith(",🧩 PLATFORM")]
             ai = [i for i, r in enumerate(lines) if r.endswith(",🤖 AI")]
+            self.assertEqual(len(ai), 1)
+            self.assertIn("category-ai-!cn", lines[ai[0]])
             self.assertLess(max(platform), min(ai))
         self.assertIn("/classical/meta.list,🧩 PLATFORM", self.profile())
         entries = (config.ROOT / "rules/Business.list").read_text().splitlines()

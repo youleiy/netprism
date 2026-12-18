@@ -1,3 +1,4 @@
+from concurrent.futures import Future
 from datetime import datetime
 import json
 from pathlib import Path
@@ -8,7 +9,7 @@ from unittest.mock import patch
 from builder import config, shadowrocket
 from builder.validation import validate_graph
 from deployer import agent, storage
-from rule_health import check_domains, parse_list
+from rule_health import check_ai_coverage, check_domains, parse_list
 
 
 class Checks(unittest.TestCase):
@@ -45,6 +46,25 @@ class Checks(unittest.TestCase):
                 parse_list(content, 1)
         with self.assertRaisesRegex(ValueError, "count"):
             parse_list("DOMAIN,example.org", 10)
+
+    def test_ai_coverage(self):
+        exact = "DOMAIN,api.example.com"
+        regex = r"DOMAIN-REGEX,^test[0-9]{1,3}\.example$"
+        suffix = "DOMAIN-SUFFIX,claude.example"
+        sources = {"openai.list": Future(), "anthropic.list": Future()}
+        sources["openai.list"].set_result(f"# comment\n{exact}\n{regex}")
+        sources["anthropic.list"].set_result(suffix)
+        counts = {"openai.list": 2, "anthropic.list": 1}
+        category = set()
+        parse_list(f"{suffix}\n{regex}\n{exact}", 3, collect=category)
+        self.assertFalse(check_ai_coverage(category, sources, counts))
+        errors = check_ai_coverage({exact}, sources, counts)
+        self.assertEqual(len(errors), 2)
+        self.assertIn("openai.list: " + regex, errors[0])
+        self.assertIn("anthropic.list: " + suffix, errors[1])
+        sources["openai.list"] = Future()
+        sources["openai.list"].set_result("# empty")
+        self.assertIn("openai.list", check_ai_coverage(category, sources, counts)[0])
 
     def test_retention(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -79,9 +79,6 @@ rules:
   - RULE-SET,business,@platform
 
   # AI
-  - GEOSITE,category-ai-cn,DIRECT
-  - GEOSITE,anthropic,@ai
-  - GEOSITE,openai,@ai
   - GEOSITE,category-ai-!cn,@ai
 
   # Apple
