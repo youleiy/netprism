@@ -1,7 +1,6 @@
 default: fallback
+# Set to the public GitHub Raw URL after publishing Business.list.
+business_url: null
 # Each client inserts these rules at its existing priority.
 suffixes:
   local: [zhizhenzhihe.com, DIRECT]
-  docusign: [docusign.com, platform]
-  docusign-net: [docusign.net, platform]
-  juro: [juro.com, platform]

@@ -70,9 +70,7 @@ rules:
   - GEOSITE,amazon,@platform
   - GEOSITE,steam,@platform
   - GEOSITE,adobe,@platform
-  - @suffix:docusign
-  - @suffix:docusign-net
-  - @suffix:juro
+  - @business
 
   # Remaining direct domains ---------------------------------------------------
   - RULE-SET,direct,DIRECT

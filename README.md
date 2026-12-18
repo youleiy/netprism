@@ -1,6 +1,6 @@
 # Thunder Clash Pack v3 — Cross-platform rules
 
-Edit the sources under `src/` and run `python build.py` to regenerate all
+Edit the sources under `src/` and `rules/` and run `python build.py` to regenerate all
 three files. Keep subscription credentials and concrete nodes in the active
 client profiles.
 
@@ -8,9 +8,21 @@ client profiles.
 |---|---|
 | `src/shared/dns.yaml` | Direct and node resolvers for both clients, overseas resolvers for Clash |
 | `src/shared/proxy-groups.yaml` | Region filters, group names, ordered members and automatic testing |
+| `rules/Business.list` | Electronic signature services routed through PLATFORM on both clients |
 | `src/shared/routing.yaml` | Default exit and named domain suffix rules |
 | `src/clash/` | Runtime, DNS template, rule providers and ordered Clash rules |
 | `src/shadowrocket/` | Profile template, local exceptions and remote Rule-Sets |
+
+Add one `DOMAIN-SUFFIX,example.com` entry per business domain. Run `python build.py`
+to embed the list in both profiles. This is the default when `business_url` is null.
+
+For remote updates, publish **only** `rules/Business.list` at the root of a
+separate public repository. Verify anonymous access to the raw file, then set
+`business_url` in `src/shared/routing.yaml` to its URL, for example
+`https://raw.githubusercontent.com/youleiy/thunder-clash-rules/main/Business.list`.
+Run `python build.py` and reload both profiles. Clash refreshes its classical
+text provider daily. Shadowrocket uses the same URL as a RULE-SET. Publish each
+subsequent list edit to the public repository too. Never embed a private token.
 
 Update raw URLs and local paths from `iphone/` to `shadowrocket/`, from
 `mac/` to `clash/`, and from `config/dns_config.yaml` to `clash/dns_config.yaml`.

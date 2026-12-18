@@ -62,7 +62,7 @@ class SharedTests(unittest.TestCase):
         self.assertIn(f"🧩 PLATFORM = select,{us}\n", profile)
 
     def test_suffix_scope_and_fallback(self):
-        self.shared.suffixes["docusign"] = ["test.example", "ai"]
+        self.shared.suffixes["local"] = ["test.example", "ai"]
         self.shared.names["default"] = self.shared.policy("us")
         merge = clash.outputs(self.shared)[clash.CLASH_MERGE_OUTPUT]
         profile = self.profile()
@@ -72,6 +72,26 @@ class SharedTests(unittest.TestCase):
         self.assertNotIn("PROXY = select,", profile)
         self.assertIn("MATCH,🇺🇸📌 US-FIXED", merge)
         self.assertIn("FINAL,🇺🇸📌 US-FIXED", profile)
+
+    def test_remote_business_rules(self):
+        url = "https://raw.githubusercontent.com/example/rules/main/Business.list"
+        routing = config.load_config(config.SHARED / "routing.yaml")
+        routing["business_url"] = url
+        self.shared = config.Shared(config.load_config(config.SHARED / "proxy-groups.yaml"),
+                                    routing, config.load_config(config.DNS_CONFIG))
+        merge = yaml.safe_load(clash.outputs(self.shared)[clash.CLASH_MERGE_OUTPUT])
+        provider = merge["rule-providers"]["business"]
+        self.assertEqual((provider["url"], provider["behavior"], provider["format"]), (url, "classical", "text"))
+        self.assertIn("RULE-SET,business,🧩 PLATFORM", merge["rules"])
+        self.assertIn(f"RULE-SET,{url},🧩 PLATFORM", self.profile().splitlines())
+
+    def test_business_rules_share_platform(self):
+        self.shared.business_url = None
+        self.shared.business_rules = ["DOMAIN-SUFFIX,sign.example", "DOMAIN-SUFFIX,contract.example"]
+        for output in (clash.outputs(self.shared)[clash.CLASH_MERGE_OUTPUT], self.profile()):
+            for rule in self.shared.business_rules:
+                self.assertEqual(output.count(f"{rule},🧩 PLATFORM"), 1)
+                self.assertLess(output.index(rule), output.index("GEOIP,CN,"))
 
     def test_invalid_policy(self):
         with self.assertRaisesRegex(ValueError, "Unknown shared policy"):

@@ -115,17 +115,42 @@ def validate_groups(groups):
     return names
 
 
+def business_rules(path: Path) -> list[str]:
+    rules = []
+    for number, line in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if not re.fullmatch(r"DOMAIN-SUFFIX,(?:[a-z0-9-]+\.)+[a-z]{2,}", line):
+            raise ValueError(f"{path}:{number}: invalid business domain rule: {line}")
+        if line in rules:
+            raise ValueError(f"{path}:{number}: duplicate business rule: {line}")
+        rules.append(line)
+    if not rules:
+        raise ValueError(f"{path}: empty business list")
+    return rules
+
+
 class Shared:
     def __init__(self, groups, routing, dns):
         self.names = validate_groups(groups)
         validate_dns(dns)
-        fields(routing, {"default", "suffixes"}, "routing")
+        fields(routing, {"default", "suffixes", "business_url"}, "routing")
         self.auto = groups["auto"]
         self.regions = groups["regions"]
         self.business = groups["business"]
         self.dns = dns
         self.names["default"] = self.policy(routing["default"])
         self.policy(dns["overseas"]["via"])
+        self.business_url = routing["business_url"]
+        if self.business_url is not None:
+            text(self.business_url, "business_url")
+        if self.business_url and not re.fullmatch(
+            r"https://raw\.githubusercontent\.com/[\w-]+/[\w.-]+/main/Business\.list",
+            self.business_url,
+        ):
+            raise ValueError("Expected a public GitHub Raw URL for Business.list")
+        self.business_rules = business_rules(ROOT / "rules/Business.list")
         self.suffixes = routing["suffixes"]
         if not isinstance(self.suffixes, dict):
             raise ValueError("routing.suffixes: expected a mapping")
@@ -148,6 +173,15 @@ class Shared:
         return self.names[key]
 
     def rules(self, text):
+        def business(match):
+            prefix = match[1] or ""
+            if self.business_url:
+                source = "business" if prefix else self.business_url
+                return f"{prefix}RULE-SET,{source},@platform"
+            return "\n".join(f"{prefix}{rule},@platform" for rule in self.business_rules)
+
+        text = re.sub(r"(?m)^([ ]*- )?@business$", business, text)
+
         def suffix(match):
             if match[1] not in self.suffixes:
                 raise ValueError(f"Unknown shared suffix: {match[1]}")
