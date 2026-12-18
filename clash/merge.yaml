@@ -180,6 +180,7 @@ rules:
 
   # Platform
   - GEOSITE,facebook,🧩 PLATFORM
+  - GEOSITE,tiktok,🧩 PLATFORM
   - GEOSITE,microsoft,🧩 PLATFORM
   - GEOSITE,twitter,🧩 PLATFORM
   - GEOSITE,paypal,🧩 PLATFORM

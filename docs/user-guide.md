@@ -42,7 +42,7 @@ NetPrism 提供分流规则、策略组和 DNS 配置。你需要自备节点订
 | `SG-FIXED` | 手动选一个可用的新加坡节点 | AI 和默认兜底 |
 | `US-FIXED` | 手动选一个可用的美国节点 | 平台及商务服务 |
 | `AI` | 保持 `SG-FIXED` | ChatGPT、Claude 等 |
-| `PLATFORM` | 保持 `US-FIXED` | Google、YouTube、Microsoft、DocuSign 等 |
+| `PLATFORM` | 保持 `US-FIXED` | Google、YouTube、TikTok、Microsoft、DocuSign 等 |
 | `FALLBACK` | 默认 `SG-FIXED`，也可选 `GLOBAL-AUTO` 或 `US-FIXED` | 未匹配其他规则的流量 |
 | `GLOBAL-AUTO` | 按需在 `FALLBACK` 中选用 | 使用时定期测速，自动选节点 |
 

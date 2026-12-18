@@ -80,6 +80,7 @@ rules:
 
   # Platform
   - GEOSITE,facebook,@platform
+  - GEOSITE,tiktok,@platform
   - GEOSITE,microsoft,@platform
   - GEOSITE,twitter,@platform
   - GEOSITE,paypal,@platform

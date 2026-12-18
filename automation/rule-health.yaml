@@ -9,6 +9,7 @@ counts:
   category-ai-!cn.list: 238
   apple.list: 1673
   Facebook.list: 570
+  TikTok.list: 35
   Twitter.list: 33
   Microsoft.list: 671
   PayPal.list: 248
@@ -20,6 +21,7 @@ counts:
 domains:
   platform: [google.com, gemini.google.com, youtube.com, youtu.be, ytimg.com,
              googlevideo.com, youtubei.googleapis.com, instagram.com,
+             www.tiktok.com, ads.tiktok.com, business.tiktok.com, business-api.tiktok.com,
              whatsapp.com, microsoft.com, x.com, docusign.com, juro.com]
   ai: [chatgpt.com, api.openai.com, auth.openai.com, oaistatic.com,
        oaiusercontent.com, claude.ai, anthropic.com]

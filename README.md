@@ -29,7 +29,7 @@ Both clients share six groups.
 - `🇸🇬📌 SG-FIXED`: manually selected Singapore node for overseas non-Google AI and, by default, unmatched traffic
 - `🛟 FALLBACK` handles unmatched traffic through `🇸🇬📌 SG-FIXED` by default. Select `🌍 GLOBAL-AUTO` or `🇺🇸📌 US-FIXED` manually to change that exit.
 - `🤖 AI`: business policy for overseas non-Google AI with `🇸🇬📌 SG-FIXED` as its only upstream
-- `🧩 PLATFORM`: Google (including Gemini), Meta, Microsoft and X platform services, through `🇺🇸📌 US-FIXED`
+- `🧩 PLATFORM`: Google (including Gemini), Meta, TikTok, Microsoft and X platform services, through `🇺🇸📌 US-FIXED`
 - GLOBAL-AUTO tests eligible nodes every 300 seconds when in use, with 30 ms tolerance and a 3-second timeout.
 - `🇺🇸📌 US-FIXED`: manually selected United States node for platform accounts
 - Mainland-China video routes directly without an extra selector.
