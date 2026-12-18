@@ -1,3 +1,3 @@
 """Version of the locally installed deployment program, independent of profiles."""
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"

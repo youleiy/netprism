@@ -19,7 +19,7 @@ rule-providers:
     format: text
     url: 'https://raw.githubusercontent.com/youleiy/netprism/main/rules/ChinaPartners.list'
     path: ./ruleset/china-partners.list
-    interval: 86400
+    interval: 3600
 
   business:
     type: http
@@ -27,20 +27,13 @@ rule-providers:
     format: text
     url: 'https://raw.githubusercontent.com/youleiy/netprism/main/rules/Business.list'
     path: ./ruleset/business.list
-    interval: 86400
+    interval: 3600
 
   china-media:
     type: http
     behavior: classical
     url: 'https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/ChinaMedia/ChinaMedia.yaml'
     path: ./ruleset/china-media.yaml
-    interval: 86400
-
-  applications:
-    type: http
-    behavior: classical
-    url: 'https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/applications.txt'
-    path: ./ruleset/applications.yaml
     interval: 86400
 
   direct:
@@ -57,7 +50,6 @@ rule-providers:
 
 rules:
   # Local and private
-  - RULE-SET,applications,DIRECT
   - GEOSITE,private,DIRECT
   - GEOIP,LAN,DIRECT,no-resolve
   - RULE-SET,china-partners,DIRECT

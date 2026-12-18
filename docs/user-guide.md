@@ -67,7 +67,7 @@ Mac 的海外 DNS 查询通过 SG-FIXED 发出，因此访问 Google 时可能�
 
 ## 更新与恢复
 
-- **只更新域名清单**。两端引用 [ChinaPartners.list](https://raw.githubusercontent.com/youleiy/netprism/main/rules/ChinaPartners.list) 和 [Business.list](https://raw.githubusercontent.com/youleiy/netprism/main/rules/Business.list)。Clash 每 24 小时刷新一次。Shadowrocket 可在客户端更新规则集。无需把清单当作订阅导入。
+- **只更新域名清单**。两端引用 [ChinaPartners.list](https://raw.githubusercontent.com/youleiy/netprism/main/rules/ChinaPartners.list) 和 [Business.list](https://raw.githubusercontent.com/youleiy/netprism/main/rules/Business.list)。Clash 每小时刷新这两份清单。使用 1.2.0 及以上版本的 Mac 自动部署程序时，程序还会在每次轮询时核对规则数量和缓存内容，按需刷新。Shadowrocket 可在客户端更新规则集。无需把清单当作订阅导入。
 - **更新策略组、DNS 或规则顺序**。手动安装的用户需要重新应用上表中有变动的文件。已使用 [Mac 自动部署](../README.md#optional-macos-deployment) 的用户，若 iCloud 出现新版 `SR-vN.conf`，请在 iPhone 导入并选用新版。
 - **固定组为空**。检查订阅是否更新成功，以及节点名称是否包含 `Singapore`、`新加坡`、`United States`、`美国` 等可识别的地区标记。
 - **远程规则下载失败**。先在同一设备上打开两个清单链接，确认能看到 `DOMAIN-SUFFIX` 文本。若无法加载，先恢复可联网的旧配置，再重试更新。
