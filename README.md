@@ -19,7 +19,7 @@ client profiles.
 Both clients load the two lists directly from GitHub Raw. Use
 `DOMAIN-SUFFIX,example.com` for a domain and its subdomains or
 `DOMAIN,host.example.com` for a single host. Merge changes to
-`main`. Clash refreshes both providers daily. Shadowrocket uses the same URLs
+`main`. Clash refreshes both providers hourly. Shadowrocket uses the same URLs
 as RULE-SETs. ChinaPartners takes priority over Business.
 
 Update raw URLs and local paths from `iphone/` to `shadowrocket/`, from
@@ -157,8 +157,18 @@ The per-user LaunchAgent checks GitHub every five minutes while logged in.
 It requires the GitHub CLI authenticated to github.com, a working Python
 environment with PyYAML, Clash Verge Rev in service mode and a local
 Shadowrocket iCloud folder. No Git checkout, credentials or executable
-updates are downloaded by the agent. It fetches only the three generated
-files for the exact main SHA after its validate.yml push run succeeds.
+updates are downloaded by the agent. It fetches the three generated profiles and the two NetPrism lists for
+the exact main SHA after its validate.yml push run succeeds.
+
+Agent 1.2.0+ compares Mihomo's active rule counts and the SHA-256 of each
+managed cache with the approved lists on every Clash poll, even when the
+profile is unchanged. Only mismatches trigger a provider refresh. If the
+kernel reports the expected count but leaves the old cache untouched, the
+agent atomically persists the verified Raw bytes. A failed refresh retries
+next poll without rolling back a working profile. Third-party lists retain
+their own schedules. Run `python deploy.py --check --target clash` for a
+read-only preview or `python deploy.py --target clash` to sync now.
+`--status` shows the last poll. Profile rollback does not pin remote lists.
 
 Before installing, verify the paths in `automation/deploy.yaml`. The first
 installation adopts existing profiles only if Merge, the managed DNS values

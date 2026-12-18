@@ -5,7 +5,7 @@ import shutil
 from pathlib import Path
 import yaml
 
-from . import github
+from . import github, providers
 from .clash import Clash, DNS, RejectedRelease, managed_dns, parse
 from .shadowrocket import Shadowrocket
 from .storage import complete, digest, history, load, save, snapshot
@@ -153,6 +153,8 @@ def sync(root, targets, dry=False, rollback=False, resume=False):
         try:
             result = deploy(root, cfg, target, sha, dry, rollback, resume)
             reports.append(f"{target}: {result}")
+            if target == "clash" and not rollback and result in ("unchanged", "updated", "would update"):
+                reports.extend(providers.reconcile(root, cfg, sha, dry))
         except Exception as exc:
             # Never log configuration text, credentials, or subprocess output.
             detail = str(exc) if type(exc) in (RuntimeError, RejectedRelease) else type(exc).__name__
