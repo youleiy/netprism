@@ -1,5 +1,7 @@
 # NetPrism — Cross-platform rules
 
+**[中文使用指南 · Mac Clash Verge Rev 与 iPhone Shadowrocket](docs/user-guide.md)**
+
 Edit the sources under `src/` and `rules/` and run `python build.py` to regenerate all
 three files. Keep subscription credentials and concrete nodes in the active
 client profiles.
