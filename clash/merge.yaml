@@ -178,7 +178,7 @@ rules:
   - GEOSITE,adobe,🧩 PLATFORM
   - RULE-SET,business,🧩 PLATFORM
 
-  # AI
+  # Overseas AI platforms
   - GEOSITE,category-ai-!cn,🤖 AI
 
   # Apple

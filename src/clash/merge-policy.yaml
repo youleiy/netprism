@@ -78,7 +78,7 @@ rules:
   - GEOSITE,adobe,@platform
   - RULE-SET,business,@platform
 
-  # AI
+  # Overseas AI platforms
   - GEOSITE,category-ai-!cn,@ai
 
   # Apple
