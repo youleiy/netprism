@@ -146,7 +146,7 @@ class Shared:
         if self.business_url is not None:
             text(self.business_url, "business_url")
         if self.business_url and not re.fullmatch(
-            r"https://raw\.githubusercontent\.com/[\w-]+/[\w.-]+/main/Business\.list",
+            r"https://raw\.githubusercontent\.com/[\w-]+/[\w.-]+/main/(?:rules/)?Business\.list",
             self.business_url,
         ):
             raise ValueError("Expected a public GitHub Raw URL for Business.list")

@@ -113,6 +113,14 @@ proxy-groups:
 # Providers without an equivalent GEOSITE category.
 
 rule-providers:
+  business:
+    type: http
+    behavior: classical
+    format: text
+    url: 'https://raw.githubusercontent.com/youleiy/netprism/main/rules/Business.list'
+    path: ./ruleset/business.list
+    interval: 86400
+
   china-media:
     type: http
     behavior: classical
@@ -170,13 +178,7 @@ rules:
   - GEOSITE,amazon,🧩 PLATFORM
   - GEOSITE,steam,🧩 PLATFORM
   - GEOSITE,adobe,🧩 PLATFORM
-  - DOMAIN-SUFFIX,docusign.com,🧩 PLATFORM
-  - DOMAIN-SUFFIX,docusign.net,🧩 PLATFORM
-  - DOMAIN-SUFFIX,juro.com,🧩 PLATFORM
-  - DOMAIN-SUFFIX,hellosign.com,🧩 PLATFORM
-  - DOMAIN-SUFFIX,pandadoc.com,🧩 PLATFORM
-  - DOMAIN-SUFFIX,adobesign.com,🧩 PLATFORM
-  - DOMAIN-SUFFIX,echosign.com,🧩 PLATFORM
+  - RULE-SET,business,🧩 PLATFORM
 
   # Remaining direct domains ---------------------------------------------------
   - RULE-SET,direct,DIRECT

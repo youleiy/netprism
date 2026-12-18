@@ -74,7 +74,7 @@ class SharedTests(unittest.TestCase):
         self.assertIn("FINAL,🇺🇸📌 US-FIXED", profile)
 
     def test_remote_business_rules(self):
-        url = "https://raw.githubusercontent.com/example/rules/main/Business.list"
+        url = "https://raw.githubusercontent.com/example/project/main/rules/Business.list"
         routing = config.load_config(config.SHARED / "routing.yaml")
         routing["business_url"] = url
         self.shared = config.Shared(config.load_config(config.SHARED / "proxy-groups.yaml"),

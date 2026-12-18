@@ -1,4 +1,4 @@
-repository: youleiy/thunder-clash-pack
+repository: youleiy/netprism
 interval: 300
 keep: 10
 clash: ~/Library/Application Support/io.github.clash-verge-rev.clash-verge-rev

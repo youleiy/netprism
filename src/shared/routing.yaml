@@ -1,6 +1,5 @@
 default: fallback
-# Set to the public GitHub Raw URL after publishing Business.list.
-business_url: null
+business_url: https://raw.githubusercontent.com/youleiy/netprism/main/rules/Business.list
 # Each client inserts these rules at its existing priority.
 suffixes:
   local: [zhizhenzhihe.com, DIRECT]
