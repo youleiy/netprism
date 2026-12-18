@@ -182,6 +182,7 @@ rules:
   - GEOSITE,facebook,🧩 PLATFORM
   - GEOSITE,tiktok,🧩 PLATFORM
   - GEOSITE,microsoft,🧩 PLATFORM
+  - GEOSITE,linkedin,🧩 PLATFORM
   - GEOSITE,twitter,🧩 PLATFORM
   - GEOSITE,paypal,🧩 PLATFORM
   - GEOSITE,amazon,🧩 PLATFORM

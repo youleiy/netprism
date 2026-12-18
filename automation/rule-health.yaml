@@ -12,6 +12,7 @@ counts:
   TikTok.list: 35
   Twitter.list: 33
   Microsoft.list: 671
+  linkedin.list: 12
   PayPal.list: 248
   Amazon.list: 205
   Adobe.list: 137
@@ -22,6 +23,7 @@ domains:
   platform: [google.com, gemini.google.com, youtube.com, youtu.be, ytimg.com,
              googlevideo.com, youtubei.googleapis.com, instagram.com,
              www.tiktok.com, ads.tiktok.com, business.tiktok.com, business-api.tiktok.com,
+             www.linkedin.com, linkedin.cn, static.licdn.com, licdn.cn, lnkd.in,
              whatsapp.com, microsoft.com, x.com, docusign.com, juro.com]
   ai: [chatgpt.com, api.openai.com, auth.openai.com, oaistatic.com,
        oaiusercontent.com, claude.ai, anthropic.com]
@@ -35,3 +37,5 @@ domains:
 # Intentional matches by later sets with a different target.
 overlaps:
   gemini.google.com: [ai]
+  linkedin.cn: [DIRECT]
+  licdn.cn: [DIRECT]
