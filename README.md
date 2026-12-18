@@ -8,15 +8,16 @@ client profiles.
 |---|---|
 | `src/shared/dns.yaml` | Direct and node resolvers for both clients, overseas resolvers for Clash |
 | `src/shared/proxy-groups.yaml` | Region filters, group names, ordered members and automatic testing |
+| `rules/ChinaPartners.list` | Chinese partner domains routed DIRECT on both clients |
 | `rules/Business.list` | Electronic signature services routed through PLATFORM on both clients |
 | `src/shared/routing.yaml` | Default exit and named domain suffix rules |
 | `src/clash/` | Runtime, DNS template, rule providers and ordered Clash rules |
 | `src/shadowrocket/` | Profile template, local exceptions and remote Rule-Sets |
 
-Both clients load [Business.list](https://raw.githubusercontent.com/youleiy/netprism/main/rules/Business.list) directly from GitHub Raw.
-Add one `DOMAIN-SUFFIX,example.com` per line in `rules/Business.list` and merge
-to `main`. Clash refreshes its classical text provider daily. Shadowrocket uses
-the same URL as a RULE-SET.
+Both clients load the two lists directly from GitHub Raw. Add one
+`DOMAIN-SUFFIX,example.com` per line to the appropriate list and merge to
+`main`. Clash refreshes both providers daily. Shadowrocket uses the same URLs
+as RULE-SETs. ChinaPartners takes priority over Business.
 
 Update raw URLs and local paths from `iphone/` to `shadowrocket/`, from
 `mac/` to `clash/`, and from `config/dns_config.yaml` to `clash/dns_config.yaml`.

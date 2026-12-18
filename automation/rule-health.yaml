@@ -1,6 +1,7 @@
 # Baselines used to flag changes outside 50% to 200% of the reviewed size.
 counts:
   Business.list: 7
+  ChinaPartners.list: 2
   private.list: 133
   ChinaMedia.list: 440
   Google.list: 698
@@ -23,7 +24,7 @@ domains:
              whatsapp.com, microsoft.com, x.com, docusign.com, juro.com]
   ai: [chatgpt.com, api.openai.com, auth.openai.com, oaistatic.com,
        oaiusercontent.com, claude.ai, anthropic.com]
-  DIRECT: [router.home.arpa, printer.lan, nas.local, localhost, apple.com, bilibili.com,
+  DIRECT: [zhizhenzhihe.com, feishu.cn, router.home.arpa, printer.lan, nas.local, localhost, apple.com, bilibili.com,
            deepseek.com, doubao.com]
   fallback: [telegram.org, netflix.com, spotify.com]
 
