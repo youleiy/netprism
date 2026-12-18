@@ -11,7 +11,7 @@ client profiles.
 | `src/shared/dns.yaml` | Direct and node resolvers for both clients, overseas resolvers for Clash |
 | `src/shared/proxy-groups.yaml` | Region filters, group names, ordered members and automatic testing |
 | `rules/ChinaPartners.list` | Chinese partner domains routed DIRECT on both clients |
-| `rules/Business.list` | E-signature services and MMP platforms routed through PLATFORM on both clients |
+| `rules/Business.list` | E-signature services, MMP platforms, AppLovin and Unity Ads routed through PLATFORM on both clients |
 | `src/shared/routing.yaml` | Default exit and named domain suffix rules |
 | `src/clash/` | Runtime, DNS template, rule providers and ordered Clash rules |
 | `src/shadowrocket/` | Profile template, local exceptions and remote Rule-Sets |
@@ -27,9 +27,9 @@ Update raw URLs and local paths from `iphone/` to `shadowrocket/`, from
 
 Both clients share six groups.
 
-- `🇸🇬📌 SG-FIXED`: manually selected Singapore node for overseas non-Google AI and, by default, unmatched traffic
+- `🇸🇬📌 SG-FIXED`: manually selected Singapore node for overseas AI outside PLATFORM and, by default, unmatched traffic
 - `🛟 FALLBACK` handles unmatched traffic through `🇸🇬📌 SG-FIXED` by default. Select `🌍 GLOBAL-AUTO` or `🇺🇸📌 US-FIXED` manually to change that exit.
-- `🤖 AI`: business policy for overseas non-Google AI with `🇸🇬📌 SG-FIXED` as its only upstream
+- `🤖 AI`: business policy for overseas AI outside PLATFORM with `🇸🇬📌 SG-FIXED` as its only upstream
 - `🧩 PLATFORM`: Google (including Gemini), Meta, TikTok, LinkedIn, Microsoft and X platform services, through `🇺🇸📌 US-FIXED`
 - GLOBAL-AUTO tests eligible nodes every 300 seconds when in use, with 30 ms tolerance and a 3-second timeout.
 - `🇺🇸📌 US-FIXED`: manually selected United States node for platform accounts
@@ -80,14 +80,14 @@ Merge supplies the complete proxy group list. Leave the default script in place.
    Rule Providers, and Mac rules; it intentionally does not contain `dns:`.
 5. Activate the profile with the default global script.
 6. In `🇸🇬📌 SG-FIXED`, manually select a concrete Singapore node. Overseas
-   non-Google AI and, by default, unmatched traffic share this selection, saved by
+   AI outside PLATFORM and, by default, unmatched traffic share this selection, saved by
    `profile.store-selected`.
    This group does not automatically switch on latency or failure; change it
    manually when needed. A provider can still change a node's public exit IP.
 7. In `🇺🇸📌 US-FIXED`, manually select a concrete US node on each device.
    Changing FALLBACK does not change AI or PLATFORM. Reapply the generated profiles after updates.
 8. Confirm that Google (including Gemini) uses `🧩 PLATFORM`, mainland AI
-   uses `DIRECT`, overseas non-Google AI uses `🤖 AI`, and `MATCH` uses
+   uses `DIRECT`, overseas AI outside PLATFORM uses `🤖 AI`, and `MATCH` uses
    `🛟 FALLBACK`.
 
 
@@ -132,10 +132,10 @@ Defining a suffix alone does not add it to every client.
 
 Edit `src/clash/runtime.yaml` for runtime settings, `src/clash/dns.template.yaml`
 for Fake-IP and `src/clash/merge-policy.yaml` for providers and routing.
-Rules are evaluated from top to bottom. Both clients route Google and YouTube
-through PLATFORM before matching overseas AI. Clash uses its OpenAI GeoSite
-and AI categories. Shadowrocket uses MetaCubeX category-ai-!cn for overseas AI
-and the general China rules for mainland domains. Mainland video is direct.
+Rules are evaluated from top to bottom. Both clients evaluate all PLATFORM rules before AI.
+Gemini and Meta AI use PLATFORM. ChatGPT and Claude use AI. Both clients use only
+`category-ai-!cn` for AI. Mainland services rely on ChinaPartners and the
+general direct rules. Mainland video is direct.
 
 Unmatched traffic uses FALLBACK through MATCH on Clash and FINAL on Shadowrocket.
 Edit `business.fallback.members` in `src/shared/proxy-groups.yaml` to change
@@ -222,7 +222,10 @@ A closed app or temporary network failure can retry on the next poll.
 The independent GitHub Actions workflow runs Mondays at 09:17 Singapore time
 and supports manual runs. Run `python rule_health.py` locally to check remote
 list availability, syntax, rule counts and sample domain matches against
-`automation/rule-health.yaml`. Review upstream changes before updating the
+`automation/rule-health.yaml`. The same run checks that every rule in the upstream
+`openai.list` and `anthropic.list` appears verbatim in `category-ai-!cn.list`,
+including regular expressions. Missing entries or unavailable sources fail the
+check. Review upstream changes before updating the
 expected counts or overlaps. These checks do not gate deployment or test
 routing on the phone.
 

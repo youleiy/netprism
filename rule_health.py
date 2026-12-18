@@ -1,11 +1,10 @@
 """Check live Shadowrocket dependencies without changing client profiles."""
-from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 import ipaddress
 from pathlib import Path
 import re
 import subprocess
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 from builder.config import ROOT, load_config, load_shared
 from builder.shadowrocket import SHADOWROCKET_RULESET_OUTPUT
@@ -49,7 +48,7 @@ class DomainIndex:
                 or any(pattern.search(host) for pattern in self.regex))
 
 
-def parse_list(content, expected):
+def parse_list(content, expected, *, collect=None):
     index = DomainIndex()
     total = 0
     for number, raw in enumerate(content.splitlines(), 1):
@@ -76,10 +75,33 @@ def parse_list(content, expected):
             index.add(kind, value)
         elif kind not in {"USER-AGENT", "URL-REGEX"}:
             raise ValueError(f"unsupported rule type at line {number}")
+        if collect is not None:
+            collect.add(line)
         total += 1
     if not expected / 2 <= total <= 2 * expected:
         raise ValueError(f"unexpected rule count {total}, baseline {expected}")
     return index, total
+
+
+AI_LIST = "category-ai-!cn.list"
+
+
+def check_ai_coverage(category, sources, baselines):
+    errors = []
+    for name, future in sources.items():
+        required = set()
+        try:
+            parse_list(future.result(), baselines[name], collect=required)
+        except Exception as exc:
+            errors.append(f"{name}: {exc}")
+            continue
+        missing = required - category
+        if missing:
+            errors.append(f"{AI_LIST} missing {len(missing)} rules from {name}: "
+                          + "; ".join(sorted(missing)))
+        else:
+            print(f"{name}: all {len(required)} rules present in {AI_LIST}")
+    return errors
 
 
 def check_domains(ordered, default, spec, policy):
@@ -102,6 +124,8 @@ def main():
     rules = profile.split("[Rule]")[1].split("[Host]")[0]
     ordered, errors = [], []
     remote = set()
+    ai_sources = {}
+    ai_rules = set()
     default = None
     with ThreadPoolExecutor(max_workers=4) as pool:
         for line in rules.splitlines():
@@ -113,6 +137,9 @@ def main():
             elif kind == "RULE-SET":
                 name = Path(urlsplit(value).path).name
                 remote.add(name)
+                if name == AI_LIST:
+                    for sibling in spec["ai_sources"]:
+                        ai_sources[sibling] = pool.submit(fetch, urljoin(value, sibling))
                 ordered.append((name, rest[0], pool.submit(fetch, value)))
             elif kind.startswith("DOMAIN"):
                 index = DomainIndex()
@@ -126,11 +153,16 @@ def main():
             if name == "local":
                 index = source
             else:
-                index, total = parse_list(source.result(), spec["counts"][name])
+                index, total = parse_list(source.result(), spec["counts"][name],
+                                          collect=ai_rules if name == AI_LIST else None)
                 print(f"{name}: {total}")
             ready.append((name, target, index))
         except Exception as exc:
             errors.append(f"{name}: {exc}")
+    if not ai_sources:
+        errors.append(f"No coverage checks configured for {AI_LIST}")
+    elif ai_rules:
+        errors.extend(check_ai_coverage(ai_rules, ai_sources, spec["ai_sources"]))
     if not errors:
         errors.extend(check_domains(ready, default, spec, shared.policy))
     if errors:

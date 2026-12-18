@@ -56,30 +56,19 @@ rule-providers:
 # Rules are evaluated top-to-bottom.
 
 rules:
-  # Mainland video
-  - RULE-SET,china-media,DIRECT
-
-  # Google
-  - GEOSITE,google,@platform
-  - GEOSITE,youtube,@platform
-
-  # AI
-  - GEOSITE,category-ai-cn,DIRECT
-  - GEOSITE,anthropic,@ai
-  - GEOSITE,openai,@ai
-  - GEOSITE,category-ai-!cn,@ai
-
   # Local and private
   - RULE-SET,applications,DIRECT
   - GEOSITE,private,DIRECT
   - GEOIP,LAN,DIRECT,no-resolve
   - RULE-SET,china-partners,DIRECT
 
-  # Apple
-  - GEOSITE,apple,DIRECT
+  # Mainland video
+  - RULE-SET,china-media,DIRECT
 
   # Platform
-  - GEOSITE,facebook,@platform
+  - GEOSITE,google,@platform
+  - GEOSITE,youtube,@platform
+  - GEOSITE,meta,@platform
   - GEOSITE,tiktok,@platform
   - GEOSITE,microsoft,@platform
   - GEOSITE,linkedin,@platform
@@ -88,6 +77,12 @@ rules:
   - GEOSITE,amazon,@platform
   - GEOSITE,adobe,@platform
   - RULE-SET,business,@platform
+
+  # Overseas AI platforms
+  - GEOSITE,category-ai-!cn,@ai
+
+  # Apple
+  - GEOSITE,apple,DIRECT
 
   # Remaining direct domains ---------------------------------------------------
   - RULE-SET,direct,DIRECT

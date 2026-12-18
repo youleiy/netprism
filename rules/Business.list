@@ -19,3 +19,11 @@ DOMAIN-SUFFIX,echosign.com
 DOMAIN-SUFFIX,appsflyer.com
 DOMAIN-SUFFIX,adjust.com
 DOMAIN-SUFFIX,singular.net
+
+# AppLovin / AXON
+DOMAIN-SUFFIX,applovin.com
+DOMAIN-SUFFIX,axon.ai
+
+# Unity Ads
+DOMAIN-SUFFIX,unity.com
+DOMAIN-SUFFIX,unity3d.com
