@@ -55,7 +55,7 @@ NetPrism 提供分流规则、策略组和 DNS 配置。你需要自备节点订
 | 测试域名 | 预期路径 |
 | --- | --- |
 | `feishu.cn` 或 `zhizhenzhihe.com` | ChinaPartners → DIRECT |
-| `hq1.appsflyer.com`、`suite.adjust.com`、`app.singular.net` | Business → PLATFORM → US-FIXED（仅匹配这三个后台主机名） |
+| `appsflyer.com`、`adjust.com`、`singular.net` 及其子域名 | Business → PLATFORM → US-FIXED |
 | `juro.com` 或 `docusign.com` | Business → PLATFORM → US-FIXED |
 | `chatgpt.com` 或 `claude.ai` | AI → SG-FIXED |
 | `www.google.com` 或 `www.youtube.com` | PLATFORM → US-FIXED |

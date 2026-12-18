@@ -15,7 +15,7 @@ DOMAIN-SUFFIX,pandadoc.com
 DOMAIN-SUFFIX,adobesign.com
 DOMAIN-SUFFIX,echosign.com
 
-# Mobile Measurement Partners (dashboard hosts only)
-DOMAIN,hq1.appsflyer.com
-DOMAIN,suite.adjust.com
-DOMAIN,app.singular.net
+# Mobile Measurement Partners
+DOMAIN-SUFFIX,appsflyer.com
+DOMAIN-SUFFIX,adjust.com
+DOMAIN-SUFFIX,singular.net

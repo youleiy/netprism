@@ -94,15 +94,16 @@ class SharedTests(unittest.TestCase):
             self.assertIn(f"RULE-SET,{key},{target}", merge["rules"])
             self.assertIn(f"RULE-SET,{url},{target}", profile)
 
-    def test_mmp_dashboard_scope(self):
+    def test_mmp_domain_scope(self):
         from rule_health import parse_list
 
         content = (config.ROOT / "rules/Business.list").read_text()
         index, _ = parse_list(content, 10)
-        for host in ("hq1.appsflyer.com", "suite.adjust.com", "app.singular.net"):
-            self.assertIn(host, index.exact)
-            self.assertFalse(index.matches("test." + host))
-        for host in ("app.appsflyer.com", "app.adjust.com", "test.onelink.me", "test.sng.link"):
+        for domain in ("appsflyer.com", "adjust.com", "singular.net"):
+            self.assertTrue(index.matches(domain))
+            self.assertTrue(index.matches("app." + domain))
+            self.assertFalse(index.matches("other" + domain))
+        for host in ("test.onelink.me", "test.sng.link"):
             self.assertFalse(index.matches(host))
 
     def test_partner_priority(self):

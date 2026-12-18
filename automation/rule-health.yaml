@@ -25,6 +25,7 @@ domains:
              www.tiktok.com, ads.tiktok.com, business.tiktok.com, business-api.tiktok.com,
              www.linkedin.com, linkedin.cn, static.licdn.com, licdn.cn, lnkd.in,
              whatsapp.com, microsoft.com, x.com, docusign.com, juro.com,
+             appsflyer.com, adjust.com, singular.net, app.appsflyer.com, app.adjust.com,
              hq1.appsflyer.com, suite.adjust.com, app.singular.net]
   ai: [chatgpt.com, api.openai.com, auth.openai.com, oaistatic.com,
        oaiusercontent.com, claude.ai, anthropic.com]
