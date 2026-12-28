@@ -2,6 +2,7 @@ from concurrent.futures import Future
 from datetime import datetime
 import json
 from pathlib import Path
+from subprocess import CompletedProcess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -9,10 +10,26 @@ from unittest.mock import patch
 from builder import config, shadowrocket
 from builder.validation import validate_graph
 from deployer import agent, storage
-from rule_health import check_ai_coverage, check_domains, parse_list
+from rule_health import check_ai_coverage, check_domains, fetch, parse_list
 
 
 class Checks(unittest.TestCase):
+    @patch("rule_health.time.sleep")
+    @patch("rule_health.subprocess.run")
+    def test_retry_discards_partial_download(self, run, sleep):
+        run.side_effect = [CompletedProcess([], 56, b"partial", b"reset"),
+                           CompletedProcess([], 0, b"complete", b"")]
+        self.assertEqual(fetch("https://cdn.jsdelivr.net/test.list"), "complete")
+        sleep.assert_called_once_with(2)
+
+    @patch("rule_health.time.sleep")
+    @patch("rule_health.subprocess.run")
+    def test_persistent_http_error(self, run, sleep):
+        run.return_value = CompletedProcess([], 22, b"", b"HTTP 403")
+        with self.assertRaisesRegex(RuntimeError, "HTTP 403"):
+            fetch("https://cdn.jsdelivr.net/test.list")
+        self.assertEqual(run.call_count, 3)
+
     def test_group_graph(self):
         for graph in [{"a": ["a"]}, {"a": ["b"], "b": ["a"]}]:
             with self.assertRaisesRegex(ValueError, "Cyclic"):
