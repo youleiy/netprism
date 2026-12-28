@@ -4,6 +4,7 @@ import ipaddress
 from pathlib import Path
 import re
 import subprocess
+import time
 from urllib.parse import urljoin, urlsplit
 
 from builder.config import ROOT, load_config, load_shared
@@ -15,12 +16,21 @@ def fetch(url):
     validate_url(url, "Rule-Set")
     if urlsplit(url).hostname not in {"cdn.jsdelivr.net", "raw.githubusercontent.com"}:
         raise ValueError("Review new rule provider before fetching")
-    data = subprocess.run(
-        ["curl", "-q", "--proto", "=https", "-fsS", "--retry", "2",
-         "--max-time", "25", "--max-filesize", "16000000", url],
-        capture_output=True, timeout=90, check=True,
-    ).stdout
-    return data.decode("utf-8-sig")
+    # Separate attempts so a partial transfer cannot prefix the next response.
+    for delay in (0, 2, 5):
+        if delay:
+            time.sleep(delay)
+        result = subprocess.run(
+            ["curl", "-q", "--proto", "=https", "-fsS",
+             "--max-time", "25", "--max-filesize", "16000000", url],
+            capture_output=True, timeout=30,
+        )
+        if result.returncode == 0:
+            return result.stdout.decode("utf-8-sig")
+        if result.returncode not in {6, 7, 16, 18, 22, 28, 35, 52, 55, 56, 92}:
+            break
+    detail = result.stderr.decode(errors="replace").strip()
+    raise RuntimeError(f"{url}: curl exit {result.returncode}: {detail}")
 
 
 class DomainIndex:
